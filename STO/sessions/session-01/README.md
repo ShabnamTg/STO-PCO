@@ -62,6 +62,8 @@ We work through the four topics together before the break. Together we
 predict how firmware identifies itself, what protects an LED, why a reading takes
 time and what makes one button press count once.
 
+**[Explore capacitor charging](../../virtual-labs/README.md#capacitor-charging)** in the virtual lab. Predict how doubling the resistance changes the time to reach 63% of the final voltage. Compare the curve’s shape with your ESP32 capture in Exercise 1.3.
+
 ## Exercises
 
 **Goal.** Test the theory against your own board and captures.
