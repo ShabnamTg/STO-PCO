@@ -1,0 +1,376 @@
+\usetikzlibrary{decorations.pathreplacing}
+\newcommand{\ADCStory}{%
+\begin{tikzpicture}[x=1.5cm,y=1cm]
+  \foreach \x/\name/\value in {0/Station A/1837,3/Station B/2012}{
+    \draw[fill=blue!6,rounded corners] (\x,0) rectangle ++(2.6,2.2);
+    \node[anchor=west] at (\x,.35) {ADC counts};
+    \node[anchor=west,font=\Large\bfseries] at (\x,1.05) {\value};
+    \node[anchor=west] at (\x,1.83) {\name};}
+  \draw[course-link-blue,thick] (.2,-.4)--(.7,-.6)--(1.2,-.2)--(1.7,-.55)--(2.2,-.35);
+  \node[anchor=west] at (2.65,-.4) {A: about $\pm20$ counts};
+\end{tikzpicture}}
+\newcommand{\LDRTheory}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw (0,0) to[battery1] (0,4) -- (3,4) to[photoresistor,l=$R_{\rm LDR}$] (3,2)
+      to[R,l=$R_{\rm fix}$] (3,0) -- (0,0);
+  \draw (3,2) node[circ,color=black]{} to[short,-o] (5,2);
+  \node[above right] at (5,2) {ADC};
+  \draw (3,0) node[circ,color=black]{} to[short,-o] (5,0);
+  \node[ground] at (3,0) {};
+  \draw[->] (-.7,3.8) -- (-.7,.2) node[midway,left] {$U_S$};
+  \draw[->] (5,1.75) -- (5,.25) node[midway,right] {$U$};
+\end{circuitikz}}
+\newcommand{\LDRCurve}{%
+\begin{tikzpicture}
+  \begin{loglogaxis}[width=8.5cm,height=4.2cm,xlabel={Illuminance (\unit{\luxunit})},
+    ylabel={Resistance (\unit{\kilo\ohm})},xtick={1,10,100,1000},ytick={1,10,100},
+    log ticks with fixed point,grid=major,xmin=1,xmax=1000,ymin=.5,ymax=100]
+    \addplot[course-link-blue,very thick,domain=1:1000,samples=60] {8*sqrt(10/x)};
+    \addplot[only marks,mark=*,course-link-blue] coordinates {(2.5,16) (40,4)};
+  \end{loglogaxis}
+\end{tikzpicture}}
+\newcommand{\IICStory}{%
+\begin{tikzpicture}
+  \draw[rounded corners,fill=blue!6] (0,0) rectangle (8.5,2.1);
+  \node[anchor=west] at (.3,1.7) {Greenhouse dashboard};
+  \node[anchor=west,font=\Large\bfseries] at (.3,.85) {\qty{0}{\luxunit}};
+  \node[anchor=west] at (3.4,.85) {Last request: no ACK};
+  \draw[->,thick] (1.3,-1.1) -- (1.3,-.13);
+  \node[anchor=west] at (1.5,-.87) {A missing answer was filled with zero};
+\end{tikzpicture}}
+\newcommand{\IICEquivalent}[2]{%
+\begin{circuitikz}[scale=.8,transform shape]
+  % Model the shared SDA line and one driver plus one input per device.
+  \draw (0,0) to[battery1] (0,6) -- (2.5,6)
+    to[R,l=$R_p$] (2.5,4) -- (10.5,4) to[C,l=$C_b$] (10.5,2)
+    -- (10.5,0) -- (0,0);
+  \node[above] at (6.25,4) {Shared SDA};
+  \draw[->] (-.7,5.75) -- (-.7,.25) node[midway,left] {$U_S$};
+  \foreach \x/\device/\contact/\state in {
+      1.65/{\shortstack{\textbf{ESP32}\\SDA}}/#1/{#2},5.65/{\textbf{BH1750}}/cosw/{Open}}{
+    \draw[fill=blue!6] (\x,.38) rectangle ++(3.55,3.05);
+    \node at (\x+2.5,.80) {\device};
+    \draw (\x+.85,4) node[circ,color=black]{} -- (\x+.85,3.3)
+      to[\contact] (\x+.85,1.3) -- (\x+.85,0) node[circ,color=black]{};
+    \node[draw,fill=white,inner sep=3pt] at (\x+.85,1.24) {Output};
+    \node[anchor=west] at (\x+1.5,1.9) {\state};
+    \draw (\x+2.55,4) node[circ,color=black]{} -- (\x+2.55,2.77);
+    \node[draw,fill=white,inner sep=3pt,anchor=north] at (\x+2.55,2.77) {Input};}
+  \node[ground] at (10.5,0) {};
+  \node[circ,color=black] at (10.5,0) {};
+\end{circuitikz}}
+\tikzset{
+  timing sample/.style={draw=black!62,line width=.38pt,dash pattern=on 2pt off 1.5pt},
+  timing boundary/.style={draw=black!37,line width=.34pt,dotted},
+}
+\newcommand{\TimingGuideLegend}{Dashed = receiver samples \(\cdot\) dotted = frame/byte boundary}
+\newcommand{\TimingBits}[6]{%
+  % Colour, first bit boundary, LOW level, level difference, value label row, bits.
+  \foreach \bit [count=\index from 0,remember=\bit as \previous (initially 0)] in {#6}{
+    \ifnum\index>0\relax
+      \draw[thick,#1] ({#2+\index},{#3+#4*\previous}) -- ({#2+\index},{#3+#4*\bit});
+    \fi
+    \draw[thick,#1] ({#2+\index},{#3+#4*\bit}) -- ++(1,0);
+    \node at ({#2+\index+.5},#5) {\bit};}}
+\newcommand{\IICTransaction}{%
+\begin{tikzpicture}[x=.65cm,y=.74cm]
+  \foreach \boundary in {.36,10,19,28,28.78}{
+    \draw[timing boundary] (\boundary,1.22)--(\boundary,3.62);}
+  \foreach \slot in {1,...,27}{
+    \draw[timing sample] ({\slot+.5},3.55)--({\slot+.5},1.29);}
+  \foreach \x/\title in {
+      5.5/{Controller sends address + R/W},
+      14.5/{BH1750 sends high byte},
+      23.5/{BH1750 sends low byte}}{
+    \node at (\x,4.3) {\title};}
+  \node[left] at (0,3.25) {SCL};
+  \node[left,course-link-blue] at (0,1.66) {SDA};
+  \draw[thick] (0,3.55)--(.76,3.55)--(.76,2.95)--(1,2.95);
+  \foreach \slot in {1,...,27}{
+    \draw[thick] (\slot,2.95)--++(.25,0)--++(0,.60)--++(.5,0)--++(0,-.60)--++(.25,0);}
+  \draw[thick] (28,2.95)--(28.34,2.95)--(28.34,3.55)--(29.35,3.55);
+  \draw[thick,course-link-blue] (0,1.96)--(.36,1.96)--(.36,1.36)--(1,1.36);
+  \TimingBits{course-link-blue}{1}{1.36}{.60}{1.00}{
+    0,1,0,0,0,1,1,1,0,
+    0,0,0,0,0,0,1,0,0,
+    0,1,0,1,1,0,0,0,1}
+  \draw[thick,course-link-blue]
+    (28,1.96)--(28.14,1.96)--(28.14,1.36)--(28.78,1.36)--(28.78,1.96)--(29.35,1.96);
+  \foreach \x/\labeltext in {.36/START,8.5/{R/W},28.78/STOP}{
+    \node at (\x,.60) {\labeltext};}
+  \foreach \x/\reply in {9.5/ACK,18.5/ACK,27.5/NACK}{
+    \node at (\x,3.92) {\reply};}
+  \draw[->] (0,.12)--(29.35,.12) node[right] {$t$};
+  \foreach \x in {1,28}{\draw (\x,.20)--(\x,.04);}
+  \node[below] at (1,.12) {\qty{0}{\micro\second}};
+  \node[below] at (14.5,.12) {SCL period \qty{10}{\micro\second}};
+  \node[below] at (28,.12) {\qty{270}{\micro\second}};
+  \node at (3.9,-.79) {\code{010 0011}};
+  \node at (6.65,-.79) {$\mid$};
+  \node at (8.5,-.79) {\code{1}};
+  \draw[decorate,decoration={brace,mirror,amplitude=3pt}] (2.65,-1.03)--(5.15,-1.03);
+  \node[below] at (3.9,-1.15) {7-bit address \(\to\) \code{0x23}};
+  \node[below] at (8.5,-1.15) {R/W = 1 (read)};
+  \node[below] at (3.9,-1.60) {\code{010} \(\to\) 2,\quad \code{0011} \(\to\) 3};
+  \node[anchor=north] at (14.5,-.60) {\code{0000 0010} = \code{0x02} = 2};
+  \node[anchor=north] at (23.5,-.60) {\code{0101 1000} = \code{0x58} = 88};
+\end{tikzpicture}}
+\newcommand{\SPIStory}{%
+\begin{tikzpicture}
+  \draw[rounded corners,fill=blue!6] (0,0) rectangle (8.5,2.7);
+  \node[anchor=west,font=\bfseries] at (.3,2.25) {Museum badge reader};
+  \node[anchor=west] at (.3,1.35) {Badge reader drives MISO HIGH};
+  \node[anchor=west] at (.3,.55) {Second device drives MISO LOW};
+  \draw[thick,red!65!black,->] (6.6,1.35)--(7.5,1.0);
+  \draw[thick,red!65!black,->] (6.6,.55)--(7.5,.9);
+  \node[red!65!black,font=\bfseries] at (7.9,.95) {!};
+\end{tikzpicture}}
+\newcommand{\UARTStory}{%
+\begin{tikzpicture}
+  \draw[rounded corners,fill=blue!6] (0,0) rectangle (8.5,2.7);
+  \node[anchor=west,font=\bfseries] at (.3,2.25) {Buoy's serial receiver};
+  \node[anchor=west] at (.3,1.35) {Before update};
+  \node[anchor=west,font=\ttfamily] at (3.4,1.35) {\$GPRMC,\ldots};
+  \node[anchor=west] at (.3,.55) {After update};
+  \node[anchor=west,font=\ttfamily,text=red!65!black] at (3.4,.55) {?\%!\#??};
+\end{tikzpicture}}
+\newcommand{\SPITiming}{%
+\begin{tikzpicture}[x=1.96cm,y=.82cm]
+  \foreach \boundary in {.25,9.25}{
+    \draw[timing boundary] (\boundary,.75)--(\boundary,8.40);}
+  \foreach \x in {1.25,2.25,...,8.25}{
+    \draw[timing sample] (\x,5.98)--(\x,4.55);
+    \draw[timing sample] (\x,3.04)--(\x,2.13);}
+  \node at (4.75,8.72) {Both bytes travel in the same eight clocks};
+  \node[left] at (0,7.65) {CS};
+  \node[left] at (0,6.30) {SCK};
+  \node[left,course-link-blue] at (0,4.95) {MOSI};
+  \node[left,red!55!black] at (0,2.53) {MISO};
+  \draw[thick] (0,7.97)--(.25,7.97)--(.25,7.32)--(9.25,7.32)--(9.25,7.97)--(9.62,7.97);
+  \draw[thick] (0,5.98)--(.75,5.98);
+  \foreach \slot in {1,...,8}{
+    \draw[thick] ({\slot-.25},5.98)--++(.5,0)--++(0,.65)--++(.5,0)--++(0,-.65);}
+  \draw[thick] (8.75,5.98)--(9.62,5.98);
+  \TimingBits{course-link-blue}{.75}{4.62}{.65}{4.18}{1,0,1,0,0,1,1,0}
+  \TimingBits{red!55!black}{.75}{2.20}{.65}{1.76}{0,0,1,1,1,0,0,1}
+  \node[course-link-blue] at (4.75,3.55) {MOSI \code{1010 0110} = \code{0xA6} = 166};
+  \node[red!55!black] at (4.75,1.10) {MISO \code{0011 1001} = \code{0x39} = 57};
+  \draw[thick,course-link-blue] (8.75,4.62)--(9.25,4.62);
+  \draw[thick,red!55!black] (8.75,2.85)--(9.25,2.85);
+  \draw[->] (0,.22)--(9.37,.22) node[right] {$t$};
+  \foreach \x in {.75,8.75}{\draw (\x,.34)--(\x,.10);}
+  \node[below] at (.75,.22) {\qty{0}{\micro\second}};
+  \node[below] at (4.75,.22) {SCK period \qty{0.25}{\micro\second}};
+  \node[below] at (8.75,.22) {\qty{2}{\micro\second}};
+\end{tikzpicture}}
+\newcommand{\UARTTiming}{%
+\begin{tikzpicture}[x=1.59cm,y=1.30cm]
+  \node at (.42,3.92) {Idle};
+  \node at (1.5,3.92) {Start};
+  \node at (6,3.92) {8 data bits · LSB first};
+  \node at (10.5,3.92) {Stop};
+  \node at (11.54,3.92) {Idle};
+  \foreach \x in {1,11}{
+    \draw[timing boundary] (\x,1.02)--(\x,3.32);}
+  \foreach \index in {0,...,7}{
+    \node at ({2.5+\index},3.45) {D\index};}
+  \foreach \x in {1.5,2.5,...,10.5}{
+    \draw[timing sample] (\x,1.64)--(\x,3.04);}
+  \node[left,course-link-blue] at (0,2.30) {RX};
+  \draw[thick,course-link-blue] (0,2.63)--(1,2.63)--(1,1.98);
+  \TimingBits{course-link-blue}{1}{1.98}{.65}{1.21}{0,0,1,0,0,1,0,1,0,1}
+  \draw[thick,course-link-blue] (11,2.63)--(12.1,2.63);
+  \draw[->] (0,.34)--(12.1,.34) node[right] {$t$};
+  \foreach \x in {1,11}{\draw (\x,.42)--(\x,.26);}
+  \node[below] at (1,.34) {\qty{0}{\micro\second}};
+  \node[below] at (6,.34) {One bit \qty{104.17}{\micro\second}};
+  \node[below] at (11,.34) {\qty{1.042}{\milli\second}};
+\end{tikzpicture}}
+
+\newcommand{\IICRecapTiming}{%
+\begin{tikzpicture}[x=.79cm,y=.46cm,font=\footnotesize]
+  \foreach \boundary in {.35,13.25,13.95}{
+    \draw[timing boundary] (\boundary,.83)--(\boundary,3.43);}
+  \foreach \slot in {1,...,9}{
+    \draw[timing sample] ({\slot+3.75},3.24)--({\slot+3.75},.86);}
+  \node[left] at (0,2.93) {SCL};
+  \node[left,course-link-blue] at (0,1.31) {SDA};
+  \draw[thick] (0,3.24)--(.80,3.24);
+  \draw[thick,course-link-blue] (0,1.62)--(.35,1.62)--(.35,1)--(.80,1);
+  \node at (2.53,2.13) {\(\cdots\) address + ACK \(\cdots\)};
+  \foreach \slot in {1,...,9}{
+    \draw[thick] ({\slot+3.25},2.62)--++(.25,0)--++(0,.62)--++(.5,0)--++(0,-.62)--++(.25,0);}
+  \draw[thick] (13.25,2.62)--(13.52,2.62)--(13.52,3.24)--(14.5,3.24);
+  \TimingBits{course-link-blue}{4.25}{1}{.62}{.46}{0,1,0,1,0,0,1,0,0}
+  \draw[thick,course-link-blue] (13.25,1)--(13.95,1)--(13.95,1.62)--(14.5,1.62);
+  \node at (.35,.46) {START};
+  \node at (12.75,3.64) {ACK};
+  \node at (13.95,.46) {STOP};
+\end{tikzpicture}}
+\newcommand{\SPIRecapTiming}{%
+\begin{tikzpicture}[x=1.0cm,y=.41cm,font=\footnotesize]
+  \foreach \boundary in {.35,9.65}{
+    \draw[timing boundary] (\boundary,.80)--(\boundary,4.65);}
+  \foreach \slot in {1,...,8}{
+    \draw[timing sample] ({\slot+.5},.80)--({\slot+.5},3.18);}
+  \node[left] at (0,4.18) {CS};
+  \node[left] at (0,2.84) {SCK};
+  \node[left,course-link-blue] at (0,1.23) {MOSI};
+  \draw[thick] (0,4.47)--(.35,4.47)--(.35,3.89)--(9.65,3.89)--(9.65,4.47)--(10.25,4.47);
+  \draw[thick] (0,2.56)--(1,2.56);
+  \foreach \slot in {1,...,8}{
+    \draw[thick] (\slot,2.56)--++(.5,0)--++(0,.62)--++(.5,0)--++(0,-.62);}
+  \draw[thick] (9,2.56)--(10.25,2.56);
+  \TimingBits{course-link-blue}{1}{.92}{.62}{.40}{0,1,0,1,0,0,1,0}
+  \draw[thick,course-link-blue] (9,.92)--(9.65,.92);
+\end{tikzpicture}}
+\newcommand{\UARTRecapTiming}{%
+\begin{tikzpicture}[x=.93cm,y=.59cm,font=\footnotesize]
+  \foreach \boundary in {1,11}{
+    \draw[timing boundary] (\boundary,.87)--(\boundary,2.01);}
+  \foreach \slot in {1,...,10}{
+    \draw[timing sample] ({\slot+.5},.87)--({\slot+.5},1.88);}
+  \node[left,course-link-blue] at (0,1.37) {RX};
+  \node at (1.5,2.23) {Start};
+  \foreach \index in {0,...,7}{
+    \node at ({2.5+\index},2.23) {D\index};}
+  \node at (10.5,2.23) {Stop};
+  \draw[thick,course-link-blue] (0,1.69)--(1,1.69)--(1,1.05);
+  \TimingBits{course-link-blue}{1}{1.05}{.64}{.47}{0,0,1,0,0,1,0,1,0,1}
+  \draw[thick,course-link-blue] (11,1.69)--(12.1,1.69);
+\end{tikzpicture}}
+\newcommand{\ADCSamples}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[fill=blue!6] (3.5,2.5) rectangle (7,4.5);
+  \node at (5.55,4.15) {ESP32};
+  \node[right] at (3.5,3.8) {ADC};
+  \node at (5.25,3) {sample to code};
+  \node[left] at (1,3.8) {input};
+  \draw (1,3.8) to[short,o-] (3.5,3.8);
+  \draw (1,2.8) to[short,o-] (3.5,2.8);
+  \node[left] at (1,2.8) {return};
+  \draw[->] (1.35,3.65) -- (1.35,2.95) node[midway,right] {$U$};
+  \draw[->] (1,0) -- (10,0) node[right] {$t$};
+  \draw[->] (1,0) -- (1,2) node[above left] {$U$ (\unit{\volt})};
+  \draw[thick,course-link-blue] plot[smooth] coordinates
+    {(1.1,.42) (2.8,.65) (5.6,1.61) (8.4,.86) (9.6,.59)};
+  \foreach \x/\y in {2.8/.65,5.6/1.61,8.4/.86}{
+    \draw[densely dotted] (\x,0)--(\x,\y);
+    \fill[course-link-blue] (\x,\y) circle [radius=2.2pt];}
+  \node[below] at (5.6,0) {sample instants};
+\end{circuitikz}}
+\newcommand{\DACStaircase}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[->] (0,0) -- (10,0) node[right] {$t$};
+  \draw[->] (0,0) -- (0,4) node[above] {$U_{\rm DAC}$ (\unit{\volt})};
+  \foreach \y/\volts in {1.1/0.83,2.2/1.66,3.3/2.48}{
+    \draw[densely dotted,black!55] (0,\y)--(9.4,\y);
+    \node[left] at (0,\y) {\volts};}
+  \foreach \x/\secondmark/\code in {0/0/0,2.4/2/64,4.8/4/128,7.2/6/192}{
+    \draw[densely dotted,black!55] (\x,0)--(\x,3.4);
+    \node[below] at (\x,0) {\secondmark};
+    \node[below] at (\x,-.55) {\code};}
+  \node[below left] at (-.08,0) {Time (s)};
+  \node[below left] at (-.08,-.55) {Code};
+  \draw[thick,course-link-blue] (0,0)--(2.4,0)--(2.4,1.1)--(4.8,1.1)
+     --(4.8,2.2)--(7.2,2.2)--(7.2,3.3)--(9.4,3.3);
+\end{circuitikz}}
+\newcommand{\DACLoadCircuit}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[dashed,rounded corners] (-2.5,-.38) rectangle (4.5,2.85);
+  \node[above] at (1,2.85) {DAC output model};
+  \node[above] at (8,2.85) {External LED load};
+  \draw (0,0) to[cvsourceEU] (0,2) -- (1,2)
+      to[R,l=$R_{\rm out}$] (3,2) -- (5,2) node[circ]{}
+      -- (6,2) to[R,l={$R=\qty{1}{\kilo\ohm}$}] (8,2) to[leD] (10,2)
+      -- (10,0) -- (5,0) node[circ]{} -- (0,0);
+  \node[ground] at (5,0) {};
+  \node[above] at (5,2) {Output};
+  \draw[->] (-.8,1.75) -- (-.8,.25) node[midway,left] {$U_{\rm open}(D)$};
+  \draw[->] (5,1.75) -- (5,.25) node[midway,right] {$U_{\rm load}$};
+  \draw[->] (6.2,1.55) -- (7.8,1.55) node[midway,below] {$U_R$};
+\end{circuitikz}}
+\newcommand{\IICProfileBus}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[fill=blue!6] (0,2.5) rectangle (2.25,5.0);
+  \node at (1.125,4.63) {ESP32};
+  \draw[thick,course-link-blue] (2.25,4) -- (10.0,4);
+  \draw[thick,black!75] (2.25,3) -- (11.0,3);
+  \node[left,course-link-blue] at (2.25,4) {SDA};
+  \node[left] at (2.25,3) {SCL};
+  \draw (4.5,6.5)--(6.5,6.5);
+  \node[above] at (5.5,6.5) {Bus supply (\qty{3.3}{\volt} here)};
+  \draw (4.5,6.5) to[R,l=$R_p$] (4.5,4.5) -- (4.5,4) node[circ,color=black]{};
+  \draw (6.5,6.5) to[R,l=$R_p$] (6.5,4.5) -- (6.5,3) node[circ,color=black]{};
+  \foreach \x/\device/\address/\selectstate/\reply/\weight in {
+      3.65/{\textbf{BH1750}}/{\textbf{0x23}}/{ADDR LOW}/{\textbf{addressed – ACK}}/very thick,
+      7.3/BH1750/0x5C/{ADDR HIGH}/{listening – ignore}/thin,
+      10.5/SSD1306 OLED/0x3C/{SA0 LOW}/{listening – ignore}/thin}{
+    \draw[fill=blue!6,\weight] (\x-1.55,0) rectangle (\x+1.55,1.9);
+    \node[align=center,font=\normalsize] at (\x,.95) {\device\\Addr:~\address\\\selectstate\\\reply};
+    \draw[thick,course-link-blue] (\x-.5,1.9)--(\x-.5,4);
+    \draw[\weight,black!75] (\x+.5,1.9)--(\x+.5,3);
+    \ifdim\x pt<10pt
+      \node[circ,color=black] at (\x-.5,4) {};
+      \node[circ,color=black] at (\x+.5,3) {};
+    \fi}
+  \node[anchor=west] at (0,-.58) {START → address 0x23 + R/W → ACK};
+\end{circuitikz}}
+\newcommand{\SPIProfileBus}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[fill=blue!6] (0,-1) rectangle (1.9,5.25);
+  \node at (.95,1.95) {ESP32};
+  \foreach \y/\signal/\ink/\endx in {
+      4.75/{SCK}/black!75/9.85,4.0/{MOSI}/course-link-blue/10.65,3.25/{MISO}/red!55!black/11.45}{
+    \draw[thick,\ink] (1.9,\y)--(\endx,\y);
+    \node[left,\ink] at (1.9,\y) {\signal};}
+  \foreach \x/\device/\selectline/\level/\miso/\weight in {
+      3.85/{\textbf{RC522}}/{\textbf{CS A}}/.55/{\textbf{CS A LOW}\\\textbf{Selected}\\Drives MISO}/very thick,
+      7.25/Display/{CS B}/-.05/{CS B HIGH\\ignore SCK/MOSI\\MISO released}/thin,
+      10.65/SD card/{CS C}/-.65/{CS C HIGH\\ignore SCK/MOSI\\MISO released}/thin}{
+    \draw[fill=blue!6,\weight] (\x-1.5,.9) rectangle (\x+1.5,2.95);
+    \node at (\x,2.54) {\device};
+    \node[align=center] at (\x,1.64) {\miso};
+    \draw[thick,black!75] (\x-.8,2.95)--(\x-.8,4.75);
+    \draw[thick,course-link-blue] (\x,2.95)--(\x,4.0);
+    \draw[thick,red!55!black] (\x+.8,2.95)--(\x+.8,3.25);
+    \ifdim\x pt<10pt
+      \node[circ,color=black] at (\x-.8,4.75) {};
+      \node[circ,color=black] at (\x,4.0) {};
+      \node[circ,color=black] at (\x+.8,3.25) {};
+    \fi
+    \draw[\weight] (1.9,\level)--(\x,\level)--(\x,.9);
+    \node[left] at (1.9,\level) {\selectline};}
+  \node[anchor=west] at (0,-1.56) {CS LOW → clock bits → CS HIGH};
+\end{circuitikz}}
+\newcommand{\UARTDuplexLink}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[fill=blue!6] (0,0) rectangle (2.65,2.8);
+  \draw[fill=blue!6] (7.2,0) rectangle (10.5,2.8);
+  \node at (1.325,2.40) {ESP32};
+  \node at (8.85,2.40) {Peer};
+  \node[left,course-link-blue] at (2.65,1.67) {TX};
+  \node[left] at (2.65,1.03) {RX};
+  \node[right] at (7.2,1.67) {TX};
+  \node[right,course-link-blue] at (7.2,1.03) {RX};
+  \node[left] at (2.65,.36) {GND};
+  \node[right] at (7.2,.36) {GND};
+  \draw[->,thick,course-link-blue] (2.65,1.67)--(7.2,1.03);
+  \draw[<-,thick] (2.65,1.03)--(7.2,1.67);
+  \draw (2.65,.36)--(7.2,.36);
+\end{circuitikz}}
+\newcommand{\UARTSenderLink}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[fill=blue!6] (0,0) rectangle (2.65,2.8);
+  \draw[fill=blue!6] (7.2,0) rectangle (10.5,2.8);
+  \node at (1.325,2.40) {ESP32};
+  \node at (8.85,2.40) {GPS receiver};
+  \node[left] at (2.65,1.67) {TX};
+  \node[left,course-link-blue] at (2.65,1.03) {RX};
+  \node[right,course-link-blue] at (7.2,1.03) {TX};
+  \node[left] at (2.65,.36) {GND};
+  \node[right] at (7.2,.36) {GND};
+  \draw (2.65,1.67) to[short,-o] (3.15,1.67) node[right] {unused};
+  \draw[<-,thick,course-link-blue] (2.65,1.03)--(7.2,1.03);
+  \draw (2.65,.36)--(7.2,.36);
+\end{circuitikz}}

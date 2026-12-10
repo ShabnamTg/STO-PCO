@@ -1,0 +1,10 @@
+{
+  "page_budget": 96,
+  "arduino_board": "esp32:esp32:esp32",
+  "arduino_core": "2.0.11",
+  "zip_plot": {
+    "project": "e03-rc",
+    "script": "plot-rc.py",
+    "sample": "rc-example.csv"
+  }
+}

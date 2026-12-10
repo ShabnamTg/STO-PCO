@@ -1,0 +1,17 @@
+\part[Before Session \SessionNumber]{Before Session \SessionNumber\space – do this at home}
+\section{Home checklist}
+\taskpage[label=home-checklist]{Update and build for Session \SessionNumber}{[State what a successful preflight proves.]}{
+\begin{steps}{home}
+  \item Choose \textbf{Sync fork → Update branch} in your GitHub fork.
+  \item Pull in the terminal at the root of your clone.
+    \par\code{git pull}
+    \expect{The new starters are available.}
+    \ifnot{Use the \SessionOneSetup{update-your-fork}{Session~1 fork recovery}.}
+  \item Open [first starter].
+  \item \CourseBuild
+    \expect{The build succeeds without a connected board.}
+\end{steps}
+}{
+[Add only the session's new dependency instructions, if needed.]\par\medskip
+Use \SessionOnePage{s01-prework}{Session~1's home guide} for shared setup.
+}

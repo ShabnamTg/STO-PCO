@@ -1,0 +1,333 @@
+\exercise{adc}{Compare, average and calibrate a light reading}
+\subsection[Core · Light divider]{Core · Wire the light divider}
+\newcommand{\adclead}{%
+  The \CoursePage{exemplary-adc}{greenhouse example} used a divider and two
+  reference points. Here you check the tap with a meter and calibrate your index.\par
+  \classwork{Wire, compare and calibrate.}{\sproject{e05-adc}}{Try the noise comparison, trimmer, open tap, plot, LED dimming or DAC self-test.}}
+\tutorialframe[\hypertarget{exercise:adc}{}\hypertarget{ldr-layout}{}\label{ldr-layout}\adclead]
+{Wire the light divider}{Keep the fixed resistor and capacitor on the ADC side of the removable tap.}{
+\begin{steps}{adc}
+  \item Unplug USB.
+  \item \steplabel{ldr-wire}Wire the LDR divider on the \CoursePage{bench}{prepared bench}.
+    \begin{substeps}
+      \item Connect A10 to the $+$ rail with M–M.
+      \item Place the LDR across D10 and D15.
+      \item Bridge E15 to F15 with an M–M jumper.
+      \item Place the resistor across G15 and G20.
+      \item Place the ceramic capacitor across J15 and J20.
+      \item Connect H20 to the $-$ rail with M–M.
+      \item Connect GPIO34 to I15 with M–F.
+    \end{substeps}
+\end{steps}
+}{
+\stepref{ldr-wire}
+\centering\LDRBenchCircuit\par\smallskip\ADCBread{1}
+}{Tap bridge crosses the gap.}{Draw the tap and both sides.}
+
+\subsection[Core · Compare and calibrate]{Core · Compare voltage and calibrate the light index}
+\tutorialframe{Measure the tap and the supply}{Check calibrated ADC voltage against the meter before using it.}{
+\begin{steps}{adc}
+  \item Open \sproject{e05-adc}.
+  \item Plug in USB.
+  \deploy
+    \expect{Rows report \code{counts}, \code{mV} and \code{mean_mV}.}
+  \item Set the meter to DC volts.
+  \item \steplabel{ldr-meter}Measure the tap with red on H15 and black on $-$.
+  \item Record the counts, millivolts and meter voltage as one observation.
+    \expect{Converted mV should be close to the meter volts times 1000.}
+    \ifnot{Check the common ground and move the lamp until status is \code{OK}.}
+\end{steps}
+}{
+\begin{steps}{adc}
+  \item Measure the supply with red on $+$ and black on $-$.
+  \item Record the supply in millivolts.
+\end{steps}
+\stepref{ldr-meter}
+\excerpt{adc-read}
+Counts and millivolts come from successive ADC conversions. The initial
+\code{WINDOW = 1} uses one voltage sample per reported mean.
+}{Meter and ADC compared.}{Keep the three values and supply.}
+
+\tutorialframe[\hypertarget{ldr-calibration}{}]{Set your covered and illuminated reference points}{Calibrate a light index for your divider.}{
+\begin{steps}{adc}
+  \item Partly cover the LDR.
+  \item Record the settled \code{mean_mV} as your covered point.
+    \ifnot{Let in more light for \code{INVALID_RANGE} near the low end.}
+  \item Illuminate the LDR with the lamp.
+  \item Record the higher settled \code{mean_mV} as your lit point.
+    \ifnot{Move the lamp farther away if the voltage is above \qty{2400}{\milli\volt}.}
+  \item \steplabel{adc-cal}Set \code{LIGHT_MV} at line \sourceline{adc-light}.
+  \item Set \code{DARK_MV} at line \sourceline{adc-dark}.
+\end{steps}
+}{
+\begin{steps}{adc}
+  \item Enter the measured supply in \code{SUPPLY_MV}, line \sourceline{adc-supply}.
+  \saveedit
+  \deploy
+    \expect{The lit point is near \qty{100}{\percent}.}
+  \item Compare one displayed resistance with the \CoursePage{adc-theory}{divider law}.
+    \coreend{e05-adc}{\code{OK} with your calibration and \code{WINDOW = 1}.}
+\end{steps}
+\stepref{adc-cal}
+\excerpt{adc-calibration}
+}{Index and resistance checked.}{Save both anchors.}
+
+\subsection[\optionalstep\ Compare noise]{\optionalstep\ If time remains · Compare noise and response}
+\tutorialframe{\optionalstep\ Compare one sample with sixteen}{Check whether the same light produces less spread and a slower response.}{
+\begin{steps}{adc}
+  \item Predict the spread ratio using $\sqrt{16}$.
+  \item Record a steady segment at \code{WINDOW = 1}.
+  \item \steplabel{adc-window}Set \code{WINDOW = 16}, line \sourceline{adc-window}.
+  \saveedit
+  \deploy
+  \item Record the same number of samples at the same light level.
+    \expect{\code{mean_mV} tends to vary less with sixteen samples.}
+\end{steps}
+}{
+\stepref{adc-window}
+\excerpt{adc-window}
+\medskip At \qty{20}{\milli\second} between samples, 16 samples span
+\qty{300}{\milli\second}. Compare the same geometry in both runs.
+Correlated noise can reduce the benefit. The \CoursePage{light-step}{plot trial}
+compares the responses to a step in light.
+}{Two runs at the same light.}{Keep the sample count and spread.}
+
+\subsection[\optionalstep\ Meter reference]{\optionalstep\ If time remains · Use the trimmer as a meter reference}
+\tutorialframe[\hypertarget{trimmer-ref}{}\label{trimmer-ref}][.48]{\optionalstep\ Wire the trimmer reference}{Give the ADC a voltage you can adjust and check.}{
+\begin{steps}{adc}
+  \item Unplug USB.
+  \item Clear the LDR divider from the breadboard.
+  \item \steplabel{trimmer}Wire the trimmer as a divider.
+    \begin{substeps}
+      \item Fit the trimmer with its three pins in separate strips.
+      \item Connect the pin 1 strip to D10 with M–M.
+      \item Connect the wiper strip to D15 with M–M.
+      \item Connect the pin 3 strip to J15 with M–M.
+      \item Connect A10 to $+$ with M–M.
+      \item Connect G15 to $-$ with M–M.
+      \item Connect GPIO34 to B15 with M–F.
+    \end{substeps}
+\end{steps}
+}{
+\stepref{trimmer}
+\centering\TrimmerCircuit\par\smallskip\ADCBread{0}
+}{Wiper on GPIO34.}{Sketch the reference.}
+
+\tutorialframe{\optionalstep\ Measure the wiper at three settings}{Compare raw counts and calibrated millivolts against the meter.}{
+\begin{steps}{adc}
+  \item Plug in USB.
+  \item Set the meter to DC volts.
+  \item \steplabel{potmeter}Place the meter probes.
+    \begin{substeps}
+      \item Put red on C15, A–E row 15.
+      \item Put black on the $-$ rail.
+    \end{substeps}
+  \item Turn the trimmer to about \qty{0.4}{\volt} on the meter.
+  \monitorstep
+    \expect{The current ADC starter reports counts and millivolts.}
+\end{steps}
+}{
+\stepref{potmeter}
+\CoursePage{trimmer-ref}{Trimmer wiring and meter model}\par\medskip
+\begin{steps}{adc}
+  \item Record counts, mV and meter volts at the first setting.
+  \item Turn the trimmer to about \qty{1.1}{\volt}.
+  \item Record the three values.
+  \item Turn the trimmer to about \qty{2.1}{\volt}.
+  \item Record the three values.
+  \item Compare millivolts with the meter.
+    \expect{Counts rise with voltage. Scale meter volts by 1000 for mV.}
+\end{steps}
+}{Three distinct comparisons.}{Record counts, mV and meter V.}
+
+\subsection[\optionalstep\ Open tap]{\optionalstep\ If time remains · Test the open tap}
+\tutorialframe[\hypertarget{adc-invalid}{}\label{adc-invalid}]{\optionalstep\ Test the open tap}{Check that a disconnected source produces an explicit invalid status.}{
+\begin{steps}{adc}
+  \item Confirm the \CoursePage{ldr-layout}{LDR divider} is wired.
+  \item Predict the ADC-side voltage after the tap is opened.
+  \item Unplug USB.
+  \item \steplabel{adc-fault}Remove the E15–F15 jumper.
+  \item Plug in USB.
+  \monitorstep
+    \expect{\code{INVALID_RANGE} with missing mean, resistance and index.}
+    \ifnot{Check that the \qty{10}{\kilo\ohm} resistor still connects GPIO34's row to ground.}
+  \capturestep
+  \item Unplug USB.
+  \item Reconnect E15 to F15.
+\end{steps}
+}{
+\stepref{adc-fault}
+\CoursePage{ldr-layout}{LDR divider and tap jumper}\par\medskip
+The \qty{10}{\kilo\ohm} resistor is still on the ADC side. The capacitor drains
+through it after the LDR is disconnected. Other circuit faults may still
+give a plausible voltage.
+}{Log shows the invalid flag.}{Keep the fault capture.}
+
+\subsection[\optionalstep\ Plot a light step]{\optionalstep\ If time remains · Plot a light step}
+\tutorialframe[\hypertarget{light-step}{}\label{light-step}]{\optionalstep\ Plot a light step}{Compare response with single samples and a rolling average.}{
+\begin{steps}{adc}
+  \item Confirm the \CoursePage{ldr-layout}{LDR divider} is wired.
+  \item Plug in USB.
+  \item Set \code{REPORT_MS = 20} for both runs.
+  \item Set \code{WINDOW = 1}.
+  \saveedit
+  \deploy
+  \item Capture a light step as in \SessionOnePage{s01-log-workflow}{Session~1 (serial capture)}.
+\end{steps}
+}{
+\begin{steps}{adc}
+  \item Set \code{WINDOW = 16}.
+  \saveedit
+  \deploy
+  \item Capture a matching light step.
+  \item Open the \studentfile{resources/README.md\#plot-a-light-step}{light-step plotting steps}.
+  \item Plot the runs with the command for your OS.
+    \expect{The SVG shows voltage against time for both captures.}
+\end{steps}
+}{Both runs have time labels.}{Save SVG with the raw logs.}
+
+
+\subsection[\optionalstep\ If time remains · Dim an LED]{\optionalstep\ If time remains · Brighten and darken an LED with the DAC}
+\tutorialframe[\hypertarget{dac-led}{}\label{dac-led}]{\optionalstep\ Brighten and darken an LED with the DAC}{Wire a test load and measure the DAC at code 240 before it draws current.}{
+\begin{steps}{adc}
+  \item Unplug USB.
+  \item Confirm the \CoursePage{ldr-layout}{light divider} is wired.
+    \ifnot{Rebuild the divider with USB out.}
+  \item \steplabel{dac-led-wire}Wire the red LED and \qty{1}{\kilo\ohm} series resistor.
+    \begin{substeps}
+      \item Connect GPIO25 to A25 with M–F.
+      \item Fit the resistor from C25 to C20.
+      \item Put the anode (long leg) in E20.
+      \item Put the cathode (short leg, flat side) in F25.
+      \item Leave the LED return jumper out for the open reading.
+    \end{substeps}
+  \item Set \code{DAC_MODE = DacMode::LED_SWEEP}, line \sourceline{adc-dac-mode}.
+  \item Set \code{DAC_HOLD_CODE = 240}, line \sourceline{adc-dac-hold}.
+  \saveedit
+  \item Plug in USB.
+  \deploy
+    \expect{\code{dac_code,ideal_mV} with code 240 repeated.}
+\end{steps}
+}{
+\stepref{dac-led-wire}
+\centering\DACLEDWiring\par\smallskip\DACLEDBread
+\par\smallskip\raggedright
+The dashed return closes the LED circuit in the next step.
+Use \qty{330}{\ohm} only if your instructor has verified that load.\par\smallskip
+\begin{steps}{adc}
+  \item Set the meter to DC volts.
+  \item Measure $U_{\rm open}$ with red on D25 and black on $-$.
+\end{steps}
+}{Leave the LED return jumper open.}{Record the open voltage.}
+
+\tutorialframe{\optionalstep\ Compare the loaded output and find the glow threshold}{Find the DAC voltage drop and compare the predicted and observed threshold codes.}{
+\begin{steps}{adc}
+  \item Unplug USB.
+  \item Connect H25 to the $-$ rail with M–M.
+  \item Plug in USB.
+  \monitorstep
+    \expect{Code 240 is repeated as before.}
+  \item Measure $U_{\rm load}$ with red on D25 and black on $-$.
+  \item Measure $U_R$ with red on D25 and black on D20.
+  \item Estimate $R_{\rm out}$ using \CoursePage{dac-theory}{the load model}.
+    \ifnot{Record the readings and resolution if the drop is unresolved.}
+  \item Predict the first glow code by rounding up $255\,V_F/U_S$.
+    \expect{For a red LED model of \qty{2.0}{\volt} and \qty{3.30}{\volt} supply, code 155 (first sampled code 160).}
+  \item Set \code{DAC_HOLD_CODE = -1}.
+  \saveedit
+  \deploy
+\end{steps}
+}{
+\begin{steps}{adc}
+  \item Record the first code where you see a glow.
+    \expect{The output steps every \qty{2}{\second}. Keep the room light steady.}
+    \ifnot{Check polarity. Record the sweep range if there is still no visible glow.}
+  \item Unplug USB.
+  \item Remove the LED, its resistor and the GPIO25 and H25 jumpers.
+  \item Restore \code{DAC_MODE = DacMode::OFF}.
+  \item Restore \code{REPORT_MS = 200} if you changed it.
+  \item Restore \code{WINDOW = 1} if you changed it.
+  \saveedit
+  \item Plug in USB.
+  \deploy
+    \expect{The divider CSV returns.}
+\end{steps}
+}{Open and loaded readings use the same code.}{Keep the measurements and threshold.}
+
+\subsection[\optionalstep\ DAC self-test]{\optionalstep\ If time remains · Let the ESP32 test its own ADC}
+\tutorialframe[\hypertarget{dac-wiring}{}\label{dac-wiring}]{\optionalstep\ Let the ESP32 test its own ADC}{Feed the DAC output into the ADC with the light divider disconnected.}{
+\begin{steps}{adc}
+  \item Unplug USB.
+  \item Confirm the \CoursePage{ldr-layout}{LDR divider} is wired.
+    \ifnot{Rebuild the divider with USB out.}
+  \item Disconnect the I15 jumper from GPIO34.
+  \item \steplabel{adc-dac-wire}Connect GPIO25 to GPIO34 with one F–F jumper.
+    \par\smallskip\textbf{Meter route.} Use these connections instead of the F–F jumper.
+    \begin{substeps}
+      \item Connect GPIO25 to A25 with M–F.
+      \item Connect GPIO34 to B25 with M–F.
+      \item Set the meter to DC volts.
+      \item Put the red probe on C25.
+      \item Put the black probe on the $-$ rail.
+    \end{substeps}
+  \item Set \code{DAC_MODE = DacMode::ADC_SELFTEST}, line \sourceline{adc-dac-mode}.
+  \item Set \code{REPORT_MS} at line \sourceline{adc-report} to \code{200} or \code{3000} for the meter route.
+  \saveedit
+\end{steps}
+}{
+\stepref{adc-dac-wire}
+\centering\BoardPinBridge{DAC: GPIO25}{ADC: GPIO34}{F–F jumper}\par\medskip
+\textbf{Meter route · shared point at C25}\par\smallskip
+\BenchBridgeBread{GPIO25}{GPIO34}\par\medskip
+\raggedright The disconnected I15 jumper leaves the \qty{10}{\kilo\ohm}
+resistor and \qty{100}{\nano\farad} capacitor on the divider side.
+}{Only the DAC drives the ADC.}{Record the route.}
+
+\tutorialframe{\optionalstep\ Compare DAC and ADC voltages}{Use the ideal DAC relation to predict what the ADC should report.}{
+\begin{steps}{adc}
+  \item Predict the ideal voltages for codes 0, 128 and 255 using the \CoursePage{dac-theory}{DAC relation}.
+  \item Plug in USB.
+  \deploy
+    \expect{\code{dac_code}, \code{ideal_mV}, \code{adc_mV}, \code{delta_mV} and status.}
+  \item Compare ADC mV with ideal mV for the three codes.
+    \expect{Closer agreement in the middle and larger deviations near the ends. ADC readings outside \qtyrange{200}{2400}{\milli\volt} show \code{INVALID_RANGE}.}
+  \item On the meter route, record the settled reading at code 128.
+\end{steps}
+}{
+The DAC writes one code per report and waits \qty{20}{\milli\second} before the ADC reads.
+The output holds until the next report. The code climbs by 16 to 240,
+then reaches 255 and wraps to 0.\par\medskip
+\code{delta_mV} is ADC mV minus ideal mV. The starter uses \code{SUPPLY_MV}
+for the ideal supply. The DAC itself has 8-bit resolution and introduces
+its own error. The meter remains the reference.
+}{One code per report.}{Keep the three predictions and comparisons.}
+
+\tutorialframe{\optionalstep\ Restore the light divider}{Return to the normal light-reading output after the DAC self-test.}{
+\begin{steps}{adc}
+  \item Unplug USB.
+  \item Remove the DAC–ADC bridge.
+  \item Disconnect the meter probes if you used them.
+  \item Reconnect the I15 jumper to GPIO34.
+  \item Set \code{DAC_MODE = DacMode::OFF}, line \sourceline{adc-dac-mode}.
+  \item Restore \code{REPORT_MS = 200}.
+  \item Restore \code{WINDOW = 1} if you changed it in an earlier trial.
+  \saveedit
+\end{steps}
+}{
+\begin{steps}{adc}
+  \item Plug in USB.
+  \deploy
+    \expect{The normal divider CSV returns with \code{OK} at a valid tap voltage.}
+    \ifnot{Move the lamp to bring the tap into range.}
+\end{steps}
+\medskip Keep your measured supply and calibration points for the divider.
+}{Divider mode restored.}{Record the return to \code{OK}.}
+
+\subsection[Learned · Measurement quality]{Learned · Check measurement quality}
+\learnedframe{Learned · Interpret an ADC reading}
+  {\item You checked raw counts and calibrated voltage against a meter.
+   \item You calculated an LDR resistance and a two-point index.
+   \item You can predict how a longer window affects spread and response.}
+  {Keep the unit, calibration, range and validity with every measurement.}
+  {Keep the LDR divider for \CoursePage{exercise:i2c}{Exercise \ref*{exercise:i2c}}.
+   The digital sensor also works on its own.}

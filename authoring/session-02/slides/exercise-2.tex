@@ -1,0 +1,214 @@
+\exercise{i2c}{Compare a digital light reading with the LDR}
+\subsection[Core · Connect GY-302]{Core · Connect GY-302}
+\newcommand{\iiclead}{%
+  The \CoursePage{exemplary-i2c}{greenhouse example} separated NACK from zero lux.
+  Here you check the bus before comparing readings at different light levels.\par
+  \classwork{Compare lux readings, test NACK and recover.}{\sproject{e06-i2c}}{Measure pull-ups, change mode, compare three levels or test SDA.}}
+\tutorialframe[\hypertarget{exercise:i2c}{}\hypertarget{iic-wiring}{}\label{iic-wiring}\iiclead][.50]{Connect GY-302}{Hold ADDR low so the sensor answers at \code{0x23}.}{
+\begin{steps}{i2c}
+  \item Unplug USB.
+  \item \steplabel{gy-wire}Wire the module on the \CoursePage{bench}{prepared bench}.
+    \begin{substeps}
+      \item Connect GY-302 VCC to $+$ with M–F.
+      \item Connect GY-302 GND to $-$ with M–F.
+      \item Connect GY-302 ADDR to $-$ with M–F.
+      \item Connect GY-302 SDA to A25 with M–F.
+      \item Connect GY-302 SCL to F25 with M–F.
+      \item Connect GPIO21 to B25 with M–F.
+      \item Connect GPIO22 to G25 with M–F.
+    \end{substeps}
+  \item Add \qty{4.7}{\kilo\ohm} from C25 to $+$ on a module without pull-ups.
+  \item Add \qty{4.7}{\kilo\ohm} from H25 to $+$ on that module.
+\end{steps}
+}{
+\stepref{gy-wire}
+\centering\IICModule\par\smallskip
+\IICBread\par
+\raggedright SDA uses the A–E strip of row 25; SCL uses F–J.
+VCC goes to $+$; GND and ADDR go to $-$.
+The instructor marks modules that need external pull-ups.
+}{ADDR is on GND.}{Mark the two signal rows.}
+
+\subsection[Core · Scan and compare]{Core · Scan and compare light readings}
+\tutorialframe{Scan the bus and read lux}{Predict the 7-bit scan address from ADDR before you rely on the lux value.}{
+\begin{steps}{i2c}
+  \item Open \sproject{e06-i2c}.
+  \item Plug in USB.
+  \deploy
+  \item \steplabel{iic-scan}Press RST with Monitor open to repeat the scan.
+    \expect{\code{ACK 0x23} and \code{OK} rows about \qty{500}{\milli\second} apart.}
+    \ifnot{Check both signal rows and the common ground.}
+\end{steps}
+}{
+\begin{steps}{i2c}
+  \item Record a steady lux reading in room light.
+  \item Shade the sensor or both sensors when the LDR is wired.
+  \item Record the new lux value.
+    \expect{Lux falls. A valid zero has status \code{OK}.}
+\end{steps}
+\stepref{iic-scan}
+\excerpt{i2c-address}
+Use \code{index_pct} for comparison only with the LDR divider connected.
+}{Address and two readings checked.}{Save address and lux.}
+
+\subsection[Core · Wrong address and recovery]{Core · Separate NACK from darkness}
+\tutorialframe[\hypertarget{iic-invalid}{}\label{iic-invalid}]{Separate NACK from darkness}{Predict the difference between a dark reading and a wrong address.}{
+\begin{steps}{i2c}
+  \item \steplabel{iic-fault}Set \code{ADDRESS} to \code{0x5C}, line \sourceline{i2c-address}.
+  \saveedit
+  \deploy
+  \item Press RST with Monitor open to repeat the scan.
+    \expect{The scan still finds \code{0x23}. Rows show \code{nan} lux and \code{NACK}.}
+\end{steps}
+}{
+\stepref{iic-fault}
+\begin{tabular}{@{}lL{6.5cm}@{}}
+  \textbf{Line status} & \textbf{What happened}\\\hline
+  \code{OK} & Complete result, including zero in darkness.\\
+  \code{NACK} & Selected address failed while the other known address answered.\\
+  \code{BUS_ERROR} & Neither expected path returned a usable conversion.
+\end{tabular}\par\medskip
+\begin{steps}{i2c}
+  \item Restore \code{ADDRESS = 0x23}.
+  \saveedit
+  \deploy
+    \coreend{e06-i2c}{\code{OK} rows with fresh lux values return.}
+\end{steps}
+}{The working address is restored.}{Note the fault and recovery.}
+
+\subsection[\optionalstep\ Pull-ups]{\optionalstep\ If time remains · Measure module pull-ups}
+\tutorialframe[\hypertarget{iic-pullups}{}\label{iic-pullups}]
+{\optionalstep\ Measure the module pull-ups}{Measure resistance on the isolated GY-302 before reconnecting it.}{
+\begin{steps}{i2c}
+  \item Unplug USB.
+  \item Disconnect the GY-302 from the circuit.
+  \item Set the meter to resistance (\unit{\ohm}).
+  \item Measure SDA (red) to VCC (black) on the unwired module.
+  \item Measure SCL (red) to VCC (black).
+  \item Reconnect the GY-302 as in the \CoursePage{iic-wiring}{wiring figure}.
+  \item Plug in USB.
+  \monitorstep
+    \expect{\code{OK} lux rows return.}
+\end{steps}
+}{
+\begin{block}{Interpret the two readings}
+Both near \qtyrange{4.7}{10}{\kilo\ohm} indicate module pull-ups.
+Both open (\code{OL}) indicate no pull-ups on a board whose pull-up supply
+is VCC. For a regulated board or unclear result, have the instructor
+identify the pull-up supply before adding resistors.
+\end{block}
+The ESP32 enables internal pull-ups. An idle HIGH voltage alone cannot
+show whether the module has pull-ups.
+}{Resistance checked with USB out.}{Record SDA and SCL resistance.}
+
+\subsection[\optionalstep\ Mode and interval]{\optionalstep\ If time remains · Change resolution and report interval}
+\tutorialframe{\optionalstep\ Change resolution and report interval}{Compare H-Res and L-Res with the module held at the same light level.}{
+\begin{steps}{i2c}
+  \item Predict which mode gives coarser lux steps.
+  \item \steplabel{iic-mode}Set \code{MODE} to \code{0x23}, line \sourceline{i2c-mode}.
+  \item Set \code{REPORT_MS} to \code{200}, line \sourceline{i2c-report}.
+  \saveedit
+  \deploy
+    \expect{Rows arrive about \qty{200}{\milli\second} apart with coarser lux steps.}
+  \item Compare timestamps against the first run.
+\end{steps}
+}{
+\stepref{iic-mode}
+\excerpt{i2c-lux}
+\medskip The starter allows at least \qty{24}{\milli\second} for L-Res
+or \qty{180}{\milli\second} for H-Res. A short report interval cannot
+cut the conversion wait.
+}{Faster rows, coarser mode.}{Record mode and actual interval.}
+
+\subsection[\optionalstep\ Compare both sensors]{\optionalstep\ If time remains · Compare both sensors at three light levels}
+\tutorialframe[\hypertarget{iic-paired}{}\label{iic-paired}]{\optionalstep\ Compare three light levels}{Use two independent measurements to check whether their trends agree.}{
+\begin{steps}{i2c}
+  \item Add the LDR divider on a bench without one.
+    \begin{substeps}
+      \item Unplug USB.
+      \item Wire the \CoursePage{ldr-layout}{LDR divider}.
+      \item Plug in USB.
+      \item \CourseMonitor
+    \end{substeps}
+  \item Put both sensors side by side facing the same lamp.
+  \item Predict the direction each reading takes when the lamp moves closer.
+  \item \steplabel{iic-three}Record settled \code{lux} and \code{index_pct} at the first distance.
+  \item Move the lamp closer.
+  \item Record the second pair of values.
+  \item Move the lamp closer again.
+  \item Record the third pair of values.
+    \expect{Both readings generally increase with more light.}
+    \ifnot{Check the LDR tap voltage and align the sensors under the lamp.}
+\end{steps}
+}{
+\stepref{iic-three}
+\excerpt{i2c-dark}
+\medskip These are illustrative calibration values. Use your own covered
+and lit mV for the assignment. Record both units. Agreement in direction
+supports the comparison. The index represents your fixture.
+}{Three paired observations.}{Record lamp positions and units.}
+
+\subsection[\optionalstep\ Open SDA]{\optionalstep\ If time remains · Test an open SDA connection}
+\tutorialframe{\optionalstep\ Test an open SDA connection}{Recognise what changes when the correctly addressed sensor is unreachable.}{
+\begin{steps}{i2c}
+  \item Predict what the scan sees with SDA open.
+  \item Unplug USB.
+  \item Remove the GPIO21 end of the jumper to B25.
+  \item Plug in USB.
+  \monitorstep
+    \expect{No \code{ACK 0x23}, followed by \code{BUS_ERROR}.}
+  \capturestep
+\end{steps}
+}{
+\begin{steps}{i2c}
+  \item Unplug USB.
+  \item Reconnect GPIO21 to B25 with the M–F jumper.
+  \item Plug in USB.
+  \monitorstep
+    \expect{\code{ACK 0x23} and valid lux return.}
+\end{steps}
+\medskip\CoursePage{i2c-theory}{Address and ACK model}
+}{Recovered lux reading.}{Keep error and recovery.}
+
+\subsection[\optionalstep\ Rise time]{\optionalstep\ If time remains · Measure I2C rise time}
+\tutorialframe{\optionalstep\ Measure the I2C rising edge}{Check the 30–70 percent rise time at the shared scope station.}{
+\begin{steps}{i2c}
+  \item Clip scope ground to the $-$ rail.
+  \item Put CH1 on SDA at D25.
+  \item Select a rising-edge trigger on CH1.
+  \item Set the first time cursor at the \qty{0.99}{\volt} crossing.
+  \item Set the second at \qty{2.31}{\volt}.
+  \item Record the cursor difference.
+    \expect{Standard-mode allows up to \qty{1}{\micro\second}.}
+\end{steps}
+}{
+\CoursePage{i2c-limits}{Rise-time model}\par\medskip
+The cursor voltages assume a \qty{3.3}{\volt} HIGH. Use 30 and 70 percent
+of the bus supply if it differs.
+}{One rising edge measured.}{Record voltage levels and time.}
+
+\subsection{\optionalstep\ Instructor demo · Two addresses on one I2C bus}
+\begin{frame}{\optionalstep\ Instructor demo · Two addresses on one I2C bus}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \textbf{What the instructor shows}\par\medskip
+      Two GY-302 boards share SDA and SCL. One has ADDR LOW and the
+      other has ADDR HIGH. The sensor bus still uses the shared pull-ups.
+    \end{column}
+    \begin{column}{.47\textwidth}\raggedright
+      \textbf{What to look for}\par\medskip
+      The scan should list \code{ACK 0x23} and \code{ACK 0x5C} on the same
+      bus. Link each reply to its ADDR setting in the
+      \CoursePage{profile-I2C}{I2C bus diagram}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection[Learned · Validate the bus]{Learned · Validate the bus and its readings}
+\learnedframe{Learned · Check an addressed sensor}
+  {\item You wired the bus and confirmed the expected address.
+   \item You distinguished a valid zero from a NACK.
+   \item You restored the address and confirmed fresh readings.}
+  {Carry device status separately from numeric data through the dashboard.}
+  {Use a separate chip select for the reader in
+   \CoursePage{spi-wiring}{Exercise \ref*{exercise:spi}}.}

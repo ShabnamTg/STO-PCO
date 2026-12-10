@@ -4,36 +4,56 @@
 \externaldocument[deck:]{session-01}
 \title[IoT Foundations]{Working through the STO experiments}
 \nolecturepage\nopartpage\nosectionpage
+\input{session-layout.tex}
 \input{course-repository.tex}
 \hypersetup{bookmarksdepth=6}
-\begin{document}[with titlepage]
-\begin{frame}{Session \getrefnumber{deck:session:sto-session-01} · Work from one deck}
-  Open the \CourseLink{\CoursePDFRoot STO/sessions/session-01/session-01.pdf}{Session \getrefnumber{deck:session:sto-session-01} deck}
-  alongside your local clone of the fork. Complete its home checklist first. Find the kit after the introduction and the pinout in the appendix.
-  \begin{enumerate}
-    \item Copy the \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/notebook-template.md}{notebook template} into \texttt{STO/sessions/session-01/notebook/README.md}.
-    \item After Topics \ref*{deck:topic:blink}–\ref*{deck:topic:button} and the break, open Before you start. Swap builder and coder in each of Exercises \ref*{deck:topic:blink}–\ref*{deck:topic:button}. Open the linked starter, predict the result, change the code and check the circuit.
-    \item Follow Do, Expect and If not. Git ignores the notebook folder. Keep your ungraded notes and captures on your computer. Copy required evidence into each assignment folder.
-    \item Each partner shows the board and port, uploads and demonstrates a predicted change.
-  \end{enumerate}
-  \medskip\CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/README.md}{Choose your session}
-\end{frame}
+\begin{document}[without titlepage]
+\CourseTitlePage
+\taskpage{Session \getrefnumber{deck:session:sto-session-01} · Work from one deck}{Use the deck as your guide for setup, wiring, code and the live check.}{
+\begin{steps}{workshop}
+  \item \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/README.md}{Choose your session}.
+  \item Open the \CourseLink{\CoursePDFRoot STO/sessions/session-01/session-01.pdf}{Session \getrefnumber{deck:session:sto-session-01} deck} alongside your local clone.
+  \item Complete the home checklist.
+  \item Find the kit list after the introduction.
+  \item Find the pinout in the appendix.
+  \item Copy the \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/notebook-template.md}{notebook template}
+    to \code{STO/sessions/session-01/notebook/README.md}.
+  \item Open Before you start after Topics \ref*{deck:topic:blink}–\ref*{deck:topic:button} and the break.
+  \item Swap builder and coder in each of Exercises \ref*{deck:topic:blink}–\ref*{deck:topic:button}.
+  \item Open the starter linked by the exercise.
+\end{steps}
+}{
+\begin{steps}{workshop}
+  \item Predict the result.
+  \item Change the code when the steps ask for it.
+  \item Check the circuit against the diagram.
+  \item Compare your result with the numbered step's Expect line.
+    \ifnot{Use that step's recovery instructions.}
+  \item Keep ungraded notes and captures on your computer; Git ignores the notebook folder.
+  \item Copy the required evidence into each assignment folder.
+  \item Show the board and port as each partner.
+  \item Upload as each partner.
+  \item Demonstrate a predicted change as each partner.
+\end{steps}
+}
 
-
-\begin{frame}{Finish and submit the session}
-  \textbf{Assignments in your GitHub fork}\par
-  Use the pair number assigned in class to repeat each topic with its own change.
-  Commit and push one set of files per pair and topic to the agreed fork. For Session \getrefnumber{deck:session:sto-session-01}, use the matching subfolder under \texttt{STO/sessions/session-01/assignments/assignment-1.y/p<PP>/}.
-  Your lecturer uses the course repository's fork list and your pair number.
-  Upload no personal data (GDPR/DSG). Include the required raw captures and
-  a setup photo.
-  Show only the board, breadboard and the paper note with P – no people, no documents, no screens. Remove location data before committing (most phones: share without location).
-  Do Assignments \ref*{deck:topic:blink}–\ref*{deck:topic:button} at home with the kit. Submit by Thu, 10 Dec 2026,
-  23:59 (Europe/Vienna), and bring the kit back to Session \number\numexpr\getrefnumber{deck:session:sto-session-01}+1\relax.
-  \par\medskip
-
-
-  \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/introduction/README.md\#submission-rules}{General submission rules}
-  \quad\CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/assignments/README.md}{Session \getrefnumber{deck:session:sto-session-01} submission}
-\end{frame}
+\taskpage{Finish and submit the session}{Document a new trial for your pair using the agreed GitHub fork.}{
+\begin{steps}{workshop}
+  \item Take the kit home for Assignments \ref*{deck:topic:blink}–\ref*{deck:topic:button}.
+  \item Repeat each topic with the change for the pair number assigned in class.
+  \item Include the required raw captures.
+  \item Take a setup photo showing only the board, breadboard and paper note with P; keep people, documents and screens out of frame.
+  \item Remove location data before committing (most phones: share without location).
+  \item Save the files in the matching pair folder.
+    \expect{\code{STO/sessions/session-01/assignments/}\allowbreak\code{assignment-1.y/p<PP>/}.}
+\end{steps}
+}{
+\begin{steps}{workshop}
+  \item Commit one set per pair and topic, as in the \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/assignments/README.md}{Session \getrefnumber{deck:session:sto-session-01} submission guide}. Upload no personal data (GDPR/DSG).
+  \item Push to the agreed fork by Thu, 10 Dec 2026, 23:59 (Europe/Vienna).
+    \expect{Your lecturer finds your work through the course repository's fork list and pair number.}
+  \item Bring the kit back to Session \number\numexpr\getrefnumber{deck:session:sto-session-01}+1\relax.
+\end{steps}
+\CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/introduction/README.md\#submission-rules}{General submission rules}
+}
 \end{document}

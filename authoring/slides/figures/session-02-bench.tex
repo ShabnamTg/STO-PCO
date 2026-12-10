@@ -1,0 +1,135 @@
+\input{figures/workshop-circuits}
+\input{figures/session-01-breadboards}
+
+\newcommand{\SessionBench}{%
+\begin{tikzpicture}[x=.72cm,y=.69cm]
+  \breadboardbase
+  \node[font=\small] at (3.67,-.48) {Gap};
+\end{tikzpicture}}
+\newcommand{\ADCBoardPins}{%
+  \WorkshopBoard{-1}{7.5}{3.25}
+  \foreach \x/\pin in {0/3V3,4/{ADC: GPIO34},6.5/GND}{
+    \node[above=2mm] at (\x,4.5) {\pin};
+    \draw (\x,4.5) to[short,o-] (\x,4);}}
+\newcommand{\TrimmerCircuit}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \ADCBoardPins
+  \draw (0,4)--(0,3.8)--(2,3.8)
+     to[pR,n=trim,l_=\qty{10}{\kilo\ohm}] (2,1.8) -- (2,0)--(6.5,0)--(6.5,4);
+  \draw (trim.wiper) -- (4,2.8) node[circ]{} -- (4,4);
+  \draw (4,2.8)--(5,2.8) to[rmeter,t=V] (5,.8) -- (5,0) node[circ]{};
+  \node[above right] at (5,2.45) {red $+$};
+  \node[below right] at (5,1.05) {black $-$};
+\end{circuitikz}}
+\newcommand{\LDRBenchCircuit}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \ADCBoardPins
+  \draw (0,4) to[photoresistor,l_=$R_{\rm LDR}$] (0,2)
+     -- (.5,2) to[short,-o] (1,2);
+  \draw (1,2) -- (2.5,2);
+  \draw (2.5,2) to[short,o-] (3,2) -- (4,2) node[circ]{} -- (4,4);
+  \node[above] at (1.75,2) {Tap jumper};
+  \draw (4,2) to[R,l_=\qty{10}{\kilo\ohm}] (4,0) -- (6.5,0) -- (6.5,4);
+  \draw (4,2) -- (6,2) to[C,l=\qty{100}{\nano\farad}] (6,0)
+    node[circ]{};
+\end{circuitikz}}
+\newcommand{\ADCBread}[1]{%
+\begin{tikzpicture}[x=.72cm,y=.83cm]
+  \breadboardbase
+  \ifnum#1=0
+    \node[anchor=east,font=\small,fill=black!3] at (3.03,1.74) {pin 1};
+    \node[anchor=east,font=\small,fill=black!3] at (3.03,1.16) {wiper};
+    \node[anchor=west,font=\small,fill=black!3] at (4.28,1.16) {pin 3};
+    \draw[thick,red!65!black] (.84,1.74)--(.84,1.99)--(7.45,1.99)--(7.45,1.74);
+    \draw[thick] (4.785,1.16)--(4.785,.85)--(8.55,.85)--(8.55,1.16);
+    \breadboardinput{1.415}{1.16}{GPIO34}
+  \else
+    \draw[thick,red!65!black] (.84,1.74)--(.84,1.99)--(7.45,1.99)--(7.45,1.74);
+    \draw[thick] (2.565,1.74)--(2.565,1.16) node[midway,breadboard resistor]{LDR};
+    \draw[thick,violet] (3.14,1.16)--(4.21,1.16);
+    \draw[thick] (4.785,1.16)--(4.785,.58) node[midway,breadboard resistor]{\qty{10}{\kilo\ohm}};
+    \draw[thick] (6.51,1.16)--(6.51,.58) node[midway,breadboard resistor]{\qty{100}{\nano\farad}};
+    \draw[thick] (5.36,.58)--(5.36,.22)--(8.55,.22)--(8.55,.58);
+    \draw[thick,blue!65!black,-stealth] (-.85,.99)--(-.26,.99)--(-.26,.43)--(5.935,.43)--(5.935,1.16);
+    \node[font=\small,anchor=east] at (-.98,.99) {GPIO34};
+  \fi
+\end{tikzpicture}}
+% Each connection row names the two actual headers. No crossing encodes a junction.
+\newcommand{\ModuleSchematic}[3]{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw (0,0) rectangle (3.9,{#2+.65});
+  \draw (8.4,0) rectangle (11.4,{#2+.65});
+  \node[align=center] at (1.95,{#2+.27}) {ESP32 Dev Kit C V2};
+  \node at (9.9,{#2+.24}) {#1};
+  \foreach \y/\from/\to/\style in {#3}{
+    \node[anchor=east] at (3.74,\y) {\from};
+    \node[anchor=west] at (8.56,\y) {\to};
+    \draw[\style] (3.9,\y) to[short,o-o] (8.4,\y);}
+\end{circuitikz}}
+\newcommand{\DACLEDWiring}{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \draw[fill=blue!6] (0,0) rectangle (2.9,2.55);
+  \node at (1.45,2.22) {ESP32};
+  \node[left] at (2.9,1.52) {DAC: GPIO25};
+  \node[left] at (2.9,.45) {GND};
+  \draw (2.9,1.52) to[short,o-] (3.4,1.52)
+    to[R,l=\qty{1}{\kilo\ohm}] (5.4,1.52)
+    to[leD,l=Red LED] (7.4,1.52) -- (7.9,1.52) -- (7.9,.45)
+    to[short,-o] (7.1,.45);
+  \draw (2.9,.45) to[short,o-] (5.4,.45) to[short,-o] (6.2,.45);
+  \draw[densely dashed] (6.2,.45)--(7.1,.45);
+  \node[below] at (6.65,.45) {Return jumper};
+\end{circuitikz}}
+\newcommand{\DACLEDBread}{%
+\begin{tikzpicture}[x=.72cm,y=.69cm]
+  \breadboardbase
+  \draw[breadboard wire,blue!65!black,-stealth] (-.85,.72)--(-.62,.72)--(-.62,0)--(.84,0);
+  \node[font=\small,anchor=east] at (-.98,.72) {GPIO25};
+  \draw[breadboard wire] (1.99,0)--(1.99,.58) node[midway,breadboard resistor]{\qty{1}{\kilo\ohm}};
+  \draw[breadboard wire,red!65!black] (3.14,.58)--(4.21,0);
+  \node[red!55!black,fill=black!3,inner sep=1.5pt,above right] at (3.76,.42) {Red LED};
+  \draw[breadboard wire,dashed] (5.36,0)--(5.36,-.45)--(8.55,-.45)--(8.55,0);
+\end{tikzpicture}}
+\newcommand{\IICModule}{\ModuleSchematic{GY-302}{4.0}{
+3.5/3V3/VCC/red,2.8/{SCL: GPIO22}/SCL/blue!65!black,2.1/{SDA: GPIO21}/SDA/blue!65!black,1.35/GND/ADDR/black,.6/GND/GND/black}}
+\newcommand{\SPIModule}{\ModuleSchematic{RC522}{4.65}{
+4.2/3V3/3.3V/red,3.6/{SCK: GPIO18}/SCK/blue!65!black,3/{MISO: GPIO19}/MISO/blue!65!black,2.4/{MOSI: GPIO23}/MOSI/blue!65!black,
+1.8/{CS: GPIO5}/SDA (CS)/violet,1.2/{RST: GPIO27}/RST/blue!65!black,.55/GND/GND/black}}
+\newcommand{\GPSModule}{\ModuleSchematic{GT-U7}{2.85}{
+2.3/3V3/VCC/red,1.5/{RX: GPIO26}/TXD/blue!65!black,.65/GND/GND/black}}
+\newcommand{\RailBread}{%
+\begin{tikzpicture}[x=.72cm,y=.69cm]
+  \breadboardbase
+  \fill[red!75!black] (7.45,.58) circle (.09);
+  \fill[black] (8.55,.58) circle (.09);
+\end{tikzpicture}}
+\newcommand{\IICBread}{%
+\begin{tikzpicture}[x=.72cm,y=.62cm]
+  \breadboardbase
+  \draw[thick,blue!65!black] (.84,0)--(.84,-.48);
+  \draw[thick,violet] (4.21,0)--(4.21,-.48);
+  \draw[thick,blue!65!black] (-.85,1.46) -| (1.415,0);
+  \node[font=\small,anchor=east] at (-.94,1.46) {GPIO21};
+  \draw[thick,violet] (-.85,.88) -| (4.785,0);
+  \node[font=\small,anchor=east] at (-.94,.88) {GPIO22};
+\end{tikzpicture}}
+\newcommand{\BenchBridgeBread}[2]{%
+\begin{tikzpicture}[x=.72cm,y=.69cm]
+  \draw[rounded corners,fill=black!3] (.6,.1) rectangle (8.4,1.5);
+  \draw[gray!45,line width=.9pt] (1.1,.55)--(5.1,.55);
+  \foreach \x/\pin in {1.1/A25,2.1/B25,3.1/C25,4.1/D25,5.1/E25}{
+    \filldraw[fill=white,draw=gray!65] (\x,.55) circle (.10);
+    \node[font=\small,above] at (\x,.64) {\pin};}
+  \draw[thick,blue!65!black] (1.1,.55) -- (1.1,-.28) node[below,font=\small] {#1};
+  \draw[thick,violet] (2.1,.55) -- (2.1,-.28) node[below right,font=\small] {#2};
+  \node[font=\small] at (6.6,.57) {A–E strip};
+\end{tikzpicture}}
+\newcommand{\BoardPinBridge}[3]{%
+\begin{circuitikz}[scale=.8,transform shape]
+  \WorkshopBoard{0}{6}{3}
+  \node[above=2mm] at (1.5,4.5) {#1};
+  \node[above=2mm] at (4.5,4.5) {#2};
+  \draw (1.5,4.5) to[short,o-] (1.5,3.4) -- (4.5,3.4)
+    to[short,-o] (4.5,4.5);
+  \node[below] at (3,3.4) {#3};
+\end{circuitikz}}

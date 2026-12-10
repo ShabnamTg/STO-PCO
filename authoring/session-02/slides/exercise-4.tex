@@ -1,0 +1,134 @@
+\exercise{uart}{Check a serial data stream}
+\newcommand{\uartlead}{%
+  The \CoursePage{exemplary-uart}{buoy example} checked timing before
+  interpreting a GPS sentence. Here you test both rates and recover the link.\par
+  \classwork{Read, mismatch and restore.}{\sproject{e07-uart}}{Show position, check silence or measure timing.}}
+\subsection[Core · Connect UART]{Core · Connect GT-U7 or use loopback}
+\tutorialframe[\hypertarget{exercise:uart}{}\hypertarget{loopback}{}\label{loopback}\uartlead][.49]{Connect the UART source}{Receive serial data. Leave the RC522 connected if it is fitted.}{
+\begin{steps}{uart}
+  \item Unplug USB.
+  \item Open \sproject{e07-uart}.
+  \item \steplabel{gps-wire}Connect GT-U7 on the \CoursePage{bench}{prepared bench}.
+    \begin{substeps}
+      \item Fit the antenna to the GT-U7 connector.
+      \item Connect GT-U7 VCC to the $+$ rail (3V3) with M–F.
+      \item Connect GT-U7 GND to the $-$ rail with M–F.
+      \item Connect GT-U7 TXD to GPIO26 with F–F.
+        \corefallback{e07-uart}{Use the one-board loopback. Do e–i instead of a–d.}
+      \item Disconnect the GT-U7 if it was wired.
+      \item Connect GPIO25 to A25 with M–F.
+      \item Connect GPIO26 to B25 with M–F.
+      \item Set \code{LOOPBACK = true}, line \sourceline{uart-loop}.
+      \item Save the edited source.
+    \end{substeps}
+  \item Plug in USB.
+\end{steps}
+}{
+\stepref{gps-wire}
+\centering\GPSModule\par\smallskip
+\raggedright Leave RXD open. The instructor checks TXD at \qty{3.3}{\volt} logic.\par\smallskip
+\centering\BoardPinBridge{TX: GPIO25}{RX: GPIO26}{M–F + M–F via A–E row 25}\par\smallskip
+\BenchBridgeBread{GPIO25}{GPIO26}
+}{Shared power and one UART source.}{Record GPS or LOOPBACK.}
+
+\subsection[Core · Check NMEA]{Core · Compare correct and wrong receive baud}
+\tutorialframe{Read sentences at 9600 Bd}{Predict whether the GPS can send a valid sentence before it has a fix.}{
+\begin{steps}{uart}
+  \item \steplabel{uart-read}Close any open serial monitor.\buildstep\uploadstep\monitorstep
+    \expect{\code{CHECKSUM_OK} with type, \code{chars} and \code{junk}. The status \code{ok} rises.}
+    \ifnot{Check TXD, GND and supply. Return to \CoursePage{loopback}{UART wiring} for loopback.}
+\end{steps}
+}{
+\stepref{uart-read}
+\excerpt{uart-loop}
+\medskip A GPS can send sentences before it has a fix. Use \code{LOOPBACK = false}
+on the GPS route. Keep \code{SHOW_POSITION = false} for captured evidence.
+}{Valid lines at the right baud.}{Keep source, length and counts.}
+
+\tutorialframe{Try a mismatched receive baud}{Show the difference between arriving bytes and a valid sentence.}{
+\begin{steps}{uart}
+  \item \steplabel{uart-bad}Set \code{RX_BAUD} to \code{4800}, line \sourceline{uart-baud}.
+  \saveedit
+  \deploy
+    \expect{\code{ok} stops rising, \code{junk} rises.}
+    \ifnot{Check \code{bytes}; the receiver can discard malformed UART frames before the parser.}
+\end{steps}
+}{
+\stepref{uart-bad}
+\CoursePage{uart-timing}{UART timing}\par\medskip
+The sender stays at \qty{9600}{\baud}. \code{junk} counts received
+bytes outside complete checksum-valid sentences. \code{fail} counts
+rejected complete candidates; it can stay at zero at the wrong baud.\par\medskip
+\begin{steps}{uart}
+  \item Restore \code{RX_BAUD = 9600}.
+  \saveedit
+  \deploy
+    \coreend{e07-uart}{\code{CHECKSUM_OK} returns.}
+\end{steps}
+}{The working baud is restored.}{Keep counts and the recovery.}
+
+\subsection[\optionalstep\ GPS position]{\optionalstep\ If time remains · Show GPS position locally}
+\tutorialframe[\hypertarget{s02-position}{}]{\optionalstep\ Show GPS position locally}{Use the GPS route to see what the receiver reports before and after a fix.}{
+\begin{steps}{uart}
+  \item Set \code{SHOW_POSITION = true}, line \sourceline{uart-position}.
+  \saveedit
+  \deploy
+    \expect{RMC shows latitude and longitude after a valid fix, or \code{POSITION NO_FIX}.}
+\end{steps}
+}{
+\begin{steps}{uart}
+  \item Restore \code{SHOW_POSITION = false}.
+  \saveedit
+  \deploy
+    \expect{\code{CHECKSUM_OK} returns with the position display off.}
+\end{steps}
+\medskip Keep this position run local. Use the restored setting for evidence.
+}{Position display off again.}{Keep the position run local.}
+
+\subsection[\optionalstep\ Silent link]{\optionalstep\ If time remains · Test a silent link}
+\tutorialframe{\optionalstep\ Test a silent link}{Check the timeout when the ESP32 starts without a transmitter.}{
+\begin{steps}{uart}
+  \item Unplug USB.
+  \item \steplabel{lose-tx}Remove the TXD lead from GPIO26 or the A25 jumper on loopback.
+  \item Plug in USB.
+  \monitorstep
+    \expect{\code{STALE} after about \qty{3}{\second}.}
+  \capturestep
+\end{steps}
+}{
+\stepref{lose-tx}
+\CoursePage{uart-timing}{Start and stop levels}\par\medskip
+\begin{steps}{uart}
+  \item Unplug USB.
+  \item Reconnect TXD to GPIO26 or GPIO25 to A25.
+  \item Plug in USB.
+  \monitorstep
+    \expect{Fresh checksum-valid sentences return.}
+\end{steps}
+}{Silent link is flagged.}{Save status and recovery.}
+
+\subsection[\optionalstep\ UART timing]{\optionalstep\ If time remains · Check UART timing}
+\tutorialframe{\optionalstep\ Check UART timing}{Check the UART bit time at the shared scope station.}{
+\begin{steps}{uart}
+  \item Clip the scope ground to the $-$ rail.
+  \item Place CH1 at GPIO26 with the transmitter connected.
+  \item Trigger on the falling edge.
+  \item Locate the falling start edge of a captured byte.
+  \item Measure the width of one or more known bit cells with the time cursors.
+    \expect{About \qty{104}{\micro\second} per bit at \qty{9600}{\baud}.}
+\end{steps}
+}{
+\CoursePage{uart-timing}{UART frame timing}\par\medskip
+At \qty{9600}{\baud}, one bit lasts about \qty{104}{\micro\second}.
+The start bit is LOW. Check the first bit cell or use two edges that
+span a known number of bit cells.
+}{Time scale and bit width.}{Record the channel and cursors.}
+
+\subsection[Learned · Verify a serial stream]{Learned · Verify a serial stream}
+\learnedframe{Learned · Verify a serial stream}
+  {\item You distinguished received bytes from checksum-valid sentences.
+   \item You restored the shared rate and recovered valid messages.
+   \item You can use the \CoursePage{interface-comparison}{interface comparison}
+    to explain why the GPS uses UART.}
+  {Represent checksum validity, measurement validity and freshness as separate facts.}
+  {Take the kit home for \CoursePage{submit}{the pair assignments}.}

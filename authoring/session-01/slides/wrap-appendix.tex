@@ -47,6 +47,7 @@
 \part{Appendix}
 \section{Board pinout}
 \begin{frame}[label=s01-pins]{Board pinout}
+  \goal{Match the lab connections to the labelled pins on your board.}
   \def\pinoutheight{206bp}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{.48\textwidth}\raggedright
@@ -61,39 +62,125 @@
     \end{column}
   \end{columns}
   \par\medskip
-  \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/resources/board-photo-and-pinout/azdelivery-pinout.png}{Full-size AZ-Delivery pinout}.
-  Check the labels on your USB-C board. The cropped reference depicts an older connector.
+  \begin{steps}{pinout}
+    \item Check the labels on your USB-C board against the \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/resources/board-photo-and-pinout/azdelivery-pinout.png}{full-size AZ-Delivery pinout}.
+      \expect{The cropped reference depicts an older connector.}
+  \end{steps}
 \end{frame}
 \section{Workflow and troubleshooting at a glance}
-\begin{frame}{Workflow and troubleshooting at a glance}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{.48\textwidth}\raggedright
-      \renewcommand{\arraystretch}{1.25}
-      \begin{tabular}{@{}L{2.0cm}L{8.1cm}@{}}
-        \textbf{Step} & \textbf{If the step stalls, try this}\\\hline
-        Open project & Open the folder with \code{platformio.ini} for PlatformIO or the matching \code{.ino} in Arduino IDE.\\
-        Edit & Edit \code{src/main.cpp} or the matching sketch.\\
-        Save & Old value after Build? Press Ctrl+S (Cmd+S on Mac) before rebuilding.\\
-        Build & Check Terminal for \code{[SUCCESS]} or Arduino Output for the sketch size. Fix the first error you see.\\
-        Connect & No new port? Replug a known data cable and select its port.\\
-        Upload & Port busy? Close Monitor. If stuck at \code{Connecting...}, hold BOOT and release when writing begins.\\
-        Monitor & Silent or garbled? Match \qty{115200}{\baud} and press RST.\\
-      \end{tabular}
-    \end{column}
-    \begin{column}{.48\textwidth}\raggedright
-      \renewcommand{\arraystretch}{1.25}
-      \begin{tabular}{@{}L{2.5cm}L{7.55cm}@{}}
-        \textbf{Step} & \textbf{If the step stalls, try this}\\\hline
-        Save log & In \CourseTarget{s01-log-workflow}{serial capture}, use the PlatformIO log path or copy Arduino Serial Monitor output to a text file.\\
-        Plot & Empty RC plot? Reset, wait through initial discharge and keep both numbered phases.\\
-        Notebook & Missing evidence? Record the settings and mark the trial Pending with a reason.\\
-        Commit~\&~push & In VS Code Source Control, stage the files with +. Enter a message, click Commit, then Sync Changes. Upload no personal data (GDPR/DSG). On GitHub, check your \code{p<PP>/} folder inside the numbered assignment folder.\\
-      \end{tabular}\par\vspace{3.4mm}
-      \input{figures/breadboard-strips}\par\vspace{3.2mm}
-      For a circuit fault, unplug USB. In continuity mode, the red and black probes on two holes of the same strip should give a beep. Check divider order, GPIO34 and shared GND, or check the
-      button's pull-up and restore the \qty{20}{\milli\second} window.
-      To identify a loose resistor with USB out, select $\Omega$ and put
-      the red and black probes on opposite legs. Compare with the kit label.
-    \end{column}
-  \end{columns}
-\end{frame}
+\taskpage{Workflow and troubleshooting at a glance}{Find the first workflow step that stalled and try its check.}{
+\begin{tabular}{@{}L{1.8cm}L{8.45cm}@{}}
+  \textbf{Step} & \textbf{Try this}\\\hline
+  Open project & \begin{steps}{fix-open}
+    \item Open the folder with \code{platformio.ini} or the matching \code{.ino} in Arduino IDE.
+  \end{steps}\\
+  Edit & \begin{steps}{fix-edit}
+    \item Edit \code{src/main.cpp} or the matching sketch.
+  \end{steps}\\
+  Save & \begin{steps}{fix-save}
+    \item Save before rebuilding.
+      \begin{substeps}
+        \item Windows: press Ctrl+S.
+        \item macOS: press Cmd+S.
+        \item Linux: press Ctrl+S.
+      \end{substeps}
+  \end{steps}\\
+  Build & \begin{steps}{fix-build}
+    \item Check the build output.
+      \expect{\code{[SUCCESS]} in Terminal or the sketch size in Arduino Output.}
+      \ifnot{Fix the first error you see.}
+  \end{steps}\\
+\end{tabular}
+}{
+\begin{tabular}{@{}L{2.25cm}L{7.8cm}@{}}
+  \textbf{Step} & \textbf{Try this}\\\hline
+  Connect & \begin{steps}{fix-connect}
+    \item Check for the board's port.
+      \expect{The port appears.}
+      \ifnot{\begin{substeps}
+        \item Unplug USB.
+        \item Plug in USB using a known data cable.
+      \end{substeps}}
+    \item Select its port.
+  \end{steps}\\
+  Upload & \begin{steps}{fix-upload}
+    \item Click Upload.
+      \expect{\code{[SUCCESS]} or Done uploading.}
+      \ifnot{\begin{substeps}
+        \item Close Monitor for a busy port.
+        \item Hold BOOT while \code{Connecting...} stalls.
+        \item Release BOOT when writing begins.
+      \end{substeps}}
+  \end{steps}\\
+  Monitor & \begin{steps}{fix-monitor}
+    \item Check the serial text.
+      \expect{Readable output.}
+      \ifnot{\begin{substeps}
+        \item Match \qty{115200}{\baud}.
+        \item Press RST.
+      \end{substeps}}
+  \end{steps}\\
+\end{tabular}
+}
+
+\taskpage{Recover logs and assignment files}{Keep the required evidence when recording or submitting stalls.}{
+\begin{tabular}{@{}L{2.25cm}L{7.8cm}@{}}
+  \textbf{Step} & \textbf{Try this}\\\hline
+  Save log & \begin{steps}{fix-log}
+    \item Save output as in \CourseTarget{s01-log-workflow}{serial capture}.
+      \expect{A PlatformIO file at its log path or Arduino Serial Monitor output copied to a text file.}
+  \end{steps}\\
+  Plot & \begin{steps}{fix-plot}
+    \item Inspect the RC plot.
+      \expect{Both numbered phases.}
+      \ifnot{\begin{substeps}
+        \item Reset for an empty plot.
+        \item Wait through initial discharge.
+        \item Keep both numbered phases.
+      \end{substeps}}
+  \end{steps}\\
+  Notebook & \begin{steps}{fix-note}
+    \item Check the notebook evidence.
+      \expect{Evidence for the trial.}
+      \ifnot{\begin{substeps}
+        \item Record the settings.
+        \item Mark the trial Pending with a reason.
+      \end{substeps}}
+  \end{steps}\\
+\end{tabular}
+}{
+\begin{tabular}{@{}L{2.25cm}L{7.8cm}@{}}
+  \textbf{Step} & \textbf{Try this}\\\hline
+  Commit \& push & \begin{steps}{fix-commit}
+    \item Stage the files with + in VS Code Source Control.
+    \item Enter a message.
+    \item Click Commit. Upload no personal data (GDPR/DSG).
+    \item Click Sync Changes.
+    \item Check \code{p<PP>/} in the numbered assignment folder on GitHub.
+  \end{steps}
+\end{tabular}
+}
+
+\taskpage{Check a breadboard or a loose resistor}{Find a wiring or part fault with the power disconnected.}{
+\begin{steps}{fix-circuit}
+  \item Unplug USB.
+  \item Select continuity mode for a strip test.
+  \item \steplabel{fix-strip}Touch the red and black probes to two holes of the same strip.
+    \expect{A beep.}
+  \item Verify the circuit against its wiring and settings.
+    \expect{The connections and settings match.}
+    \ifnot{\begin{substeps}
+      \item Divider: check divider order, GPIO34 and shared GND.
+      \item Button: check the pull-up.
+      \item Button: restore the \qty{20}{\milli\second} window.
+    \end{substeps}}
+\end{steps}
+}{
+\stepref{fix-strip}
+\input{figures/breadboard-strips}\par\vspace{3.2mm}
+\begin{steps}{fix-circuit}
+  \item Select $\Omega$ to identify a loose resistor with USB out.
+  \item Put the red and black probes on opposite legs.
+  \item Compare with the kit label.
+\end{steps}
+}

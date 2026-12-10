@@ -2,7 +2,18 @@
 
 **Exercise 1.4 · Count every press once**
 
-Use this starter with the external pull-up to capture falling edges at GPIO32 as microsecond timestamps. Send `a` to arm, press and release ten times, then send `d` to see the count and check for bounce.
+**Goal.** Capture falling edges at GPIO32 in microseconds with the external pull-up.
+
+1. Send `a` in Monitor.
+
+   → Expect: The armed message.
+
+2. Press and release ten times.
+3. Send `d`.
+
+   → Expect: The edge count and timestamp dump.
+
+4. Check for bounce.
 
 [PlatformIO settings](platformio.ini) · [C++ program](src/main.cpp) ·
 [Arduino sketch](arduino/e04_edges/e04_edges.ino) · [Toolchain steps](../README.md)

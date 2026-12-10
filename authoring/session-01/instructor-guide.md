@@ -60,29 +60,26 @@ Have each pair agree on the fork that will contain all four assignments.
 
 ### Exercises after the break
 
-- **Before you start (pp. 37–43).** Check a completed build with USB
+- **Before you start (pp. 37–44).** Check a completed build with USB
   unplugged. Tour both editors' build, upload and monitor controls. Put the
   ESP32 beside one breadboard and identify the rail leads, meter sockets and
   typical pin assignments. Demonstrate how to find the saved serial file.
   Keep the system terminal route optional.
-- **Exercise 1.1 (pp. 44–49).** Keep the version 1 banner from the workflow, then
+- **Exercise 1.1 (pp. 45–50).** Keep the version 1 banner from the workflow, then
   change VERSION to 3, upload and count the groups. Break and restore the baud
   setting and compare timestamps. The course board has an owner-confirmed
   GPIO2 LED. Use the GPIO23 fallback for other boards without it.
-- **Exercise 1.2 (pp. 50–58).** Unplug before each wiring change. Measure the
+- **Exercise 1.2 (pp. 51–58).** Unplug before each wiring change. Measure the
   three LED voltages, compute current and check the loop residual. Wire the
   divider, compare the ADC with the meter and vary REPORT_MS and R2 separately.
-  If time allows, compare the meter's display with a blinking LED. For the
-  optional light trial, replace the upper 10 kΩ resistor with a 5516 LDR after
-  the baseline ADC reading. Compare covered and room-light readings, then
-  restore the resistor.
-- **Exercise 1.3 (pp. 59–66).** Verify capacitor polarity and shared GND.
+  If time allows, compare the meter's display with a blinking LED.
+- **Exercise 1.3 (pp. 59–67).** Verify capacitor polarity and shared GND.
   Measure the 3V3 rail as the HIGH drive estimate before recording. Capture
   both phases, check capacitor endpoints for clipping, plot and bracket the
   charge crossing. Change SAMPLE_MS to 200, then
   after discharge and USB removal swap to 22 kΩ, restore 20 ms and use a 12 s
   phase. Check whether sample spacing or physical lag changed.
-- **Exercise 1.4 (pp. 67–75).** Compare floating, external and internal pull-ups.
+- **Exercise 1.4 (pp. 68–79).** Compare floating, external and internal pull-ups.
   Restore the external pull-up, arm raw capture and save ten presses to
   edges.txt. Compare acceptance windows of 20, 2 and 200 ms and contrast
   BLOCKING_LED true and false. Leave the 20 ms setting and blocking off.
@@ -105,7 +102,7 @@ against Parts per pair. Collect the kits at Session 2.
 
 - One AZ-Delivery ESP32 Dev Kit C V2 / USB-C with soldered headers, one data-capable cable, a suitable laptop and a hub or adapter if required.
 - One breadboard with numbered rows, 20 male–male and 10 male–female jumpers, one red LED and one breadboard-fit normally open push-button. Place the board beside the breadboard on a non-conductive surface.
-- One 330 Ω, two 10 kΩ and one 22 kΩ resistor, plus one 5516 LDR. Reuse the LED and passives between blocks.
+- One 330 Ω, two 10 kΩ and one 22 kΩ resistor. Reuse the LED and passives between blocks.
 - One 100 µF electrolytic rated at least 6.3 V, one DC multimeter with probes
   and access to a smartphone or camera. Disconnect USB for wiring and discharge
   through R before rebuilding.
@@ -120,7 +117,6 @@ against Parts per pair. Collect the kits at Session 2.
 | Multimeter and probes | LED, divider, RC drive and button continuity | Assignment 1.2 measures both circuits in succession. Assignment 1.3 measures the 3V3 rail as the HIGH drive estimate. |
 | One red LED and one 330 Ω resistor | Exercise 1.1 fallback, Exercise 1.2 LED loop and Exercise 1.4 heartbeat | Assignment 1.1 fallback if needed. Assignment 1.2 LED loop alongside the divider. Assignment 1.4 LED alongside the button. |
 | One 22 kΩ and two 10 kΩ resistors | Exercise 1.2 divider, Exercise 1.3 timing and Exercise 1.4 pull-up | Assignment 1.2 uses 22 kΩ and one 10 kΩ with the LED loop. Assignment 1.3 uses two 10 kΩ at once, in series or in parallel. Assignment 1.4 uses one 10 kΩ pull-up. |
-| One 5516 LDR | Optional Exercise 1.2 light-sensor trial | Reuse in Session 2 E05. |
 | One 100 µF capacitor | Exercise 1.3 RC response | Assignment 1.3 with either resistor arrangement |
 | One normally open push-button | Exercise 1.4 input and edge capture | Assignment 1.4 button and pull-up on GPIO32, plus LED and 330 Ω on GPIO23 |
 | Smartphone or camera | Available at the bench | One setup photo for each of Assignments 1.1–1.4, with the paper pair-number note in view |

@@ -1,61 +1,98 @@
 # Session 1 · Physical circuits and ESP32 behaviour
 
-**[Open the Session 1 deck](https://cdn.jsdelivr.net/gh/VOC-FH/STO-PCO@main/STO/sessions/session-01/session-01.pdf)** for 1 December 2026.
+**[Session 1 deck](https://cdn.jsdelivr.net/gh/VOC-FH/STO-PCO@main/STO/sessions/session-01/session-01.pdf)** · 1 December 2026
+
 You will identify running firmware, wire an LED and divider, record capacitor
 charging and count reliable button presses.
 
 ## Parts per pair
 
-Check the parts table directly after the introduction in the deck. Bring your
-AZ-Delivery ESP32 Dev Kit C V2 / USB-C, a USB-C data cable and your laptop.
-Take the kit home for the assignments and return it at Session 2.
+**Goal.** Bring the kit you need for the bench and home trials.
+
+1. Check the parts table directly after the introduction in the deck.
+2. Bring your AZ-Delivery ESP32 Dev Kit C V2 / USB-C, a USB-C data cable and laptop.
 
 ## Before Session 1
 
-Use the [setup guide](setup.md) to install PlatformIO in VS Code, Python and Git.
-Arduino IDE is the supported alternative. PlatformIO CLI is optional. Fork
-the course repository, clone your fork and build Blink at home. Building needs
-no connected board.
+**Goal.** Finish setup and one successful build at home.
 
-**Update your fork.** On GitHub choose **Sync fork → Update branch**, then
-run `git pull` in your clone. If Git would overwrite an unstaged starter edit,
-save the file elsewhere, run `git restore -- <file>` for that starter and pull
-again. Your graded files and ignored notebook stay in place.
-[Update steps](setup.md#update-your-fork).
+1. Install PlatformIO in VS Code with the [setup guide](setup.md), or use the Arduino IDE alternative; PlatformIO CLI is optional.
+2. Install Python.
+3. Install Git.
+4. Fork the course repository.
+5. Clone your fork.
+6. Build Blink at home; building needs no connected board.
+
+### Update your fork
+
+**Goal.** Keep your local material current.
+
+1. Choose **Sync fork → Update branch** on GitHub.
+2. Update your clone.
+
+   ~~~sh
+   git pull
+   ~~~
+
+   → Expect: Git updates your clone or reports it is current.
+
+   ✗ If not: If Git would overwrite a starter edit:
+   - a. Save the edited starter elsewhere.
+   - b. Restore only that starter, substituting its path.
+
+     ~~~sh
+     git restore -- <file>
+     ~~~
+
+     → Expect: Your graded files and ignored notebook stay in place.
+
+   - c. Pull again.
+
+     ~~~sh
+     git pull
+     ~~~
+
+     → Expect: Git updates the clone.
+
+[Detailed update steps](setup.md#update-your-fork)
 
 ## Topics in Theory
 
-We work through the four topics together before the break. Predict how firmware
-identifies itself, what protects an LED, why a reading takes time and what makes
-one button press count once.
+We work through the four topics together before the break. Together we
+predict how firmware identifies itself, what protects an LED, why a reading takes
+time and what makes one button press count once.
 
 ## Exercises
 
-After the break, open **Before you start** in the deck for the upload, bench and
-serial capture steps. Keep the version 1 banner from your first upload as the
-Exercise 1.1 baseline. If the LED stays dark with a correct banner, use the
-GPIO23 fallback. Disconnect USB before adding or moving wires.
+**Goal.** Test the theory against your own board and captures.
 
-- **[Exercise starters](exercises/README.md)** — Open the project named in each
-  exercise. Use its folder in PlatformIO or its `.ino` in Arduino IDE. Both
-  versions use identical code and line numbers.
-- **[Board reference, plot tool and code ZIP](resources/README.md)** — Find the
-  pinout and the RC plotting resources before you need them.
-- **[Notebook template](notebook-template.md)** — Copy it to
-  `STO/sessions/session-01/notebook/README.md` on your computer. Git ignores
-  this folder. Keep your ungraded notes, logs and plots there.
+1. Open **Before you start** after the break for upload, bench and serial capture steps.
+2. Open the named [exercise starter](exercises/README.md) as a folder in PlatformIO or its `.ino` in Arduino IDE; both use identical code and line numbers.
+3. Find the pinout and RC plotting material under [practical resources](resources/README.md).
+4. Copy the [notebook template](notebook-template.md) to `STO/sessions/session-01/notebook/README.md` on your computer.
+5. Keep ungraded notes, logs and plots there; Git ignores that folder.
+6. Keep your first upload's version 1 banner as the Exercise 1.1 baseline.
 
-Swap builder and coder. Each partner shows the board and port, uploads and
-demonstrates a predicted change. The optional Schmitt demo uses an instructor
-fixture.
+   ✗ If not: Use the GPIO23 fallback if the banner is correct but the LED stays dark.
+
+7. Unplug USB before adding or moving wires.
+8. Follow the numbered steps in each exercise.
+9. Swap builder and coder.
+10. Show the board and port as each partner.
+11. Upload as each partner.
+12. Demonstrate a predicted change as each partner.
+
+13. Watch the instructor fixture in the optional Schmitt demo.
 
 ## Assignments
 
-Use the [assignment guide](assignments/README.md) to repeat each exercise with
-the change for your pair. Copy the required logs, plots, values and text into
-the matching assignment folder. In your agreed GitHub fork, commit and push one set
-of files per assignment under
-`STO/sessions/session-01/assignments/assignment-1.y/p<PP>/`.
-Upload no personal data (GDPR/DSG). All four assignments are due
-**Thu, 10 Dec 2026, 23:59 (Europe/Vienna)**. See the
-[course submission rules](../../introduction/README.md#submission-rules).
+**Goal.** Record evidence of the change for your pair in each exercise.
+
+1. Take the kit home for the assignments.
+2. Repeat each exercise with your pair’s change as in the [assignment guide](assignments/README.md).
+3. Copy the required logs, plots, values and text into the matching `STO/sessions/session-01/assignments/assignment-1.y/p<PP>/` folder.
+4. Commit one set of files per assignment in your agreed GitHub fork; upload no personal data (GDPR/DSG).
+5. Push by **Thu, 10 Dec 2026, 23:59 (Europe/Vienna)**.
+6. Return the kit at Session 2.
+
+[Course submission rules](../../introduction/README.md#submission-rules)

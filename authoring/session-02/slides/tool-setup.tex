@@ -1,0 +1,29 @@
+\part[Before Session \SessionNumber]{Before Session \SessionNumber\space – do this at home}
+\section{Home checklist}
+\taskpage[label=home-checklist]{Update and build for Session \SessionNumber}{Have the current starters and a successful ADC build before class.}{
+\begin{steps}{home}
+  \item Choose \textbf{Sync fork → Update branch} in your GitHub fork.
+  \item Pull in the terminal at the root of your clone.
+    \par\code{git pull}
+    \expect{The four Session~2 starters appear under \code{exercises/}.}
+    \ifnot{Use \SessionOneSetup{update-your-fork}{Session~1's fork recovery}.}
+  \item Open \sproject{e05-adc} in your IDE.
+  \buildstep
+    \expect{The build succeeds with the ESP32 disconnected.}
+\end{steps}
+\medskip
+Setup is in \SessionOnePage{s01-prework}{Session~1's home guide}.
+The \optionalstep\ plot uses \SessionOnePage{s01-install-python}{Python~3}.
+}{
+\textbf{Arduino IDE only}\par
+\begin{steps}{home}
+  \item Open Arduino IDE's \textbf{Library Manager}.
+  \item Search for \code{MFRC522}.
+  \item Choose \textbf{MFRC522} by GithubCommunity.
+  \item Select version \code{1.4.12}.
+  \item Click \textbf{Install}.
+    \expect{Library Manager shows \code{1.4.12} as installed.}
+\end{steps}
+\medskip
+PlatformIO installs the pinned driver when you build \sproject{e07-spi}.
+}

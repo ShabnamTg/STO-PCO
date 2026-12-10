@@ -1,284 +1,206 @@
 \part[Before Session \getrefnumber{session:sto-session-01}]{Before Session \getrefnumber{session:sto-session-01} – do this at home}
 \section{Home checklist}
-\begin{frame}[t,label=s01-prework]{Before Session \getrefnumber{session:sto-session-01} – do this at home}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \item \textbf{Install your tools · get ready to compile}
-  \begin{itemize}
-    \item \textbf{Do.} Use \CoursePage{s01-install-vscode}{PlatformIO in VS Code}.
-      \CoursePage{s01-install-arduino}{Arduino IDE} is the supported alternative.
-      \mbox{\demostar\ Optional: \CoursePage{s01-install-core}{PlatformIO CLI}.}
-    \item \textbf{Do.} Install \CoursePage{s01-install-python}{Python 3} and
-      \CourseLink{https://git-scm.com/downloads}{Git}. Check \code{git --version} in a new terminal.
-    \item \textbf{Expect.} Your terminal prints both version numbers.
-    \item \textbf{If not.} Reopen the terminal after installation and run the checks again.
-  \end{itemize}
-  \item \textbf{Get your own copy · keep your work}
-  \begin{itemize}
-    \item \textbf{Do.} \CoursePage{s01-tools}{Fork and clone} the course repository.
-      Run \code{git remote -v} inside your clone.
-    \item \textbf{Expect.} Both \code{origin} URLs point to your GitHub account.
-    \item \textbf{If not.} Correct \code{origin} with your fork HTTPS URL. See the \toolguide{fork-and-clone-your-own-working-copy}{clone steps}.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setcounter{enumi}{2}
-  \item \textbf{Build Blink · test your installation}
-  \begin{itemize}
-    \item \textbf{Why.} The first build downloads several hundred MB.
-      Do it at home with internet access. You can build without connecting the board.
-    \item \textbf{Do.} In your clone, open \code{e01-blink} under
-      \code{STO/sessions/session-01/exercises/}.
-    \item \textbf{Run \ensuremath{\blacktriangleright}.} In VS Code, choose
-      File \mbox{$\to$ Open} Folder and select that folder. Click the Build check mark.
-      In Arduino IDE, choose File \mbox{$\to$ Open}, open
-      \code{arduino/e01_blink/e01_blink.ino} inside it and click Verify.
-    \item \textbf{Expect.} VS Code Terminal ends with \code{[SUCCESS]}.
-      Arduino Output shows the compiled sketch size.
-    \item \textbf{If not.} Check the first error in Terminal or Output. Verify that you opened the starter folder or sketch.
-  \end{itemize}
-  \item \textbf{Pack for the bench · check you can connect}
-  \begin{itemize}
-    \item \textbf{Do.} Bring your ESP32, USB-C data cable and laptop.
-      Pack a USB adapter if your laptop needs one.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\end{frame}
-
+\taskpage[label=s01-prework]{Before Session \getrefnumber{session:sto-session-01} – do this at home}{Test your tools at home, where the first build can download several hundred MB.}{
+\begin{steps}{home}
+  \item Install \CoursePage{s01-install-vscode}{PlatformIO in VS Code} or the supported alternative, \CoursePage{s01-install-arduino}{Arduino IDE}.
+  \item Install \CoursePage{s01-install-python}{Python 3}.
+  \item Install \CourseLink{https://git-scm.com/downloads}{Git}.
+  \item Check Git in a new terminal: \code{git --version}.
+    \expect{The terminal prints the Git version; the Python check prints its version.}
+    \ifnot{\begin{substeps}
+      \item Reopen the terminal after installation.
+      \item Repeat the check.
+    \end{substeps}}
+  \item \demostar\ Set up \CoursePage{s01-install-core}{PlatformIO in a system terminal} if you want the CLI route.
+  \item Create your working copy using \CoursePage{s01-tools}{Fork and clone}.
+  \item Check the clone: \code{git remote -v}.
+    \expect{Both \code{origin} URLs point to your GitHub account.}
+    \ifnot{Correct \code{origin} using the \toolguide{fork-and-clone-your-own-working-copy}{clone steps}.}
+\end{steps}
+}{
+\begin{steps}{home}
+  \item Open \CourseProject{e01-blink}{\code{e01-blink}} under \code{STO/sessions/session-01/exercises/}.
+  \item Select the starter in your IDE.
+    \begin{substeps}
+      \item VS Code: open File → Open Folder.
+      \item Arduino IDE: open File → Open.
+    \end{substeps}
+  \item Select the project folder in VS Code or \code{arduino/e01_blink/e01_blink.ino} in Arduino IDE.
+  \buildstep
+    \expect{\code{[SUCCESS]} in VS Code Terminal or the compiled size in Arduino Output, even with no board connected.}
+    \ifnot{Check the first error for the starter folder or sketch.}
+  \item Bring the ESP32, USB-C data cable and laptop.
+  \item Pack a USB adapter if your laptop needs one.
+\end{steps}
+}
 
 \section{Install PlatformIO in VS Code}
-\begin{frame}[t,label=s01-install-vscode]{Install PlatformIO in VS Code}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Get VS Code · open an editor for the project}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} You need an editor before you can add PlatformIO.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Download \CourseLink{https://code.visualstudio.com/Download}{Visual Studio Code}.
-        \item Windows: run the installer.
-        \item macOS: move the app into Applications.
-        \item Linux: install the package for your distribution.
-        \item Open VS Code. Choose View \mbox{$\to$ Extensions}.
-      \end{enumerate}
-    \item \textbf{Expect.} The Extensions search box opens.
-  \end{itemize}
-  \item \textbf{Add PlatformIO · install the build tools}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Search for PlatformIO IDE by PlatformIO.
-        \item Click Install and wait for the ant icon.
-      \end{enumerate}
-    \item \textbf{Expect.} PlatformIO appears on the left Activity Bar.
-    \item \textbf{If not.} Select PlatformIO in View \mbox{$\to$ Output}. On Debian or Ubuntu check \code{python3-venv}.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{2}
-  \item \textbf{Check Core · run your first terminal command}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} The extension installs Core, the command-line program behind the build buttons.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Click the PlatformIO terminal icon in the status bar.
-        \item If hidden: ant icon \mbox{$\to$ Quick} Access \mbox{$\to$ Miscellaneous} \mbox{$\to$ PlatformIO} Core CLI.
-      \end{enumerate}
-    \item \textbf{Run \ensuremath{\blacktriangleright}.} \code{pio --version}
-    \item \textbf{Expect.} The Core version appears. You can use buttons or commands in VS Code.
-    \item \textbf{If not.} Wait for setup and reopen the PlatformIO terminal.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\end{frame}
+\taskpage[label=s01-install-vscode]{Install PlatformIO in VS Code}{Set up VS Code with PlatformIO Core, the command-line program behind the ESP32 build buttons.}{
+\begin{steps}{vscode-install}
+  \item Download \CourseLink{https://code.visualstudio.com/Download}{Visual Studio Code}.
+  \item Install VS Code for your OS.
+    \begin{substeps}
+      \item Windows: run the installer.
+      \item macOS: move the app into Applications.
+      \item Linux: install the package for your distribution.
+    \end{substeps}
+  \item Open VS Code.
+  \item Open View → Extensions.
+    \expect{The Extensions search box opens.}
+  \item Search for PlatformIO IDE by PlatformIO.
+  \item Click Install.
+    \expect{The PlatformIO ant icon appears on the left Activity Bar.}
+    \ifnot{\begin{substeps}
+      \item Select PlatformIO in View → Output.
+      \item Check \code{python3-venv} on Debian or Ubuntu.
+    \end{substeps}}
+\end{steps}
+}{
+\begin{steps}{vscode-install}
+  \item Click the PlatformIO terminal icon in the status bar.
+    \ifnot{Open ant icon → Quick Access → Miscellaneous → PlatformIO Core CLI.}
+  \item Check Core: \code{pio --version}.
+    \expect{The Core version appears; you can now use buttons or commands in VS Code.}
+    \ifnot{Reopen the PlatformIO terminal when setup finishes.}
+\end{steps}
+}
 
 \section{Install Python 3}
-\begin{frame}[t,label=s01-install-python]{Install Python 3}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.50\textwidth}\raggedright
-\begin{enumerate}
-  \item \textbf{Install Python 3 · run the plot tool}
-  \begin{itemize}
-    \item \textbf{Why.} Python runs the supplied script that plots your measurements.
-    \item \textbf{Do.} In a new system terminal, check your OS command.
-      \begin{itemize}
-        \item Windows: use the \CourseLink{https://www.python.org/downloads/windows/}{python.org standalone installer}.
-          Select Add python.exe to PATH and keep the launcher. Run \code{py --version}.
-        \item macOS: install the \CourseLink{https://www.python.org/downloads/macos/}{python.org package}.
-          Run \code{python3 --version}.
-        \item Linux: run \code{python3 --version}. If missing, install \code{python3}
-          with your package manager.
-      \end{itemize}
-    \item \textbf{Expect.} The terminal prints Python 3 and its version.
-    \item \textbf{If not.} Open a fresh terminal and repeat the command.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.46\textwidth}\raggedright
-  \textbf{Open your terminal.} Use PowerShell on Windows, Terminal on macOS
-  or your terminal app on Linux. Run the check after installing, so the
-  new terminal can find the command.\par\medskip
-  You will use Python to plot the capacitor's measured charging curve. If
-  you cannot install it, you can still plot the CSV in a spreadsheet.
-\end{column}
-\end{columns}
-\end{frame}
+\taskpage[label=s01-install-python]{Install Python 3}{Plot the capacitor's measured charging curve with Python or the \CoursePage{s01-rc-plot}{spreadsheet alternative} if Python is unavailable.}{
+\begin{steps}{python-install}
+  \item Install Python for your OS.
+    \begin{substeps}
+      \item Windows: run the \CourseLink{https://www.python.org/downloads/windows/}{python.org standalone installer}.
+      \item macOS: install the \CourseLink{https://www.python.org/downloads/macos/}{python.org package}.
+      \item Linux: start with the version check.
+    \end{substeps}
+  \item Select Add python.exe to PATH in the Windows installer.
+  \item Keep the Python launcher on Windows.
+\end{steps}
+}{
+\begin{steps}{python-install}
+  \item Open a fresh terminal.
+    \begin{substeps}
+      \item Windows: open PowerShell.
+      \item macOS: open Terminal.
+      \item Linux: open your terminal app.
+    \end{substeps}
+  \item Check Python on Windows: \code{py --version}.
+    \expect{Python 3 and its version.}
+    \ifnot{Repeat in a fresh terminal.}
+  \item Check Python on macOS: \code{python3 --version}.
+    \expect{Python 3 and its version.}
+    \ifnot{Repeat in a fresh terminal.}
+  \item Check Python on Linux: \code{python3 --version}.
+    \expect{Python 3 and its version.}
+    \ifnot{\begin{substeps}
+      \item Install \code{python3} with your package manager.
+      \item Repeat in a fresh terminal.
+    \end{substeps}}
+\end{steps}
+}
 
 \section{\demostar\ Install PlatformIO for a system terminal}
-\begin{frame}[t,label=s01-install-core]{\demostar\ Install PlatformIO for a system terminal}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Install Core · build from your personal terminal}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} You can reuse the Core that came with VS Code. A terminal-only setup needs its own Core installation.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Check \CoursePage{s01-install-python}{Python 3}, then save the official \CourseLink{https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py}{get-platformio.py} installer.
-        \item Use \code{cd} to enter the directory with the download.
-        \item macOS/Linux: \code{python3 get-platformio.py}
-        \item Windows: \code{py get-platformio.py}
-      \end{enumerate}
-    \item \textbf{Expect.} The installer completes. If you already have Core, go to step 2.
-    \item \textbf{If not.} If the Python command is missing, install Python 3.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{1}
-  \item \textbf{Set up your shell · make pio available}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} PATH is the list of places the shell searches for commands such as \code{pio}.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Follow \CourseLink{https://docs.platformio.org/en/stable/core/installation/shell-commands.html}{Install Shell Commands} for your OS.
-      \end{enumerate}
-    \item \textbf{Run \ensuremath{\blacktriangleright}.} In a new terminal, run \code{pio --version}.
-    \item \textbf{Expect.} The Core version appears. Next you can enter the Blink folder and build.
-    \item \textbf{If not.} Check the shell setup and reopen the terminal.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\end{frame}
+\taskpage[label=s01-install-core]{\demostar\ Install PlatformIO for a system terminal}{Make Core available outside VS Code by adding it to PATH, the list of places the shell searches for commands such as \code{pio}.}{
+\textbf{Standalone Core installation · VS Code users start at Step~\ref*{step:core-shell}}
+\begin{steps}{core-install}
+  \item Check \CoursePage{s01-install-python}{Python 3}.
+  \item Save the official \CourseLink{https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py}{get-platformio.py} installer.
+  \item Enter the download directory with \code{cd}.
+    \expect{The shell is in the directory containing the installer.}
+  \item Run the installer for your OS.
+    \begin{substeps}
+      \item Windows: \code{py get-platformio.py}.
+        \expect{The installer completes.}
+      \item macOS: \code{python3 get-platformio.py}.
+        \expect{The installer completes.}
+      \item Linux: \code{python3 get-platformio.py}.
+        \expect{The installer completes.}
+    \end{substeps}
+    \ifnot{Install Python 3 if the command is missing.}
+\end{steps}
+}{
+\begin{steps}{core-install}
+  \item \steplabel{core-shell}Follow \CourseLink{https://docs.platformio.org/en/stable/core/installation/shell-commands.html}{Install Shell Commands} for your OS.
+  \item Open a new terminal.
+  \item Check Core: \code{pio --version}.
+    \expect{The Core version appears; you can now build Blink.}
+    \ifnot{Check the shell setup.}
+\end{steps}
+}
 
 \section{Alternative · Install Arduino IDE and add ESP32 support}
-\begin{frame}[t,label=s01-install-arduino]{Alternative · Install Arduino IDE and add ESP32 support}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Get Arduino IDE · open the sketch editor}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Download \CourseLink{https://www.arduino.cc/en/software/}{Arduino IDE 2}, version 2.3.11 or later for full serial copy.
-        \item Windows: run the installer.
-        \item macOS: move Arduino IDE into Applications.
-        \item Linux: make the AppImage executable, then open it.
-      \end{enumerate}
-    \item \textbf{Expect.} Arduino IDE opens with an editor and Tools menu.
-  \end{itemize}
-  \item \textbf{Add the index · let Arduino find ESP32}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Open File \mbox{$\to$ Preferences} (Windows/Linux) or Arduino IDE \mbox{$\to$ Settings} (macOS).
-        \item Copy the \CourseLink{https://espressif.github.io/arduino-esp32/package_esp32_index.json}{Espressif index address} into Additional Boards Manager URLs and confirm.
-      \end{enumerate}
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{2}
-  \item \textbf{Select the board · compile for the right ESP32}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} The board core installs the compiler and libraries for the ESP32.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item In Tools \mbox{$\to$ Board} \mbox{$\to$ Boards} Manager, find esp32 by Espressif Systems.
-        \item Select version \code{2.0.11} and click Install.
-        \item In Tools \mbox{$\to$ Board} select ESP32 Dev Module.
-        \item In Tools check Flash Size 4MB (32Mb) and Upload Speed \code{115200}.
-      \end{enumerate}
-    \item \textbf{Run \ensuremath{\blacktriangleright}.} After cloning, open the Blink sketch from the home checklist and click Verify. No connected board is needed.
-    \item \textbf{Expect.} ESP32 Dev Module is selected. Output shows the compiled size when you Verify.
-    \item \textbf{If not.} Check the package address and installed version, then reopen the IDE.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\end{frame}
+\taskpage[label=s01-install-arduino]{Alternative · Install Arduino IDE and add ESP32 support}{Give the sketch editor the ESP32 compiler and libraries.}{
+\begin{steps}{arduino-install}
+  \item Download \CourseLink{https://www.arduino.cc/en/software/}{Arduino IDE 2}, version 2.3.11 or later for full serial copy.
+  \item Install Arduino IDE for your OS.
+    \begin{substeps}
+      \item Windows: run the installer.
+      \item macOS: move Arduino IDE into Applications.
+      \item Linux: make the AppImage executable.
+    \end{substeps}
+  \item Open Arduino IDE (open the AppImage on Linux).
+    \expect{An editor and Tools menu appear.}
+  \item Open the board manager settings.
+    \begin{substeps}
+      \item Windows: open File → Preferences.
+      \item macOS: open Arduino IDE → Settings.
+      \item Linux: open File → Preferences.
+    \end{substeps}
+  \item Paste the \CourseLink{https://espressif.github.io/arduino-esp32/package_esp32_index.json}{Espressif index address} into Additional Boards Manager URLs.
+  \item Confirm the settings.
+\end{steps}
+}{
+\begin{steps}{arduino-install}
+  \item Open Tools → Board → Boards Manager.
+  \item Find esp32 by Espressif Systems.
+  \item Select version \code{2.0.11}.
+  \item Click Install.
+  \item Select ESP32 Dev Module in Tools → Board.
+  \item Check Flash Size 4MB (32Mb) in Tools.
+  \item Check Upload Speed \code{115200} in Tools.
+  \item Open the Blink sketch from the home checklist after cloning.
+  \item Click Verify; a connected board is unnecessary.
+    \expect{ESP32 Dev Module is selected and Output shows the compiled size.}
+    \ifnot{\begin{substeps}
+      \item Check the package address and installed version.
+      \item Reopen the IDE.
+    \end{substeps}}
+\end{steps}
+}
 
 \section{Fork and clone your own working copy}
-\begin{frame}[t,label=s01-tools]{Fork and clone your own working copy}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Fork the repository · create your own GitHub copy}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} Your fork gives you a working copy on GitHub. Your pair will use one agreed fork for graded work.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Sign in to GitHub and open \CourseRepository.
-        \item Choose Fork. Select your account as owner and click Create fork.
-        \item On your fork choose Code \mbox{$\to$ HTTPS} and copy the URL.
-      \end{enumerate}
-    \item \textbf{Expect.} Your username appears before \code{/STO-PCO} in the URL.
-    \item \textbf{If not.} Return to your own fork and copy the URL there.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{1}
-  \item \textbf{Clone the fork · make a local working copy}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} Your editor opens files on your laptop. Git transfers committed work to your fork.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Install \CourseLink{https://git-scm.com/downloads}{Git} and check \code{git --version}.
-        \item Open a terminal in the parent folder for your coursework.
-        \item Type \code{git clone}, add a space, paste the HTTPS URL and press Enter.
-        \item Enter it with \code{cd STO-PCO}.
-        \item Open the starter project or sketch under \code{STO/sessions/session-01/exercises/}.
-        Put graded evidence in \code{STO/sessions/session-01/assignments/}. See \mbox{\CoursePage{s01-submit}{How to submit}.}
-      \end{enumerate}
-    \item \textbf{Run \ensuremath{\blacktriangleright}.} \code{git remote -v}
-    \item \textbf{Expect.} \code{origin} lists your fork for fetch and push.
-    \item \textbf{If not.} See the \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/introduction/README.md\#get-the-material-from-github}{fork and clone steps}.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\medskip\studentgitidentity\par\medskip
-\toolguide{update-your-fork}{Update your fork}. On GitHub choose Sync fork, then run \code{git pull} in the clone.
-\end{frame}
+\taskpage[label=s01-tools]{Fork and clone your own working copy}{Put your working copy on your computer while keeping your pair's GitHub fork for graded files.}{
+\begin{steps}{fork}
+  \item Sign in to GitHub.
+  \item Open \CourseRepository.
+  \item Choose Fork.
+  \item Select your account as owner.
+  \item Click Create fork.
+  \item Open Code → HTTPS on your fork.
+  \item Copy the URL.
+    \expect{Your username appears before \code{/STO-PCO}.}
+    \ifnot{Copy the URL from your own fork.}
+    \item Check Git: \code{git --version}.
+    \expect{The Git version appears.}
+    \ifnot{Install \CourseLink{https://git-scm.com/downloads}{Git}.}
+  \item Open a terminal in the coursework parent folder.
+  \item Run \code{git clone} followed by a space and your HTTPS URL.
+    \expect{Git creates the local \code{STO-PCO} folder.}
+  \item Enter the clone: \code{cd STO-PCO}.
+    \expect{The terminal is at the clone's root.}
+\end{steps}
+}{
+\begin{steps}{fork}
+  \item Check the remote: \code{git remote -v}.
+    \expect{\code{origin} lists your fork for fetch and push.}
+    \ifnot{See the \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/introduction/README.md\#get-the-material-from-github}{fork and clone steps}.}
+  \item Open the starter or sketch under \code{STO/sessions/session-01/exercises/}.
+  \studentgitidentity
+  \item Choose Sync fork on GitHub when you \toolguide{update-your-fork}{update your fork}.
+  \item Update the clone: \code{git pull}.
+    \expect{Git reports the update or says it is already up to date.}
+  \item Save graded files as shown in \CoursePage{s01-submit}{How to submit}:\par
+    \code{STO/sessions/session-01/assignments/}.
+\end{steps}
+}

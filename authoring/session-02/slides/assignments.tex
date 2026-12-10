@@ -1,0 +1,162 @@
+\part{Assignments}
+\section{How to submit}
+\taskpage[label=submit]{How to submit}{Submit the four Session~2 evidence sets by \sessiondeadline.}{
+\begin{steps}{submit}
+  \item Use the \SessionOnePage{s01-submit}{Session~1 submission procedure} with these paths.
+  \item Create your \code{p<PP>/} folder inside each matching assignment folder.
+  \item Name the evidence as in the \studentfile{assignments/README.md}{Session~2 evidence list}.
+\end{steps}
+}{
+\textbf{Paths under \code{STO/sessions/session-02/assignments/}}\par\smallskip
+\code{assignment-2.1/p<PP>/}\par
+\code{assignment-2.2/p<PP>/}\par
+\code{assignment-2.3/p<PP>/}\par
+\code{assignment-2.4/p<PP>/}\par\medskip
+\code{s02-t<topic>-p<PP>-<content>.<ext>}\par\medskip
+\textbf{Example for pair 03}\par\smallskip
+\code{s02-t03-p03-spi.log}\par\medskip
+Upload no personal data (GDPR/DSG).
+}
+\newcommand{\assignmentchecklist}{\studentfile{assignments/assignment-\thesessionassignment/README.md}{evidence checklist}}
+\newcommand{\assignmentfinish}{\item Submit the files from the \assignmentchecklist\ as in \CoursePage{submit}{How to submit}.}
+
+\assignment{adc}{Calibrate your light index and test the DAC}
+\assignmentpage{Calibrate your light index and test the DAC}{Explain what changes when
+  you average an LDR reading and when you load a DAC output in \CoursePage{exercise:adc}{Exercise \ref*{exercise:adc}}.}{
+\begin{steps}{assign-adc}
+  \item Calculate \code{WINDOW} as $2^{1+(P\bmod 4)}$.
+  \item Calculate \code{REPORT_MS} as $200+20P$ in \unit{\milli\second}.
+  \item Predict the spread ratio $1/\sqrt{N}$.
+  \item Open \sproject{e05-adc}.
+  \item Open \CourseProject[02]{e05-adc}{\code{src/main.cpp} or \code{e05_adc.ino}}.
+  \item Set the calculated \code{REPORT_MS}.
+  \item Set \code{WINDOW = 1}.
+  \saveedit
+  \deploy
+  \item Capture the three baseline light conditions.
+\end{steps}
+}{
+\begin{steps}{assign-adc}
+  \item Capture the same conditions with the calculated window as in the \assignmentchecklist.
+  \item Compare measured and predicted spread reduction.
+  \item Capture the open tap as in the \assignmentchecklist.
+    \expect{\code{INVALID_RANGE} as in \CoursePage{adc-invalid}{the open-tap trial}.}
+  \item Continue with \CoursePage{assign-dac}{the required DAC measurements}.
+\end{steps}
+\begin{donewhen}
+  \criterion Your settings and two measured reference voltages appear in the results.
+  \criterion Three conditions show both windows at the same report setting.
+  \criterion Equal-sized steady samples support a predicted versus measured spread comparison.
+  \criterion An original log shows \code{INVALID_RANGE}.
+  \criterion The setup photo and original logs are in the pair folder.
+\end{donewhen}
+}
+
+
+\taskpage[label=assign-dac]{Assignment \thesessionassignment\ · Measure the DAC under load}
+{Use the kit's red LED and \qty{1}{\kilo\ohm} resistor to test the output voltage.}{
+\begin{steps}{assign-adc}
+  \item Calculate your code as $220+4(P\bmod 8)$.
+  \item Open \CourseProject[02]{e05-adc}{\code{src/main.cpp} or \code{e05_adc.ino}} in \sproject{e05-adc}.
+  \item Follow \CoursePage{dac-led}{the LED wiring and meter steps} with your code in place of 240.
+  \item Record the open and loaded voltages and the resistor drop at that code.
+  \item Estimate $R_{\rm out}$ using \CoursePage{dac-theory}{the load model}.
+  \item Predict the first glow code from the forward voltage.
+  \item Record the first visible glow during the sweep.
+  \item Save the original sweep log.
+  \item Explain in one sentence why brightness is not proportional to code.
+  \item Restore the divider mode as in \CoursePage{dac-led}{the LED exercise}.
+  \assignmentfinish
+\end{steps}
+}{
+\begin{donewhen}
+  \criterion Your assigned code and measured supply appear in the results.
+  \criterion Open, loaded and resistor voltages at the same code support a current and $R_{\rm out}$ estimate.
+  \criterion The predicted code and first observed glow are compared with the original DAC sweep log.
+  \criterion One sentence explains the nonlinear dimming.
+\end{donewhen}
+The \assignmentchecklist\ lists all filenames and the procedure if the LED
+does not visibly glow or the meter cannot resolve the voltage sag.
+}
+
+\assignment{i2c}{Can we trust the lux value?}
+\assignmentpage{Can we trust the lux value?}{Compare two readings from
+  \CoursePage{exercise:i2c}{Exercise \ref*{exercise:i2c}} and identify a failed transfer.}{
+\begin{steps}{assign-iic}
+  \item Choose H-Res for even $P$ or L-Res for odd $P$.
+  \item Open \sproject{e06-i2c}.
+  \item Open \CourseProject[02]{e06-i2c}{\code{src/main.cpp} or \code{e06_i2c.ino}}.
+  \item Set \code{MODE} to \code{0x20} for H-Res or \code{0x23} for L-Res.
+  \item Set \code{REPORT_MS} to $150+30P$ in \unit{\milli\second}.
+  \item Enter your covered \sproject{e05-adc} reference in \code{DARK_MV}.
+  \item Enter the lit voltage at \code{LIGHT_MV}.
+  \saveedit
+  \deploy
+  \item Record five light levels with both sensors facing the lamp.
+  \item Plot LDR index against lux.
+  \item Capture a wrong-address NACK as in \CoursePage{iic-invalid}{Separate NACK from darkness}.
+  \item Write your fault diagnosis.
+  \assignmentfinish
+\end{steps}
+}{
+\begin{donewhen}
+  \criterion Mode, interval and reference points match the reported settings.
+  \criterion A raw log has five paired readings.
+  \criterion A plot labels lux and index and supports a trend comparison.
+  \criterion A raw NACK log and its explanation distinguish link failure from zero lux.
+  \criterion The setup photo and original logs are in the pair folder.
+\end{donewhen}
+}
+
+\assignment{spi}{Prove that the badge reader answered}
+\assignmentpage{Prove that the badge reader answered}{Use the version and tag evidence
+  from \CoursePage{spi-wiring}{Exercise \ref*{exercise:spi}} to explain SPI selection.}{
+\begin{steps}{assign-spi}
+  \item Open \sproject{e07-spi}.
+  \item Check \code{CS_PIN = 5} in
+    \CourseProject[02]{e07-spi}{\code{src/main.cpp} or \code{e07_spi.ino}}.
+  \deploy
+  \item Press RST with capture running.
+    \expect{The version appears before you present the tag.}
+  \item Present the course tag or fob.
+  \capturestep
+  \item Explain in two sentences why SPI needs CS and I2C selects by address.
+  \assignmentfinish
+\end{steps}
+}{
+\begin{donewhen}
+  \criterion The original log shows VersionReg and one course tag UID.
+  \criterion Two sentences explain selection by CS and by I2C address.
+  \criterion The setup photo, original log and explanation are in the pair folder.
+\end{donewhen}
+}
+
+\assignment{uart}{Verify a serial data stream}
+\assignmentpage{Verify a serial data stream}{Show what correct receive timing changes
+  in \CoursePage{loopback}{Exercise \ref*{exercise:uart}}.}{
+\begin{steps}{assign-uart}
+  \item Choose the wrong receive baud by $P\bmod 4$ from the table.
+  \item Open \sproject{e07-uart}.
+  \item Open \CourseProject[02]{e07-uart}{\code{src/main.cpp} or \code{e07_uart.ino}}.
+  \item Set \code{SHOW_POSITION = false} before evidence runs.
+  \saveedit
+  \item Capture both baud settings as in the \assignmentchecklist.
+  \item Compute one bit time at \qty{9600}{\baud}.
+  \item Compute wire time for one observed \code{chars} value.
+  \item Tally the checksum outcomes over the first $N=20+5P$ complete sentences.
+  \item Record \code{junk} from the $N$th outcome.
+  \assignmentfinish
+\end{steps}
+}{
+\begin{tabular}{@{}lrrrr@{}}
+$P\bmod4$ & 0 & 1 & 2 & 3\\\hline
+Wrong receive baud & 4800 & 19200 & 38400 & 57600
+\end{tabular}
+\begin{donewhen}
+  \criterion Original logs show both rates and the source (GPS or loopback).
+  \criterion The correct-rate log supports the checksum tally and junk count over $N$ sentences.
+  \criterion The wrong-rate log shows that \code{ok} stops rising. \code{junk} rises or the receiver reports no bytes.
+  \criterion The wire time uses an observed length including CR and LF.
+  \criterion The setup photo, original logs without positions and results are in the pair folder.
+\end{donewhen}
+}

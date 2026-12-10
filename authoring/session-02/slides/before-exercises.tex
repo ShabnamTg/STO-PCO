@@ -1,0 +1,32 @@
+\section{Before you start}
+\subsection{Session \SessionNumber\space pin map and breadboard layout}
+\begin{frame}[label=bench]{Session \SessionNumber\space pin map and breadboard layout}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.46\textwidth}\raggedright
+      \SessionBench\par\smallskip
+      The LDR uses rows 10, 15 and 20. The I2C signals use the
+      two separate strips of row 25. The UART loopback can reuse
+      the A–E strip of row 25 after the sensor leads are removed.
+      \par\medskip
+      \SessionOnePage{s01-bench}{Set up the bench as in Session~1}.
+    \end{column}
+    \begin{column}{.50\textwidth}\raggedright
+      \begin{tabular}{@{}lL{5.6cm}@{}}
+        \textbf{Signal} & \textbf{ESP32 pin}\\\hline
+        ADC tap & GPIO34\\
+        SDA / SCL & GPIO21 / GPIO22\\
+        SCK / MISO / MOSI & GPIO18 / GPIO19 / GPIO23\\
+        Reader CS A / RST & GPIO5 / GPIO27\\
+        Example selects CS B / CS C & GPIO32 / GPIO33\\
+        \optionalstep\ DAC output & GPIO25 · \CoursePage{dac-led}{LED} / \CoursePage{dac-wiring}{self-test}\\
+        UART RX / loopback TX & GPIO26 / GPIO25 · \CoursePage{loopback}{UART}
+      \end{tabular}\par\medskip
+      \SessionOnePage{s01-pins}{Session~1 board pinout}\par\medskip
+      Build, upload and monitor as in
+      \SessionOnePage{s01-before-exercises}{Session~1 (Before you start)}.
+      \par\smallskip
+      \optionalstep\ \SessionOnePage{s01-cli-workflow}{Session~1 terminal route}\par\smallskip
+      \SessionOnePage{s01-log-workflow}{Save serial output as in Session~1}.
+    \end{column}
+  \end{columns}
+\end{frame}

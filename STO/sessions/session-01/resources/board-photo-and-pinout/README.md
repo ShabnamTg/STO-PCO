@@ -1,16 +1,22 @@
 # ESP32 board photo and pinout
 
-Use these references to identify the AZ-Delivery ESP32 Dev Kit C V2 with USB-C
-(ASIN B0D8WB3C22) and find the pins before wiring.
+**Goal.** Identify the AZ-Delivery ESP32 Dev Kit C V2 with USB-C
+(ASIN B0D8WB3C22) and find its pins before wiring.
 
-- **[USB-C board photograph](azdelivery-board-photo.jpg)** — Find the USB-C
-  connector, BOOT and RST buttons and the pin headers on your board.
-- **[Pinout](azdelivery-pinout.png)** — Use the pin labels to locate 3V3, GND
-  and the GPIO named in your exercise. The illustration shows an older connector.
-  Compare the labels with your board.
-- **[Silicon Labs CP210x driver](https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads)** — If your computer does
-  not show a new serial port when you connect the board, check the bridge chip
-  on your board. Use this driver for CP2102 or CP2104.
+1. Locate the USB-C connector, BOOT and RST buttons and headers with the [USB-C board photograph](azdelivery-board-photo.jpg).
+2. Locate 3V3, GND and the GPIO named in your exercise with the [pinout](azdelivery-pinout.png).
+3. Compare the pin labels with your board.
 
-The photo and pinout are from AZ-Delivery. The pinout is figure 2.9.1 in the
-[Dev Kit V2 manual](https://cdn.shopify.com/s/files/1/1509/1638/files/NEW-BA_DevKitV2_1.pdf?v=1732719514).
+   → Expect: The illustration shows the pin labels with an older connector.
+
+## Check the serial driver
+
+**Goal.** Use a driver that matches your board if a new serial port does not appear.
+
+1. Check the bridge chip on your board.
+2. Install the [Silicon Labs CP210x driver](https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads) for CP2102 or CP2104.
+
+   → Expect: A new serial port appears when you connect the board.
+
+**Attribution:** AZ-Delivery photo and pinout, figure 2.9.1 of the
+[Dev Kit V2 manual](https://cdn.shopify.com/s/files/1/1509/1638/files/NEW-BA_DevKitV2_1.pdf?v=1732719514)

@@ -52,22 +52,56 @@
 \newcommand{\notebook}[1]{\textbf{Notebook}\enspace #1}
 % Navigation links and printed page numbers share the same frame label.
 \newcommand{\CoursePage}[2]{\CourseTarget{#1}{#2 (p.~\pageref{#1})}}
-\newcommand{\runline}[4]{%
-  \textbf{Run\,\ensuremath{\blacktriangleright}}\enspace
-  \mbox{\CoursePage{#1}{VS Code}: #2}\enspace
-  \mbox{·\enspace\CoursePage{#3}{Arduino}: #4}}
-\NewDocumentCommand{\tutorialframe}{O{} O{} m +m +m +m +m}{%
-  \begin{frame}[s]{#3}
-    \ifstrempty{#2}{\vspace{2mm}}{\noindent #2\par\smallskip}
+% Native Beamer lists resume by task key, including across frames and columns.
+\ExplSyntaxOn
+\prop_new:N \g_course_step_series_prop
+\NewDocumentEnvironment{steps}{m}
+  {
+    \setbeamertemplate{enumerate~item}{\insertenumlabel.}
+    \begin{enumerate}
+    \prop_get:NnNT \g_course_step_series_prop {#1} \l_tmpb_tl
+      { \int_set:cn {c@enumi} {\l_tmpb_tl} }
+    \setlength{\itemsep}{2pt}
+  }
+  {
+    \prop_gput:Nnx \g_course_step_series_prop {#1} {\arabic{enumi}}
+    \end{enumerate}
+  }
+\ExplSyntaxOff
+\NewDocumentEnvironment{substeps}{}{%
+  \setbeamertemplate{enumerate mini template}{\insertenumlabel}%
+  \begin{enumerate}[a.]\setlength{\itemsep}{1pt}}{\end{enumerate}}
+\newcommand{\goal}[1]{\noindent\textbf{Goal.} #1\par\vspace{1pt}}
+\newcommand{\expect}[1]{\par\noindent\(\to\) \textbf{Expect:} #1\par}
+\newcommand{\coreend}[2]{\expect{#2}}
+\newcommand{\ifnot}[1]{\par\noindent\(\times\) \textbf{If not:} #1\par}
+\newcommand{\corefallback}[2]{\ifnot{#2}}
+\newcommand{\steplabel}[1]{\label{step:#1}}
+\newcommand{\stepref}[1]{\textbf{Step \ref*{step:#1}}\par\smallskip}
+\newcommand{\steprange}[2]{\textbf{Steps \ref*{step:#1}–\ref*{step:#2}}\par\smallskip}
+\newenvironment{donewhen}{\par\smallskip\textbf{Done when}\begin{itemize}}{\end{itemize}}
+\newcommand{\criterion}{\item[\(\square\)]}
+\NewDocumentCommand{\taskpage}{O{} m m +m +m}{%
+  \begin{frame}[t,#1]{#2}
+    \goal{#3}
     \begin{columns}[T,onlytextwidth]
-      \begin{column}{.50\textwidth}\raggedright #4\end{column}
-      \begin{column}{.46\textwidth}\raggedright #5\end{column}
+      \begin{column}{.49\textwidth}\raggedright #4\end{column}
+      \begin{column}{.48\textwidth}\raggedright #5\end{column}
+    \end{columns}
+  \end{frame}}
+\NewDocumentCommand{\tutorialframe}{O{} O{.46} m m +m +m +m +m}{%
+  \begin{frame}[t]{#3}
+    \goal{#4}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{\dimexpr.97\textwidth-#2\textwidth\relax}\raggedright
+        \ifstrempty{#1}{}{\noindent #1\par\smallskip}
+        #5
+      \end{column}
+      \begin{column}{#2\textwidth}\raggedright #6\end{column}
     \end{columns}
     \par\vskip0pt plus 1filll
-    \ifstrempty{#1}{}{#1\par\smallskip}
-    \noindent\rule{\linewidth}{.3pt}\par\smallskip
-    \noindent\checkpoint{#6}\hfill\notebook{#7}\par
-    \vspace{1.75mm}
+    \noindent\rule{\linewidth}{.3pt}\par\vspace{2pt}
+    \noindent\checkpoint{#7}\hfill\notebook{#8}\par
   \end{frame}}
 \newcommand{\storyframe}[5]{%
   \begin{frame}{#1}
@@ -98,26 +132,36 @@
     #3
   \end{block}}
 
-\NewDocumentCommand{\assignment}{O{} m m +m +m}{%
-  \refsteptopiccounter{sessionassignment}{#2}{assignment}%
-  \section{Assignment \thesessionassignment\ · #3}%
-  \begin{frame}[t]{Assignment \thesessionassignment\ · #3}
-    \vspace{2mm}
+\newcommand{\assignment}[2]{%
+  \refsteptopiccounter{sessionassignment}{#1}{assignment}%
+  \section{Assignment \thesessionassignment\ · #2}}
+\newcommand{\assignmentpage}[4]{%
+  \taskpage{Assignment \thesessionassignment\ · #1}{#2}{#3}{#4}}
+
+% These actions keep their own step numbers in successive decks.
+\newcommand{\CourseBuild}{Click \SessionOnePage{s01-workflow}{Build} or
+  \SessionOnePage{s01-arduino-workflow}{Verify} (Session~1).}
+\newcommand{\CourseUpload}{Click Upload in \SessionOnePage{s01-workflow}{VS Code}
+  or \SessionOnePage{s01-arduino-workflow}{Arduino IDE} (Session~1).}
+\newcommand{\CourseMonitor}{Open \SessionOnePage{s01-workflow}{Monitor} or
+  \SessionOnePage{s01-arduino-workflow}{Serial Monitor} (Session~1).}
+\newcommand{\CourseCapture}{Save the original output as in
+  \SessionOnePage{s01-log-workflow}{Session~1 (serial capture)}.}
+
+% Profiles use normal body size, with a consistent field column.
+\newcommand{\interfaceprofile}[6]{%
+  \subsection{Meet #2 – #3}%
+  \begin{frame}[label=profile-#1]{Meet #2 – #3}
     \begin{columns}[T,onlytextwidth]
-      \begin{column}{.51\textwidth}\raggedright
-        \begin{enumerate}
-          \item \textbf{Plan your trial}
-            \begin{itemize}#4\end{itemize}
-        \end{enumerate}
+      \begin{column}{.45\textwidth}\raggedright
+        #4\par\medskip
+        #5
       \end{column}
-      \begin{column}{.46\textwidth}\raggedright
-        \begin{enumerate}
-          \setcounter{enumi}{1}
-          \item \textbf{Check and submit your evidence}
-            \begin{itemize}#5\end{itemize}
-        \end{enumerate}
+      \begin{column}{.53\textwidth}\raggedright
+        \renewcommand{\arraystretch}{1.13}
+        \begin{tabular}{@{}>{\bfseries}L{3.65cm}L{7.3cm}@{}}
+          #6
+        \end{tabular}
       \end{column}
     \end{columns}
-    \vfill
-    \ifstrempty{#1}{}{\noindent #1\par\medskip}
   \end{frame}}

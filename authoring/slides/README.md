@@ -27,7 +27,8 @@ Avoid suspense, invented stakeholders, or a fictional character recurring withou
 | E04 | A museum button reports phantom, duplicate and missed presses | What voltage does an open switch actually define? |
 | E05 | Two temperature displays disagree slightly | Which part is raw measurement, calibration, or noise? |
 | E06 | A small weather station needs another sensor | How can two wires connect multiple addressed devices? |
-| E07 | A radio module and a position receiver need different connections | Why do their interfaces need different wires and timing? |
+| E07a | A museum badge reader fails when another device joins the bus | Which device is selected and drives the reply? |
+| E07b | A buoy's GPS stream becomes unreadable after an update | How does the receiver find each bit without a shared clock? |
 | E08 | A device joins Wi-Fi but cannot reach its service | Which connection succeeded and which boundary failed? |
 | E09 | A browser asks a station for its latest observation | What exactly travels in the request and response? |
 | E10 | A room felt too warm earlier, but is comfortable now | How can history answer what the current value cannot? |

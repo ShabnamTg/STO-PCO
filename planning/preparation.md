@@ -56,7 +56,7 @@ See the [instructor guide](../authoring/session-01/instructor-guide.md#software-
 - Every MCU experiment: complete Arduino IDE and PlatformIO (Arduino framework)
   distributions of the same experiment logic, including required variants. Link to the complete projects from the applicable session publication, pin tested
   versions, and verify build/upload/run through both routes.
-- E01-E07: separate board-specific examples, wiring diagrams, reference values,
+- E01–E07b: separate board-specific examples, wiring diagrams, reference values,
   acquisition tools, supported drivers, and prepared protocol traces.
   In particular, prepare E02 as GPIO-driven LED plus ADC divider acquisition and
   E03 as timestamped RC acquisition with a student-editable sampling interval.

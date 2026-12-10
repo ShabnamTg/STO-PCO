@@ -1,0 +1,109 @@
+\PassOptionsToPackage{european,RPvoltages}{circuitikz}
+\documentclass[article=,twoscreens=,10pt]{fh-ooe}
+\input{course-metadata}
+\input{course-repository}
+\input{session-layout}
+\usepackage{wasysym}
+\input{session-metadata}
+\input{laws}
+\input{figures/session-02-theory}
+\input{profiles}
+\input{figures/session-02-bench}
+\input{session-02-source-references}
+\setbeamertemplate{section in toc}[ball unnumbered]
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\def\insertlecturepartnumbername{Session}
+\def\insertlecturehead{Session \SessionNumber}
+\def\fhfootlineright{\insertpagenumber/\insertdocumentendpage\hspace*{2ex}}
+\newcommand{\optionalstep}{\texorpdfstring{\sun}{\unichar{9728}}}
+\newcommand{\sourceline}[1]{\csname s02-line-#1\endcsname}
+\newcommand{\sourcerange}[1]{\sourceline{#1}–\csname s02-last-#1\endcsname}
+\newcounter{codereference}
+\newcommand{\excerpt}[1]{\refstepcounter{codereference}\renewcommand{\theHFancyVerbLine}{s02.\arabic{codereference}.\arabic{FancyVerbLine}}\UseVerbatim[fontsize=\small,xleftmargin=0pt]{#1}}
+\newcommand{\studentfile}[2]{\CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-02/#1}{#2}}
+\newcommand{\sproject}[1]{\CourseProject[02]{#1}{\code{#1}}}
+\newcommand{\buildstep}{\item \CourseBuild}
+\newcommand{\uploadstep}{\item \CourseUpload}
+\newcommand{\monitorstep}{\item \CourseMonitor}
+\newcommand{\deploy}{\item Close any open serial monitor.\buildstep\uploadstep\monitorstep}
+\newcommand{\saveedit}{\item Save the edited source.}
+\newcommand{\capturestep}{\item \CourseCapture}
+\newcommand{\classwork}[3]{\textbf{Core path.} #1 \quad \textbf{Projects.} #2\par \optionalstep\ \textbf{If time remains.} #3}
+\ctikzset{bipoles/length=1.4cm,label distance=1mm}
+\pgfplotsset{compat=1.18}
+\withlecturepage\nopartpage\nosectionpage
+
+\begin{document}[without titlepage]
+\CourseTitlePage
+\setcounter{lecture}{\numexpr\SessionNumber-1\relax}
+\lecture[Session \SessionNumber\space – \SessionTitle]{\SessionTitle}{sto-session-02}
+\label{session:sto-session-02}
+\hypertarget{session:sto-session-02}{}
+\part{Today \& how we work}
+\begin{frame}{Today \& how we work}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.56\textwidth}\raggedright
+      \textbf{Can we trust this reading?}\par\medskip
+      \begin{tabular}{@{}lL{8.7cm}@{}}
+        \textbf{Time} & \textbf{Focus}\\\hline
+        09:40–10:25 & Recap, ADC/DAC, I2C, SPI and UART\\
+        10:25–10:30 & Break\\
+        10:30–11:00 & Light divider and calibration\\
+        11:00–11:25 & I2C pull-ups, address and lux\\
+        11:25–11:40 & SPI badge reader\\
+        11:40–11:55 & UART and GPS sentences\\
+        11:55–12:05 & Live check and wrap-up
+      \end{tabular}
+    \end{column}
+    \begin{column}{.40\textwidth}\raggedright
+      Use the \SessionOnePage{s01-today}{working rules from Session~1} for pair
+      roles, notebook and live check. The
+      \studentfile{notebook-template.md}{Session~2 notebook template} goes in
+      \code{STO/sessions/session-02/notebook/README.md}.\par\medskip
+      The kit goes home for the assignments. Your
+      \CoursePage{submit}{evidence} is due \sessiondeadline.
+    \end{column}
+  \end{columns}
+  \medskip\par
+  \raggedright\textbf{What you already know}\par\smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \textbf{A voltage is a measurement}\par\medskip
+      A \SessionOnePage{s01-divider-theory}{voltage divider} maps a resistance ratio to a voltage.
+      The \SessionOnePage{s01-divider-code}{ADC and meter comparison} showed how calibrated millivolts
+      and raw ADC counts describe separate conversions.\par\medskip
+      The \SessionOnePage{topic:rc}{greenhouse topic}'s problem slide shows
+      how clipping hides differences beyond the usable range.
+      A higher count resolution cannot recover those differences.
+    \end{column}
+    \begin{column}{.47\textwidth}\raggedright
+      \textbf{Signals have timing and defaults}\par\medskip
+      \SessionOnePage{s01-example-3}{Sampling and aliasing} showed why a filter limits
+      frequencies above half the sample rate. Showing a curve’s shape
+      also takes several samples across its fastest changes. Averaging
+      after sampling can reduce random spread.\par\medskip
+      A \SessionOnePage{s01-button-theory}{pull-up} sets the released level. Two pull-ups on the same
+      line combine as \SessionOnePage{s01-divider-theory}{parallel resistances}.
+      Today you compare a shared clock on SPI with local clocks on UART.
+    \end{column}
+  \end{columns}
+\end{frame}
+\input{parts}
+\withpartpage
+\input{tool-setup}
+\input{theory}
+\part{Exercises}
+\withsectionpage
+\input{before-exercises}
+\input{exercise-1}
+\input{exercise-2}
+\input{exercise-3}
+\input{exercise-4}
+\nosectionpage
+\input{assignments}
+\stepcounter{lecture}
+\nopartpage
+\input{wrap-appendix}
+\end{document}

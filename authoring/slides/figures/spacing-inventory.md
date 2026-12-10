@@ -242,3 +242,41 @@ The later GitHub download/navigation edits rebuilt both decks and the companion
 The prior 97-page companion figure audit still applies to those embedded diagrams;
 changed prose and setup pagination were checked separately. Student resource
 links now lead from the session README to the same reviewed board/circuit assets.
+
+## Session 2 profile circuits
+
+| Drawing | Geometry and connections to review |
+| --- | --- |
+| ADCSamples | Common 0.8 scale. Two open signal terminals with the voltage arrow directed from input toward return. Plot dots lie on the illustrative curve. |
+| DACStaircase | Common 0.8 scale. The illustrative trace holds at each update. Time and code use separate aligned rows below the voltage trace. |
+| DACLoadCircuit | European controlled voltage source and components on 2 cm spans. The source voltage depends on code D. Dots mark the output measurement and ground branch. The return and DAC output voltage arrows are separate from conductors. |
+| IICProfileBus | European resistors on 2 cm spans, spaced 2 cm apart and aligned above the SDA and SCL buses. Black dots mark the two pull-up branches and the four intermediate device taps. The final target connections are two-way bends, and unconnected crossings have no dot. Addresses and select states stay inside the device boxes with margins. The heavier 0x23 outline and SCL tap mark the addressed target. All blue SDA segments use the original line weight. |
+| IICEquivalent | Common 0.8 scale and 2 cm component spans. Four black junction dots on SDA and three on the return in each panel. The right-hand return dot includes the ground-symbol stem. Switch contact circles stay open and separate from junction dots. |
+| IICTransaction | The address and R/W bit have separate labels under the 27-clock trace. The brace spans the seven address bits in the decoded row. Twenty-seven dashed guides connect each SCL HIGH centre to SDA. ACK/NACK labels sit on the same x coordinates above SCL. Dotted lines mark START, STOP and the three byte ends after the ninth clocks. |
+| SPITiming | Eight rising edges each have aligned dashed segments through MOSI and MISO. The gap leaves the decoded values clear. Dotted guides mark CS transitions. |
+| UARTTiming | Ten dashed guides cross RX at the nominal bit centres. Dotted guides mark the start edge and character end. |
+| IICRecapTiming, SPIRecapTiming and UARTRecapTiming | Three illustrative strips encode 0x52. Each shares the sampling and boundary styles of its full diagram. The I2C strip marks the omitted address and ACK with a break between START and the data phase. |
+| SPIProfileBus | Common 0.8 scale. Three shared signal lanes and three independent select routes. Six black dots mark the intermediate device taps. The shared lanes end at two-way bends into the final target, and unrelated crossings have no dot. Selection states sit inside each device box. The heavier RC522 border and CS A route mark the selected target. |
+| UARTDuplexLink and UARTSenderLink | Common 0.8 scale. The full-duplex panel crosses two directed TX-to-RX wires without a junction. The send-only panel connects RX and leaves TX open. The full-duplex example shows both signals on the same UART. Both panels show a separate common ground path. |
+
+### Session 2 junction-dot audit
+
+| Slide | Schematic | Intended black junction dots |
+| --- | --- | ---: |
+| 10 | ADC input model | 0. Input and return are separate terminal-to-device paths. |
+| 11 | DAC staircase | 0. Plot guides show updates; the trace is not a circuit. |
+| 12 | LDR divider model | 2. Tap and reference-ground junction. |
+| 14 | Loaded DAC output model | 2. Output measurement node and conceptual ground junction. |
+| 18 | I2C multi-device profile | 6. Intermediate device taps and the two pull-up branches. |
+| 19 | Open-drain SDA circuit, two states | 7 per panel. Four SDA branches and three ground branches. |
+| 25 | SPI multi-device profile | 6. Intermediate taps on the three shared signals. |
+| 30 | Full-duplex UART and send-only GPS | 0. The full-duplex signal crossing is unconnected. Both grounds are terminal-to-terminal paths. |
+| 38 | LDR and capacitor bench schematic | 2. ADC tap and capacitor return. |
+| 42 | Trimmer with voltmeter | 2. Wiper and meter return. |
+| 46 | DAC output to a red LED and fixed series resistor | 0. The LED, resistor and removable return jumper form one series path. The breadboard uses separate A–E row 25, A–E row 20 and F–J row 25 strips. |
+| 48 | DAC to ADC bridge | 0. A single F–F signal lead joins two named ESP32 terminals. The optional meter uses a breadboard strip with holes at A25, B25 and C25. |
+| 53, 64, 70 | GY-302, RC522 and GT-U7 header schematics | 0 per drawing. The leads go directly between distinct pin terminals. |
+| 70 | UART loopback schematic | 0. One signal line between two terminals. |
+
+Board layout drawings use breadboard holes and strip marks. They remain distinct
+from schematic junction dots.

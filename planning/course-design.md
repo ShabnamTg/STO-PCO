@@ -41,7 +41,7 @@ After PCO, a student can:
 | PCO demand | STO preparation | Where applied in PCO |
 | --- | --- | --- |
 | Electrically compatible devices | E02 circuits; E03 RC; E05 analog input | Sessions 1-2: wiring and power design |
-| Useful environmental observations | E05 conversion/calibration; E06 I2C; E07 SPI/UART | Sessions 2, 4: trustworthy observations |
+| Useful environmental observations | E05 conversion/calibration; E06 I2C; E07a SPI; E07b UART | Sessions 2, 4: trustworthy observations |
 | Concurrent sensing and interaction | E04 timing; E09 event-driven services | Sessions 2, 4, 6: responsive device and service behaviour |
 | Distributed connectivity | E08 IP; E14 LoRa; E15 LoRaWAN; E16 TTN integration | Session 3: operational communication paths |
 | Shared data and control meaning | E11 MQTT; E12 delivery and reported state | Sessions 3-6: telemetry, commands, and action outcomes |

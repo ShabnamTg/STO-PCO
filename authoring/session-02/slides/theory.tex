@@ -1,0 +1,358 @@
+\part[Theory]{Topics in Theory}
+\withsectionpage
+
+\topic{adc}{How good is this number? – Between voltage and number: ADC and DAC}
+\subsection[Problem · Disagreeing readings]{Problem · Two greenhouse stations disagree}
+\storyframe{How good is this number?}
+  {The greenhouse reports 1837 on its light dashboard, with jitter of about 20 counts either way.
+   A second station reports a different number under the same lamp.
+   An ADC converts the light sensor's voltage into a reading.
+   A DAC sets the analogue control voltage for a dimmable grow-light driver.}
+  {The stations disagree and the same change in code can give different changes in voltage under load.}
+  {Check the measurements and the control voltage before automating light levels.}
+  {\ADCStory\par\smallskip Illustrative dashboard readings in ADC counts.}
+
+\ADCProfile
+\DACProfile
+\subsection[Theory · ADC and sensor]{Theory · Resolution, divider, averaging and calibration}
+\begin{frame}[label=adc-theory]{From counts to sensor voltage}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \adclaw
+      An ideal \qty{3.3}{\volt} span at 12 bits has 4096 slots and a
+      \qty{0.806}{\milli\volt\per\countunit} step. The ESP32 applies a calibrated
+      voltage conversion using factory data when present. The span above describes the ideal model.\par\medskip
+      \textbf{Resolution} is the size of one step. \adcrangenote\par\medskip
+      The clipping example in \SessionOnePage{topic:rc}{Session~1's greenhouse
+      topic} shows why we check the range.
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright
+      \ldrlaw
+      \centering\LDRTheory
+      \par\smallskip $U$ and $U_S$ reference the common return.
+      The LDR is the upper resistor.
+    \end{column}
+  \end{columns}
+\end{frame}
+\begin{frame}[label=adc-quality]{What averaging and calibration change}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \lightlaw
+      \centering\LDRCurve\par
+      \raggedright Illustrative 5516 model, $\gamma=0.5$.
+      Partial cover at \qty{2.5}{\luxunit} gives \qty{16}{\kilo\ohm}, and dim
+      room light at \qty{40}{\luxunit} gives \qty{4}{\kilo\ohm}.
+      The geometric mean is \qty{8}{\kilo\ohm}.
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright
+      \spreadlaw
+      \indexlaw
+      \textbf{Repeatability} is agreement across runs at the same input.
+      \textbf{Accuracy} is agreement with a reference. A two-point index
+      fixes those two anchors. Intermediate values remain fixture-relative.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection[Theory · DAC under load]{Theory · Ideal DAC steps and the effect of a load}
+\begin{frame}[label=dac-theory]{From DAC code to a loaded voltage}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \daclaw
+      At \qty{3.30}{\volt}, one ideal step is \qty{12.94}{\milli\volt}.\par\medskip
+      \dacloadlaw
+      \textbf{Example.} $R$ is a \qty{1}{\kilo\ohm} series resistor
+      between the DAC output and the LED anode.
+      At one code, suppose the output is \qty{3.05}{\volt} with the
+      LED branch disconnected. With it connected, the two ends
+      of $R$ read \qty{2.75}{\volt} at the DAC and \qty{2.00}{\volt}
+      at the LED anode, both relative to ground.
+      \[
+        \begin{aligned}
+          U_R &= \qty{2.75}{\volt}-\qty{2.00}{\volt}=\qty{0.75}{\volt}\\
+          I_{\rm load} &= \qty{0.75}{\volt}/\qty{1}{\kilo\ohm}=\qty{0.75}{\milli\ampere}\\
+          R_{\rm out} &= \frac{\qty{3.05}{\volt}-\qty{2.75}{\volt}}{\qty{0.75}{\milli\ampere}}
+             \approx \qty{400}{\ohm}
+        \end{aligned}
+      \]
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright
+      \centering\DACLoadCircuit\par\smallskip
+      \raggedright The code $D$ sets the ideal source voltage $U_{\rm open}(D)$.
+      The series resistance $R_{\rm out}$ models voltage sag under load.
+      The \SessionOnePage{s01-divider-theory}{loaded divider}
+      in Session~1 shows the same effect.\par\medskip
+      The LED curve on the Problem slide of \SessionOnePage{topic:divider}{Session~1's
+      LED and divider topic} shows why very little current flows below the
+      forward voltage. Current then
+      rises steeply; a series resistor limits it. Perceived brightness
+      also depends on the LED and your eyes.
+    \end{column}
+  \end{columns}
+\end{frame}
+\subsection[Exemplary problem]{Exemplary problem · Calibrate the greenhouse station}
+\begin{frame}[label=exemplary-adc]{Calibrate the greenhouse station}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In hardware}
+        Use a \qty{10}{\kilo\ohm} lower resistor and a \qty{100}{\nano\farad} capacitor across it.
+        At \qty{3.30}{\volt} supply and \qty{1.10}{\volt} at the tap,
+        the \CoursePage{adc-theory}{divider law} gives \qty{20.0}{\kilo\ohm}.
+        The capacitor helps filter fast voltage variations.\par\smallskip
+        Keep the DAC load small. Use a series resistor for a test LED
+        and a high-impedance control input for a grow-light driver.
+      \end{block}
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In software}
+        Average 16 independent samples to predict a fourfold drop in spread.
+        With \qty{20}{\milli\second} between samples, the oldest and newest
+        are \qty{300}{\milli\second} apart. In this fixture, covered \qty{300}{\milli\volt}
+        and lit \qty{2000}{\milli\volt} make \qty{1100}{\milli\volt}
+        a \qty{47.1}{\percent} index. Flag voltage outside the usable range.\par\smallskip
+        Step the DAC code and check the output with an ADC or meter.
+        Allow for \CoursePage{dac-theory}{8-bit steps and voltage sag under load}.
+      \end{block}
+      \textbf{Next topic.} Compare with a sensor that reports illuminance in lux.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\topic{i2c}{Who answers on the bus? – Read a digital light sensor over I2C}
+\subsection[Problem · Missing sensor]{Problem · The greenhouse sensor vanishes}
+\storyframe{Who answers on the bus?}
+  {The greenhouse adds a digital light sensor beside the LDR.
+   After an address change, the dashboard stops updating.
+   Its display substitutes zero lux at noon.}
+  {The display makes a communication failure look like a light measurement.}
+  {You need to tell a sensor that reports zero from a sensor that never answered.}
+  {\IICStory\par\smallskip Illustrative dashboard and transaction outcomes.}
+\IICProfile
+\subsection[Theory · Two devices on SDA]{Theory · How devices pull SDA LOW and release it}
+\begin{frame}[label=i2c-open-drain]{One SDA line, two devices}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \textbf{One output pulls SDA LOW}\par\smallskip
+      \IICEquivalent{ccsw}{Closed}\par\smallskip
+      Each switch models an output transistor inside a device.
+      The closed ESP32 switch connects SDA to ground.
+      The BH1750 can read LOW through its input.
+    \end{column}
+    \begin{column}{.49\textwidth}\raggedright
+      \textbf{Both outputs release SDA}\par\smallskip
+      \IICEquivalent{cosw}{Open}\par\smallskip
+      An open switch breaks its output path from SDA to ground.
+      This is the high-impedance state. Both inputs can still read SDA.
+      The pull-up resistor $R_p$ charges $C_b$ and SDA rises to HIGH.
+    \end{column}
+  \end{columns}
+  \medskip
+  \textbf{Bus capacitance $C_b$.}
+  The capacitor symbol models the combined capacitance of the wiring, board
+  traces and connected pins.
+\end{frame}
+\subsection[Theory · Address and lux]{Theory · Address, acknowledgement and conversion}
+\begin{frame}[label=i2c-theory]{A shared bus and one addressed reply}
+  \begin{block}{Read a byte}
+    Read each bit at its sampling point. I2C and this SPI example send the
+    most significant bit first (MSB). UART sends the least significant bit first (LSB).
+    For hex, group bits from the right: 4 + 4 bits in a data byte, 3 + 4 bits
+    in a 7-bit I2C address. For decimal, add the weights of the 1 bits
+    (128 down to 1 in a byte).
+  \end{block}
+  \centering\IICTransaction\par
+  {\footnotesize Illustrative sample points. \TimingGuideLegend.}\par\smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \textbf{Direction.} R/W = 1 means the controller reads.
+      After the address ACK, the target drives SDA for the data bits.
+      R/W = 0 means the controller writes, for example a measurement command.\par\smallskip
+      \textbf{Notation.} Some datasheets include R/W in the 8-bit form
+      (\code{0x46} write, \code{0x47} read). Arduino Wire and the scanner
+      use the 7-bit address \code{0x23}.
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright
+      \textbf{Timing.} SDA must stay stable for the whole SCL HIGH time.
+      With SCL HIGH, a falling SDA edge marks START and a rising edge marks STOP.\par\smallskip
+      \textbf{Ninth clock.} The target ACKs the address. The controller ACKs
+      the high byte and NACKs the low byte. ACK pulls SDA LOW. NACK leaves
+      it HIGH. See the \CoursePage{i2c-open-drain}{SDA model}.\par\smallskip
+      \textbf{BH1750 at default sensitivity.}
+      $2\cdot256 + 88 = 600$ = \code{0x0258}, so $600/1.2$ = \qty{500}{\luxunit}.
+    \end{column}
+  \end{columns}
+\end{frame}
+\begin{frame}[label=i2c-limits]{Rise time, current and conversion time}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \riselaw
+      \lowlaw
+      At \qty{100}{\kilo\hertz}, the allowed rise is at most \qty{1}{\micro\second}.
+      Two \qty{4.7}{\kilo\ohm} pull-ups in \SessionOnePage{s01-divider-theory}{parallel} give
+      \qty{2.35}{\kilo\ohm} and about twice the LOW current.
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright
+      \luxlaw
+      \begin{tabular}{@{}lL{4.4cm}l@{}}
+        \textbf{Mode} & \textbf{Nominal resolution} & \textbf{Max. wait}\\\hline
+        H-Res & \qty{1}{\luxunit} & \qty{180}{\milli\second}\\
+        L-Res & \qty{4}{\luxunit} & \qty{24}{\milli\second}
+      \end{tabular}\par\medskip
+      The BH1750 has a seven-bit address of \code{0x23} with ADDR LOW,
+      or \code{0x5C} with ADDR HIGH. A valid zero has a successful
+      transfer and a complete result.
+    \end{column}
+  \end{columns}
+\end{frame}
+\subsection[Exemplary problem]{Exemplary problem · Distinguish darkness from a missing reply}
+\begin{frame}[label=exemplary-i2c]{Distinguish darkness from a missing reply}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In hardware}
+        Set ADDR LOW so the sensor answers at \code{0x23}. With
+        \qty{4.7}{\kilo\ohm} and \qty{100}{\pico\farad},
+        the \CoursePage{i2c-limits}{rise model} gives \qty{0.40}{\micro\second}.
+        At \qty{3.3}{\volt}, the ideal LOW current is \qty{0.70}{\milli\ampere}.
+      \end{block}
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In software}
+        Scan for ACK. Report a missed reply as a fault. A complete raw value
+        of 600 gives \qty{500}{\luxunit}. Compare its trend with the
+        \CoursePage{exemplary-adc}{fixture-relative LDR index} at several light levels.
+      \end{block}
+      \textbf{Next topic.} See how SPI selects a device with its own wire.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\topic{spi}{Which device listens? – Select one peripheral over SPI}
+\subsection[Problem · Competing replies]{Problem · The museum's badge reader fails}
+\storyframe{Why did the badge reader stop replying?}
+  {The museum from the button topic now reads badges. Its reader works
+   on its own. After a second SPI device joins the bus, the reader's reply
+   becomes unreliable.}
+  {Two selected devices can both drive the shared reply line.}
+  {Check which device is selected before you interpret a reply.}
+  {\SPIStory\par\smallskip Illustrative conflict on the shared MISO line.}
+
+\SPIProfile
+\subsection[Theory · SPI timing]{Theory · SPI byte exchange}
+\begin{frame}[t,label=spi-timing]{SPI · From signals to bytes}
+  \vspace{.5cm}
+  \centering\SPITiming\par\smallskip
+  Illustrative mode 0 at \qty{4}{\mega\hertz}. \TimingGuideLegend.\par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      CS LOW selects the target. At each rising SCK edge it samples MOSI
+      while the controller samples MISO. This simultaneous exchange is called
+      full duplex. CS HIGH ends the transaction.
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright
+      SPI moves bytes. What they mean – commands, registers, data – is defined by each device's datasheet.
+    \end{column}
+  \end{columns}
+\end{frame}
+\subsection[Exemplary problem]{Exemplary problem · Check the selected reader}
+\begin{frame}[label=exemplary-spi]{Select one reader and check its reply}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In hardware}
+        Give each device its own \CoursePage{profile-SPI}{chip select}.
+        Select only one device at a time so only that device drives MISO.
+      \end{block}
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In software}
+        Check a known register before trusting a tag reply. An expected
+        version confirms that the reader answered the transaction.
+      \end{block}
+      \textbf{Next topic.} See how UART receives data without a shared clock.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\topic{uart}{Do both sides agree? – Read a serial stream over UART}
+\subsection[Problem · Unreadable characters]{Problem · The buoy's GPS link shows garbage}
+\storyframe{Why are the buoy's GPS characters unreadable?}
+  {The buoy sends position sentences from its GPS module. After a firmware
+   update, the receiver still sees activity on the serial line. The decoded
+   characters stop making sense.}
+  {The sender and receiver use different timing, so the receiver samples the wrong bits.}
+  {Check the rate and framing before you interpret a serial message.}
+  {\UARTStory\par\smallskip Illustrative output after a baud mismatch.}
+
+\UARTProfile
+\subsection[Theory · UART timing]{Theory · UART character framing and wire time}
+\begin{frame}[t,label=uart-timing]{UART · From signals to bytes}
+  \vspace{.6cm}
+  \centering\UARTTiming\par\smallskip
+  \TimingGuideLegend.\par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      At \qty{9600}{\baud}, the start edge sets receiver timing. The nominal
+      samples are at bit centres. Data travels LSB first, so the first
+      data bit has weight 1.\par\medskip
+      Written MSB to LSB, \code{0101 0010} = \code{0x52} = 82 (ASCII R).
+      The buoy's GPS sends this character in NMEA RMC sentences.
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright
+      \uartlaw
+      Forty characters take \qty{41.67}{\milli\second} without gaps.
+    \end{column}
+  \end{columns}
+\end{frame}
+\subsection{Compare ADC, DAC, I2C, SPI and UART}
+\begin{frame}[label=interface-comparison]{Compare ADC, DAC, I2C, SPI and UART}
+  \centering\small
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.06}
+  \begin{tabular}{@{}>{\bfseries}L{3.45cm}L{3.3cm}L{2.8cm}L{3.1cm}L{3.1cm}L{3.7cm}@{}}
+     & \CourseTarget{profile-ADC}{\textbf{ADC}} & \CourseTarget{profile-DAC}{\textbf{DAC}}
+     & \CourseTarget{profile-I2C}{\textbf{I2C}}
+     & \CourseTarget{profile-SPI}{\textbf{SPI}} & \CourseTarget{profile-UART}{\textbf{UART}}\\\hline
+    Purpose & Read voltage & Set voltage & Address devices & Select a peripheral & Stream characters\\
+    Lines & Input + return & Output + return & SDA, SCL + return & SCK, MOSI, MISO, CS + return & TX, RX + return\\
+    Clock & Timed samples & Timed updates & Shared SCL & Shared SCK, 4 modes & Local, start bit\\
+    Topology / selection & Input channel & Fixed output & All listen. The 7-bit address match answers.
+      & Only CS-LOW target takes part. & One peer per link; second peer needs another UART.\\
+    Direction & In & Out & Both ways, in turn & Both ways at once & Both ways at once\\
+    Electrical & \qtyrange{150}{2450}{\milli\volt} at \qty{12}{\decibel}; here: \qtyrange{200}{2400}{\milli\volt}
+      & Ideally zero to supply; light load & Open drain + pull-ups & Push-pull; MISO released & Match logic levels\\
+    Typical speed & \qty{200}{\kilo\samplerate} RTC, \qty{2}{\mega\samplerate} DMA max.; here: 50 samples/s
+      & ESP-IDF call \qtyrange{7}{11}{\micro\second} typical; here: \qty{2}{\second} per LED step
+      & Std/Fast \qty{100}{\kilobitrate}/\qty{400}{\kilobitrate}; here: \qty{100}{\kilo\hertz} SCL
+      & Up to \qty{80}{\mega\hertz} on dedicated pins; here: \qty{4}{\mega\hertz}
+      & \qtyrange{9600}{115200}{\baud} common, \qty{5}{\mega\baud} max.; here: \qty{9600}{\baud} GPS, \qty{115200}{\baud} console\\
+    Distance & Local, noise limit & Local, load and noise & Local, \qty{400}{\pico\farad} nominal & Local, timing limit & Local at logic levels\\
+    Error detection & Range and reference & Steps, offset, nonlinearity, load & ACK/NACK, no checksum
+      & No ACK; bias can read \code{0x00}/\code{0xFF} & Framing, optional parity\\
+    Typical devices & Sensors; here: LDR & Setpoints; here: LED test & Sensors; here: BH1750
+      & Peripherals; here: RC522 & Serial modules; here: GT-U7\\
+    On the ESP32 & 2 SAR ADCs, 12 bits & 2 DACs, 8 bits & 2 controllers & 2 general-purpose hosts
+      & 3 UARTs; here: one for USB console\\
+    Strengths / limits & Direct sensing; calibrate & Direct output; light load & Few wires; rise time limit
+      & Fast; one CS per target & Simple; agreed rate
+  \end{tabular}
+\end{frame}
+\subsection[Exemplary problem]{Exemplary problem · Validate the GPS stream}
+\begin{frame}[label=exemplary-uart]{Agree on timing and validate the stream}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In hardware}
+        Connect the buoy's GPS transmitter to the
+        \CoursePage{profile-UART}{UART receiver}. The peers use the same
+        logic levels and share a ground reference.
+      \end{block}
+    \end{column}
+    \begin{column}{.48\textwidth}\raggedright\large
+      \begin{block}{In software}
+        Agree on \qty{9600}{\baud} and 8N1 \CoursePage{uart-timing}{framing}.
+        Accept complete checksum-valid GPS sentences. Mark the stream
+        stale after \qty{3}{\second} without one.
+      \end{block}
+      \textbf{After the break.} Compare a greenhouse voltage with a meter,
+      then test how I2C, SPI and UART fail.
+    \end{column}
+  \end{columns}
+\end{frame}

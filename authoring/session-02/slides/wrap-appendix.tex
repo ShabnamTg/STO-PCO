@@ -1,0 +1,85 @@
+\part{Wrap-up}
+\section{Formulas at a glance}
+\newcommand{\formulaRow}[4]{#1 & \(#2\) & #4\\[4pt]}
+\begin{frame}{Formulas at a glance}
+  \let\lawentry\formulaRow
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}\raggedright
+      \begin{tabular}{@{}L{2.6cm}L{5.45cm}L{1.55cm}@{}}
+        \textbf{Law} & \textbf{Relationship} & \textbf{Units}\\\hline
+        \adclaw
+        \ldrlaw
+        \lightlaw
+        \spreadlaw
+        \indexlaw
+      \end{tabular}
+    \end{column}
+    \begin{column}{.49\textwidth}\raggedright
+      \begin{tabular}{@{}L{2.6cm}L{4.5cm}L{2.05cm}@{}}
+        \textbf{Law} & \textbf{Relationship} & \textbf{Units}\\\hline
+        \daclaw
+        \dacloadlaw
+        \riselaw
+        \lowlaw
+        \luxlaw
+        SPI timing & \CoursePage{spi-timing}{Clock trace} & --\\[4pt]
+        \uartlaw
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \medskip\par\raggedright
+  \textbf{Byte value} $= \sum \text{bit} \cdot \text{weight}$ (128 down to 1).
+  For hex, group bits from the right. Use 4 + 4 bits for a data byte and
+  3 + 4 for a \CoursePage{i2c-theory}{7-bit I2C address}.\par\medskip
+  \adcrangenote\par\medskip
+  \CoursePage{submit}{Pair evidence and deadline}
+\end{frame}
+\section{Interface timing at a glance}
+\begin{frame}[label=interface-timing-recap]{Interface timing at a glance}
+  \raggedright
+  The three interfaces carry \code{0x52} (ASCII R).\par
+  \textbf{Same byte, reversed order on UART.}\par
+  \TimingGuideLegend.\par\medskip
+  \begin{tabular}{@{}L{12.4cm}L{8.25cm}@{}}
+    \CoursePage{i2c-theory}{\textbf{I2C}}\par
+    \IICRecapTiming
+    &
+    The controller clocks SCL at \qty{100}{\kilo\hertz} here.\par
+    SDA stays stable while SCL is HIGH.\par
+    MSB first. START and STOP frame the transfer. ACK/NACK follows each byte.
+    \\[.75em]
+    \CoursePage{spi-timing}{\textbf{SPI mode 0}}\par
+    \SPIRecapTiming
+    &
+    The controller clocks SCK at \qty{4}{\mega\hertz} here.\par
+    Both data lines are sampled at the rising edge.\par
+    MSB first here. CS frames the transfer. No ACK bit.
+    \\[.75em]
+    \CoursePage{uart-timing}{\textbf{UART 8N1}}\par
+    \UARTRecapTiming
+    &
+    Both sides agree on \qty{9600}{\baud}. No clock line.\par
+    The receiver times the bit centres with its own clock.\par
+    LSB first. Start and stop frame the byte. No ACK bit.
+  \end{tabular}
+  \par\medskip
+  \CoursePage{interface-comparison}{Compare interface capabilities}
+\end{frame}
+\part{Appendix}
+\section{Troubleshooting}
+\taskpage[label=trouble]{Troubleshoot the Session \SessionNumber\space sensors and links}{Use the check that matches the symptom.}{
+\begin{steps}{trouble}
+  \item Check \CoursePage{home-checklist}{MFRC522 1.4.12} for a reader header error.
+  \item Check ADDR, SDA and SCL if the scan misses \code{0x23}.
+  \item Check 3V3 and CS for a constant RC522 version byte of \code{0x00} or \code{0xFF}.
+\end{steps}
+}{
+\begin{steps}{trouble}
+  \item Check receive baud if \code{junk} rises without valid NMEA.
+  \item Check TXD and common ground if the stream remains \code{STALE}.
+    \ifnot{Try the \CoursePage{loopback}{one-board loopback}.}
+\end{steps}
+\medskip
+Use \SessionOnePage{s01-port-workflow}{Session~1 connection recovery}
+for USB, upload and serial port problems.
+}

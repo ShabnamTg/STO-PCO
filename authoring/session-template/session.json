@@ -1,0 +1,6 @@
+{
+  "page_budget": 36,
+  "interfaces": ["Interface"],
+  "arduino_board": "esp32:esp32:esp32",
+  "arduino_core": "2.0.11"
+}

@@ -1,0 +1,148 @@
+\DeclareSIUnit{\kilobitrate}{kbit/s}
+\DeclareSIUnit{\samplerate}{sample/s}
+\newcommand{\ADCProfile}{%
+\interfaceprofile{ADC}{the ADC}{Turn an analogue voltage into a number}{
+The analogue-to-digital converter samples an input voltage at an instant.
+It assigns each sample one of a finite set of codes. A light-dependent
+resistor (LDR) changes resistance, so a divider produces a voltage the ADC
+can sample.
+}{
+\centering\ADCSamples\par\smallskip
+\raggedright Illustrative input voltage and three sample instants.
+}{
+Purpose & Measure an analogue voltage.\\
+Lines & One input per signal plus a common return.\\
+Clock & Internal conversion clock and chosen sample times.\\
+Topology / selection & Select a local input channel.\\
+Direction & Sensor voltage into the converter.\\
+Electrical & Effective range \qtyrange{150}{2450}{\milli\volt} at \qty{12}{\decibel}.
+  \newline here: \qtyrange{200}{2400}{\milli\volt} accepted.\\
+Typical speed & Hardware maxima of \qty{200}{\kilo\samplerate} (RTC), \qty{2}{\mega\samplerate} (digital/DMA).
+  Arduino single reads have no fixed rate.
+  \newline here: 50 samples/s.\\
+Distance & Short local wiring to limit picked-up noise.\\
+Error detection & No link check. Use range and reference checks.\\
+Typical devices & Analogue sensors and potentiometers. here: LDR divider.\\
+On the ESP32 & Two successive-approximation (SAR) ADCs, 12-bit raw codes by default. One ADC is unavailable while Wi-Fi runs.\\
+Strengths / limits & Read simple analogue sensors. Accuracy depends on range, noise and calibration.\\
+}}
+\newcommand{\DACProfile}{%
+\interfaceprofile{DAC}{the DAC}{Turn a number into a voltage}{
+A digital-to-analogue converter maps a code to an output voltage.
+It holds that voltage until you write another code. A sequence of codes
+can make a staircase or approximate a waveform.
+}{
+\centering\DACStaircase\par\smallskip
+\raggedright Ideal voltages at a \qty{3.30}{\volt} reference.
+The solid trace holds each level until the next update.
+}{
+Purpose & Set an analogue voltage.\\
+Lines & One output per signal plus a common return.\\
+Clock & Write a code in software or update on an internal clock.\\
+Topology / selection & Select a channel on a fixed output pin.\\
+Direction & Voltage out of the converter.\\
+Electrical & Ideally 0 V to supply. Keep the load small; DAC drive current is unspecified in the datasheet.\\
+Typical speed & ESP-IDF one-shot calls typically take \qtyrange{7}{11}{\micro\second}.
+  \newline here: LED updates every \qty{2}{\second}; self-test default every \qty{200}{\milli\second}.\\
+Distance & Short local wiring; load and noise matter.\\
+Error detection & Compare with a reference. Check steps, offset, nonlinearity and load.\\
+Typical devices & Analogue setpoints, test voltages and simple waveforms.
+  \newline here: LED test and ADC stimulus.\\
+On the ESP32 & Two 8-bit channels on classic ESP32 and ESP32-S2.
+  ESP32-S3 and C-series have no built-in DAC.\\
+Strengths / limits & Direct voltage control; finite resolution and load-dependent output.\\
+}}
+\newcommand{\IICProfile}{%
+\interfaceprofile{I2C}{I2C}{Share two signals among addressed devices}{
+I2C (Inter-Integrated Circuit) uses 7-bit addresses here.
+}{
+\centering\IICProfileBus\par\smallskip
+\raggedright
+{\small
+Pull-ups connect to the logic supply shared by all devices; this sets the HIGH
+level. The ESP32 needs \qty{3.3}{\volt} – a module powered from \qty{5}{\volt}
+would pull the bus to \qty{5}{\volt} through its own pull-ups.\par\smallskip
+\textbf{Address selects.} ADDR sets the BH1750 address. SA0 sets OLED
+address bit 0. LOW = GND, HIGH = logic supply. Wiring omitted.\par\smallskip
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Listen.} All targets see START and the address byte.
+  \item \textbf{Match.} The addressed target pulls SDA LOW for ACK.
+  \item \textbf{Ignore.} Other targets wait for the next START.
+  \item \textbf{No match.} SDA stays released, so the controller reads NACK.
+\end{itemize}
+}
+}{
+Purpose & Exchange data with addressed peripherals.\\
+Lines & SDA (data), SCL (clock) and ground reference.\\
+Clock & Synchronous. The controller supplies SCL.\\
+Topology / selection & Shared bus. Usually a 7-bit target address.\\
+Direction & Both ways on SDA, one direction at a time.\\
+Electrical & Open drain on SDA and SCL with pull-ups.\\
+Typical speed & Standard up to \qty{100}{\kilobitrate}. Fast up to \qty{400}{\kilobitrate}.
+  \newline here: \qty{100}{\kilo\hertz} SCL.\\
+Distance & Local bus. Nominal limit of \qty{400}{\pico\farad} per line in these modes.\\
+Error detection & ACK/NACK per byte. No built-in payload checksum.\\
+Typical devices & Addressed sensors and displays. here: BH1750 light sensor.\\
+On the ESP32 & Two controllers. Controller mode up to \qty{400}{\kilo\hertz}.\\
+Strengths / limits & Few wires. Addresses, capacitance and rise time constrain the bus.\\
+}}
+\newcommand{\SPIProfile}{%
+\interfaceprofile{SPI}{SPI}{Select one device on a clocked bus}{
+The Serial Peripheral Interface shifts bits on controller clock edges.
+Each target has its own chip-select line.
+}{
+\centering\SPIProfileBus\par\smallskip
+\raggedright Shared clock and data lines, one select line per device.\par\smallskip
+{\small All targets see SCK and MOSI. Only the CS-LOW target shifts data
+in and drives MISO. The others ignore the clock and release MISO.
+CS falling starts a transfer and CS rising ends it.
+SPI has no ACK. If no target is selected, MISO is undriven.
+A LOW bias gives \code{0x00} and a HIGH bias gives \code{0xFF}.
+Check a known device reply.\par}
+}{
+Purpose & Exchange data with a selected peripheral.\\
+Lines & SCK, MOSI (to target), MISO (from target), one CS per target, and ground reference.\\
+Clock & Synchronous. Modes 0–3 set clock idle level and sample edge.\\
+Topology / selection & Shared signals. Usually active-low chip select.\\
+Direction & Both ways at once on separate data lines.\\
+Electrical & Push-pull logic. Unselected MISO is high impedance.\\
+Typical speed & Tens of MHz, depending on target and wiring.
+  ESP32 up to \qty{80}{\mega\hertz} with dedicated pins and suitable timing.
+  \newline here: \qty{4}{\mega\hertz} (RC522).\\
+Distance & Short local bus. Wiring and target delays limit clock speed.\\
+Error detection & No built-in ACK or checksum. Check replies or use a device-level check.\\
+Typical devices & Displays, SD cards and readers. here: RC522 RFID reader.\\
+On the ESP32 & Two general-purpose controllers. Two others serve external memory.\\
+Strengths / limits & Fast transfers. Each target adds a select line.\\
+}}
+\newcommand{\UARTProfile}{%
+\interfaceprofile{UART}{UART}{Send framed characters to one peer}{
+A universal asynchronous receiver/transmitter (UART) shifts characters
+with start and stop bits. The receiver uses the start edge and its own
+clock to sample the bits. Both peers agree
+on baud rate and framing.
+}{
+\textbf{Typical: one peer, full duplex}\par\smallskip
+{\centering\UARTDuplexLink\par}\smallskip
+TX of one side to RX of the other; both directions at once.\par\medskip
+\textbf{One-way: a sender only}\par\smallskip
+{\centering\UARTSenderLink\par}\smallskip
+A device that only sends needs one signal line – like the course~GPS.\par\medskip
+A second peer needs a second UART – UART has no bus and no~addressing.
+}{
+Purpose & Send and receive a serial character stream.\\
+Lines & TX to peer RX, RX from peer TX, and ground reference. A one-way link needs one signal.\\
+Clock & Asynchronous. No shared clock wire.\\
+Topology / selection & One peer per logic-level link. No address or CS.\\
+Direction & Both ways at once on separate lines, or one way.\\
+Electrical & Match logic levels. Other physical layers need a transceiver.\\
+Typical speed & Common rates include \qty{9600}{\baud} to \qty{115200}{\baud}.
+  ESP32 hardware up to \qty{5}{\mega\baud}.
+  \newline here: \qty{9600}{\baud} GPS, \qty{115200}{\baud} console.\\
+Distance & Short at logic level. Physical layer and rate set the practical reach.\\
+Error detection & Framing and optional parity.\\
+Typical devices & GPS modules and console bridges. here: GT-U7 GPS receiver.\\
+On the ESP32 & Three UART controllers. here: one serves the USB console.\\
+Strengths / limits & Simple streams. Peers must agree on rate and framing.\\
+}}

@@ -1,186 +1,199 @@
 \exercise{rc}{Record and read a charging curve (e03-rc)}
 \subsection[Electronics · Charge a capacitor]{Electronics · Let a GPIO charge and discharge a capacitor}
-\tutorialframe[\textbf{Run \ensuremath{\blacktriangleright}}\enspace Check polarity and the unpowered wiring, then go to the capture slide.][{\exerciselead{In \CoursePage{s01-example-3}{Topic \ref*{topic:rc}} you separated lag from sample spacing. Now record both phases and change each factor in turn.}{\CourseProject{e03-rc}{e03-rc}}{\classwork{Wire, record and compare RC curves.}{Spreadsheet plot.}}}]{Let a GPIO charge and discharge a capacitor}{\label{s01-rc-wire}
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Wire the RC path · give the capacitor a switchable source}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Prepare.} USB out. Clear the old parts and signal leads. Keep the rail feeds.
-    \item \textbf{Wire (USB out).}
-      \begin{itemize}
-        \item \railjumpers
-        \item M–F: GPIO18 pin to B10 and GPIO34 pin to B15.
-        \item A–E: \qty{10}{\kilo\ohm} from row 10 to 15, either way round.
-        \item \qty{100}{\micro\farad}: positive to row 15 A–E, stripe ($-$) to row 20 A–E.
-        \item M–M: row 20 A–E to \mbox{$-$ rail}.
-      \end{itemize}
-    \item \textbf{Do.} Predict which way the voltage moves when GPIO18 goes HIGH.
-    \item \textbf{Expect.} HIGH charges through $R$. LOW discharges through $R$.
-    \item \textbf{If not.} Trace GPIO18 through R and check that GPIO34 shares row 15 with the positive lead.
-  \end{itemize}
-\end{enumerate}
+\tutorialframe[{\exerciselead{In \CoursePage{s01-example-3}{Topic \ref*{topic:rc}} you separated lag from sample spacing.}{\CourseProject{e03-rc}{e03-rc}}{\classwork{Wire, record and compare RC curves.}{Spreadsheet plot.}}}]{Let a GPIO charge and discharge a capacitor}{Give the capacitor a drive you can switch between HIGH and LOW.}{
+\label{s01-rc-wire}
+\begin{steps}{rc}
+  \item Unplug USB.
+  \item Clear the old parts and signal leads, leaving the rail feeds.
+  \item \steplabel{rc-wire}Wire the RC circuit.
+    \begin{substeps}
+      \railjumpers
+      \item Connect an M–F jumper from GPIO18 pin to B10.
+      \item Connect an M–F jumper from GPIO34 pin to B15.
+      \item Fit \qty{10}{\kilo\ohm} across rows 10 and 15 A–E, either way round.
+      \item Fit the \qty{100}{\micro\farad} capacitor positive at row 15 A–E and stripe ($-$) at row 20 A–E.
+      \item Connect row 20 A–E to the \mbox{$-$ rail} with an M–M jumper.
+    \end{substeps}
+  \item Check polarity and the unpowered wiring against the drawing.
+    \ifnot{\begin{substeps}
+      \item Trace GPIO18 through $R$ to the positive lead.
+      \item Check that GPIO34 shares row 15.
+    \end{substeps}}
+  \item Predict which way the voltage moves when GPIO18 goes HIGH.
+    \expect{HIGH charges through $R$; LOW discharges through $R$.}
+\end{steps}
 }{
-  \RCCircuit\par\vspace{3.4mm}
-  \RCBreadboard
-}{
-  Trace the charge and discharge path.
-}{
-  Record pins, component values and predicted $\tau$.
-}
+\stepref{rc-wire}
+\RCCircuit\par\vspace{3.4mm}
+\RCBreadboard
+}{Trace the charge and discharge path.}{Record pins, component values and predicted $\tau$.}
 
 \subsection[Code · Record the curve]{Code · Record and read the charging curve}
 \subsubsection{Capture the voltage, plot it and read the time constant}
-\tutorialframe[\sessionrun]{Capture the voltage during both phases}{
+\tutorialframe{Capture the voltage during both phases}{Use the 3V3 rail for $U_S$ because the \qty{10}{\kilo\ohm} load draws little current from GPIO18 HIGH.}{
 \label{s01-rc-capture}
-\begin{enumerate}
-  \item \textbf{Measure the supply · find the crossing target}
-  \begin{itemize}
-    \item \textbf{Why.} The \qty{10}{\kilo\ohm} load draws little current, so GPIO18 HIGH is close to 3V3.
-    \item \textbf{Do.} Connect USB before capturing. In DC volts, put red on the \mbox{$+$ rail} and black on the \mbox{$-$ rail}. Use that voltage as $U_S$.
-    \item \textbf{Expect.} About \qty{3.3}{\volt}. If not, check both rail feeds.
-  \end{itemize}
-  \item \textbf{Record both phases · start at zero}
-  \begin{itemize}
-    \item \textbf{Do.} Open \CourseProject{e03-rc}{e03-rc} and follow Run. Start \sessioncapture.
-      Predict the phase order and press RST.
-    \item \textbf{Expect.} Initial LOW, charge and discharge each take \qty{6}{\second}. The done line appears after about \qty{18}{\second}.
-    \item \textbf{If not.} Check the port and \qty{115200}{\baud}. Reopen capture and press RST.
-  \end{itemize}
-\end{enumerate}
+\begin{steps}{rc}
+  \item Plug in USB.
+  \item Set DC volts.
+  \item Measure $U_S$ with red on the \mbox{$+$ rail} and black on the \mbox{$-$ rail}.
+    \expect{About \qty{3.3}{\volt}.}
+    \ifnot{Check both rail feeds.}
+  \item Open \CourseProject{e03-rc}{e03-rc}.
+  \item Close Monitor if open.
+  \buildstep
+  \uploadstep
+  \capturestep
+  \item Predict the phase order.
+  \item \steplabel{rc-start}Press RST.
+    \expect{Initial LOW, charge and discharge take \qty{6}{\second} each; done appears after about \qty{18}{\second}.}
+    \ifnot{\begin{substeps}
+      \item Check the port and \qty{115200}{\baud}.
+      \item Restart capture.
+      \item Press RST again.
+    \end{substeps}}
+  \end{steps}
 }{
-  \textbf{Switch the drive and timestamp each phase}\excerpt{rc-switch}
-  \excerpt{rc-read}
-  \textbf{Expected header and illustrative rows}\par
-  \code{phase,t_ms,adc_mV}\par
-  \code{1,980,2060}\quad\code{1,1000,2090}\quad\code{2,200,2702}\par\medskip
-  Phase 1 is charge and phase 2 is discharge. Each phase starts its own
-  \code{t_ms}; \code{adc_mV} is voltage.\par\medskip
-  Check the capacitor endpoints in DC volts near the end of each phase:
-  red on row 15 A–E, black on the \mbox{$-$ rail}. Flag clipped readings.
-}{
-  Check that both phase numbers appear in the saved log.
-}{
-  Record the 3V3 rail voltage as $U_S$.
-}
+\stepref{rc-start}
+\textbf{Switch the drive and timestamp each phase}\excerpt{rc-switch}
+\excerpt{rc-read}
+\textbf{Expected header and illustrative rows}\par
+\code{phase,t_ms,adc_mV}\par
+\code{1,980,2060}\quad\code{1,1000,2090}\quad\code{2,200,2702}\par\medskip
+\begin{steps}{rc}
+  \item Check the capacitor endpoints near the end of each phase in DC volts: red on row 15 A–E, black on the \mbox{$-$ rail}.
+    \expect{Phase 1 is charge and phase 2 is discharge; each starts its own \code{t_ms}, and \code{adc_mV} is voltage.}
+  \item Flag clipped readings.
+\end{steps}
+}{Check that both phase numbers appear in the saved log.}{Record the 3V3 rail voltage as $U_S$.}
 
-\tutorialframe[\textbf{Run \ensuremath{\blacktriangleright}}\enspace Plot your saved log or open its CSV in a spreadsheet.]{Plot the charging and discharging phases}{
+\tutorialframe{Plot the charging and discharging phases}{See both phases of the same capture without losing the raw readings.}{
 \label{s01-rc-plot}
-\begin{enumerate}
-  \item \textbf{Plot the run · compare the rising and falling curves}
-  \begin{itemize}
-    \item \textbf{Prepare.} Keep your original log. Copy the header and numeric phase 1 and 2 rows to \code{rc-10k.csv} beside your notebook.
-    \item \textbf{Do.} In VS Code select Terminal \mbox{$\to$ New} Terminal and work in \code{e03-rc}. If you use Arduino, open a system terminal and \code{cd} to that same folder. Run the command on the right.
-    \item \textbf{Expect.} Find \code{rc-10k.svg} in that folder. Open it in a browser, then copy it beside the notebook.
-    \item \textbf{If not.} Check the log path in quotes and confirm the CSV contains numeric rows for both phases.
-  \end{itemize}
+\begin{steps}{rc}
+  \item Keep your original log.
+  \item Copy the header and numeric phase 1 and 2 rows to \code{rc-10k.csv} beside your notebook.
+  \item Open Terminal → New Terminal in VS Code or a system terminal for Arduino.
+  \item Enter \code{e03-rc} with \code{cd} if not already there.
+    \expect{The terminal is at the exercise root.}
+  \item Substitute the full path to your log for \code{PATH_TO_LOG}; keep the quotes.
+  \item Run the plot command as one line.
+    \begin{substeps}
+      \item Windows: \code{py ../../resources/plot-rc.py}\newline
+        \code{"PATH_TO_LOG" rc-10k.svg}.
+      \item macOS: \code{python3 ../../resources/plot-rc.py}\newline
+        \code{"PATH_TO_LOG" rc-10k.svg}.
+      \item Linux: \code{python3 ../../resources/plot-rc.py}\newline
+        \code{"PATH_TO_LOG" rc-10k.svg}.
+    \end{substeps}
+    \expect{\code{rc-10k.svg} appears in the exercise folder.}
+    \ifnot{\begin{substeps}
+      \item Check the quoted log path.
+      \item Confirm it contains numeric rows for both phases.
+    \end{substeps}}
+  \item Open the SVG in a browser.
+  \item Copy the SVG beside the notebook.
+\end{steps}
+}{
+\textbf{\demostar\ Spreadsheet alternative}
+\begin{steps}{rc}
+  \item Open the CSV in LibreOffice Calc, Excel or Google Sheets with comma separation.
+  \item Make one time column and two voltage columns, one per phase.
+  \item Insert an XY scatter chart with time on X and voltage on Y for each phase.
+  \item Label both phases and axes.
+  \item Export the plot using the \toolguide{plot-without-python}{spreadsheet and SVG export steps}.
+\end{steps}
+\textbf{Supplied capture}
+\begin{steps}{rc}
+  \item Use \code{../../resources/rc-example.csv} as the log path to try a supplied capture from the same project folder.
+    \expect{The ZIP preserves these folders.}
+\end{steps}
+}{Check the axes and both phases.}{Keep the raw log, CSV and labelled plot.}
 
-\end{enumerate}
-}{
-  \textbf{Use the plot script}\par
-  \code{python3 ../../resources/plot-rc.py}\newline
-  \code{"PATH_TO_LOG" rc-10k.svg}\par
-  Type both parts as one command. Replace \code{PATH_TO_LOG} with the full path; keep the quotes. On Windows use \code{py} instead of \code{python3}.\par\medskip
-  \textbf{Or plot without Python}\par
-  Open the CSV in LibreOffice Calc, Excel or Google Sheets with comma separation.
-  Make one time column and two voltage columns, one per phase.
-  Insert an XY scatter chart with time on X and voltage on Y for each phase.
-  Label both phases and axes. See \toolguide{plot-without-python}{spreadsheet and SVG export steps}.\par\medskip
-  \textbf{Try a supplied capture.} From the same project folder, use
-  \code{../../resources/rc-example.csv} as the log path. The ZIP preserves these folders.
-}{
-  Check the axes and both phases.
-}{
-  Keep the raw log, CSV and labelled plot.
-}
-
-\tutorialframe[\textbf{Run \ensuremath{\blacktriangleright}}\enspace Use your saved phase 1 data.]{Read the time constant from two samples}{
+\tutorialframe{Read the time constant from two samples}{Estimate $\tau$ from the time at which the charge curve reaches \qty{63.2}{\percent} of $U_S$.}{
 \label{s01-rc-crossing}
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Read $\tau$ · locate the charging curve's crossing}
-  \begin{itemize}
-    \item \textbf{Do.} Use matching units and multiply measured $U_S$ by 0.632. Find adjacent phase 1 samples at or across that target.
-    \item \textbf{Expect.} For \qty{3.30}{\volt}, the target is about \qty{2086}{\milli\volt}. The example gives $\tau$ near \qty{1}{\second}.
-    \item \textbf{If not.} Check units, sample spacing and clipped readings. Repeat the capture if the bracket is missing.
-  \end{itemize}
-\end{enumerate}
-\medskip
-\textbf{Interpolate between samples.}\par
-Between the samples, $\Delta t=t_2-t_1$ and $\Delta u=u_2-u_1$.
-For target $u_*$, use
+\begin{steps}{rc}
+  \item \steplabel{rc-target}Multiply the measured $U_S$ by 0.632 in matching units.
+    \expect{For \qty{3.30}{\volt} the target is about \qty{2086}{\milli\volt}.}
+  \item Find adjacent phase 1 samples at or across the target.
+    \ifnot{\begin{substeps}
+      \item Check units, sample spacing and clipped readings.
+      \item Repeat the capture if the bracket is missing.
+    \end{substeps}}
+  \item \steplabel{rc-interpolate}Interpolate at target $u_*$ using $\Delta t=t_2-t_1$ and $\Delta u=u_2-u_1$:
 \[
   t_* = t_1+\Delta t\,\frac{u_*-u_1}{\Delta u}.
 \]
-At \qty{63.2}{\percent} of $U_S$, $t_*$ estimates $\tau$ for a charge from zero.
+    \expect{For a charge from zero, $t_*$ at \qty{63.2}{\percent} of $U_S$ estimates $\tau$. The example gives about \qty{1}{\second}.}
+\end{steps}
 }{
-  \input{figures/rc-crossing-example}\par\vspace{3mm}
-  In the supplied example, use \qty{980}{\milli\second} at
-  \qty{2060}{\milli\volt} and \qty{1000}{\milli\second} at
-  \qty{2090}{\milli\volt}. The crossing at about \qty{2086}{\milli\volt}
-  gives $t_*\approx\qty{997}{\milli\second}$.
-}{
-  Use the two samples nearest the target.
-}{
-  Keep the bracket, estimate and units.
-}
+\steprange{rc-target}{rc-interpolate}
+\input{figures/rc-crossing-example}\par\vspace{3mm}
+\textbf{Example:} \qty{980}{\milli\second} at \qty{2060}{\milli\volt};
+\qty{1000}{\milli\second} at \qty{2090}{\milli\volt};
+$u_*\approx\qty{2086}{\milli\volt}$, $t_*\approx\qty{997}{\milli\second}$.
+}{Use the two samples nearest the target.}{Keep the bracket, estimate and units.}
 
 \subsubsection{Change the sampling, then change the resistor}
-\tutorialframe[\sessionrun]{Change the sample spacing} {
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Sample less often · change what you observe}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Code.} \code{src/main.cpp} or \code{.ino}, line~\sourceline{rc-sample}: \code{SAMPLE_MS = 20} \mbox{$\to$ \code{200}}.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Predict the spacing and $\tau$. Close Monitor, save and follow Run.
-        \item Start capture, press RST and plot as \code{rc-10k-slow.svg}.
-        \item Bracket the same target.
-      \end{enumerate}
-    \item \textbf{Expect.} Sample spacing increases; physical lag stays the same.
-    \item \textbf{If not.} Check the new capture and the uploaded spacing.
-  \end{itemize}
-\end{enumerate}
+\tutorialframe{Change the sample spacing}{Separate what you observe from how quickly the circuit responds.}{
+\begin{steps}{rc}
+  \item Close Monitor.
+  \item \steplabel{rc-edit-sample}Change line~\sourceline{rc-sample} in \code{src/main.cpp} or \code{.ino}:
+    \code{SAMPLE_MS = 20} \mbox{$\to$ \code{200}}.
+  \item Predict the spacing and $\tau$.
+  \item Save.
+  \buildstep
+  \uploadstep
+  \capturestep
+  \item Press RST.
+    \expect{GPIO18 stays LOW after the done line.}
+  \item Plot the new capture as \code{rc-10k-slow.svg}.
+  \item Bracket the same target.
+    \expect{Sample spacing increases; physical lag stays the same.}
+    \ifnot{Check the new capture and the uploaded spacing.}
+\end{steps}
 }{
-  \textbf{Baseline durations in milliseconds}\excerpt{rc-sample}
-  At the done line GPIO18 stays LOW. Close Monitor before the next upload.
-  Start a new log with \sessioncapture.
-}{
-  Compare both sample spacings.
-}{
-  Record both estimates from the same resistor.
-}
+\stepref{rc-edit-sample}
+\textbf{Baseline durations in milliseconds}\excerpt{rc-sample}
+}{Compare both sample spacings.}{Record both estimates from the same resistor.}
 
-\tutorialframe[\sessionrun]{Change the resistor and compare both curves}{\label{s01-rc-discharge}
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Change the resistor · change the circuit response}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Prepare.} At the done line GPIO18 stays LOW. With DC volts, red on row 15 A–E and black on \mbox{$-$ rail}, wait for near \qty{0}{\volt}.
-    \item \textbf{Wire (USB out).} Replace $R$ between rows 10 and 15 A–E with \qty{22}{\kilo\ohm}.
-    \item \textbf{Code.} \code{src/main.cpp} or \code{.ino}, line~\sourceline{rc-sample}: \code{SAMPLE_MS = 200} \mbox{$\to$ \code{20}}; line~\sourceline{rc-phase}: \code{PHASE_MS = 6000} \mbox{$\to$ \code{12000}}.
-    \item \textbf{Do.} Predict the crossing. Repeat the capture and plot. Use \code{rc-22k.csv} and \code{rc-22k.svg}.
-    \item \textbf{Expect.} Each phase allows about $5\tau$. The crossing is
-      later. Wait about \qty{36}{\second} for all three phases.
-    \item \textbf{If not.} Check the resistor value and the new charge log.
-  \end{itemize}
-\end{enumerate}
+\tutorialframe{Change the resistor and compare both curves}{Change the physical time constant while restoring the original sample spacing.}{
+\label{s01-rc-discharge}
+\begin{steps}{rc}
+  \item Wait for the done line; GPIO18 stays LOW.
+  \item Set DC volts.
+  \item Check for near \qty{0}{\volt}: red on row 15 A–E, black on the \mbox{$-$ rail}.
+  \item Unplug USB.
+  \item Replace $R$ between rows 10 and 15 A–E with \qty{22}{\kilo\ohm}.
+  \item Close Monitor.
+  \item \steplabel{rc-restore}Change line~\sourceline{rc-sample} in \code{src/main.cpp} or \code{.ino}:
+    \code{SAMPLE_MS = 200} \mbox{$\to$ \code{20}}.
+  \item \steplabel{rc-extend}Change line~\sourceline{rc-phase}:
+    \code{PHASE_MS = 6000} \mbox{$\to$ \code{12000}}.
+  \item Predict the crossing.
+    \expect{A calculated crossing at \qty{2.2}{\second}, with $5\tau=\qty{11}{\second}$ and a \qty{12}{\second} phase.}
+  \item Save.
+  \item Plug in USB.
+  \deploy
+\end{steps}
 }{
-  \textbf{Baseline durations in milliseconds}\excerpt{rc-sample}
-  \textbf{Expected when the run ends}\par
-  \mbox{\texttt{\# }\code{done; GPIO18 LOW; discharge before unplugging}}\par\vspace{3mm}
-  \input{figures/rc-tau-compare}\par\vspace{3mm}
-    The new resistor gives a calculated crossing at \qty{2.2}{\second} and
-  $5\tau=\qty{11}{\second}$. Use a \qty{12}{\second} phase.\par\smallskip
-  Close Monitor before each edit and upload. Follow Run, then \sessioncapture.
+\steprange{rc-restore}{rc-extend}
+\textbf{Baseline durations in milliseconds}\excerpt{rc-sample}
+}{Check the physical resistor and both settings.}{Record the predicted crossing.}
+
+\tutorialframe{Capture the \qty{22}{\kilo\ohm} response}{Compare the two curves using the same sample spacing.}{
+\begin{steps}{rc}
+  \capturestep
+  \item Press RST.
+    \expect{Allow about $5\tau$ per phase and \qty{36}{\second} for all three phases.}
+  \item Plot the new capture using \code{rc-22k.csv} and \code{rc-22k.svg}.
+  \item \steplabel{rc-compare}Compare the crossings.
+    \expect{The crossing is later.}
+    \ifnot{Check the resistor value and the new charge log.}
+\end{steps}
 }{
-  Distinguish sample spacing from physical lag.
-}{
-  Record both new crossings and keep the second plot.
-}
+\stepref{rc-compare}
+\texttt{\# }\code{done; GPIO18 LOW; discharge before unplugging}\par\vspace{3mm}
+\input{figures/rc-tau-compare}\par\vspace{3mm}
+}{Distinguish sample spacing from physical lag.}{Record both new crossings and keep the second plot.}
 
 \subsection[Learned · Explain the lag]{Learned · Separate physical delay from sampling}
 \learnedframe{Separate physical delay from sampling}{

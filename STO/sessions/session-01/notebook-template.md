@@ -1,14 +1,17 @@
 # Session 1 notebook
 
-Save this file as `STO/sessions/session-01/notebook/README.md` on your computer.
-Git ignores the folder. Keep your notes and raw captures there. Do not use
-`git add -f` on notebook files.
+**Goal.** Keep an ungraded record of your predictions and bench results.
 
-- Date and pair number P:
-- Course firmware commit or release:
-- Board, port, IDE/platform version and serial speed:
-
-Record builder and coder as partner A/B. Enter predictions first. Record actual observations with units. Mark each trial Pass, Fail or Pending and explain a missing run.
+1. Save this file as `STO/sessions/session-01/notebook/README.md` on your computer.
+2. Keep your notes and raw captures there; Git ignores the folder, so never use `git add -f` on notebook files.
+3. Record the date and pair number P.
+4. Record the course firmware commit or release.
+5. Record the board, port, IDE/platform version and serial speed.
+6. Record builder and coder as partner A/B.
+7. Enter predictions before the trial.
+8. Record actual observations with units.
+9. Mark each trial Pass, Fail or Pending.
+10. Explain any missing run.
 
 | Exercise | Builder | Coder | Starter and local settings changed |
 | --- | --- | --- | --- |
@@ -25,11 +28,12 @@ Record builder and coder as partner A/B. Enter predictions first. Record actual 
 | VERSION = 3 | | | | |
 | Monitor at 9600 baud, then restored to 115200 | | | | |
 
-The long dark interval includes the final short OFF interval and the group pause.
-Use consecutive timestamps to compare them. Record the board, port, Build
-and Upload results and the GPIO you used. If you used the external GPIO23
-fallback, record why and how you wired it. Explain what changed when you
-broke and repaired the serial link.
+**Goal.** Distinguish the final short OFF interval and group pause that make up the long dark interval.
+
+1. Use consecutive timestamps to compare the intervals.
+2. Record the board, port, Build and Upload results and the GPIO you used.
+3. Record why and how you wired the GPIO23 fallback if you used it.
+4. Explain what changed when you broke and repaired the serial link.
 
 ## Exercise 1.2 · Protect an LED, read a divider
 
@@ -43,7 +47,10 @@ broke and repaired the serial link.
 | 10 kΩ / 10 kΩ | 100 | | | | | | | |
 | 10 kΩ / 22 kΩ | 100 | | | | | | | |
 
-Which change affected timing? Which affected voltage?
+**Goal.** Separate the effects of timing and hardware changes.
+
+1. Record which change affected timing.
+2. Record which change affected voltage.
 
 ## Exercise 1.3 · Record and read a charging curve
 
@@ -53,7 +60,8 @@ Which change affected timing? Which affected voltage?
 | 10 kΩ | 200 / 6000 | | | | | | |
 | 22 kΩ | 20 / 12000 | | | | | | |
 
-Keep `rc-10k.csv`, `rc-10k.svg`, `rc-22k.csv` and `rc-22k.svg` beside this notebook. Explain the effect of sampling interval versus resistance:
+1. Keep `rc-10k.csv`, `rc-10k.svg`, `rc-22k.csv` and `rc-22k.svg` beside this notebook.
+2. Explain the effect of sampling interval versus resistance:
 
 ## Exercise 1.4 · Count every press once
 
@@ -67,7 +75,8 @@ Keep `rc-10k.csv`, `rc-10k.svg`, `rc-22k.csv` and `rc-22k.svg` beside this noteb
 | --- | ---: | --- | --- | --- | --- |
 | External pull-up, arm then dump | 10 | | | | |
 
-Keep `edges.txt` beside this notebook. Identify a group of closely spaced timestamps if present.
+1. Keep `edges.txt` beside this notebook.
+2. Identify a group of closely spaced timestamps if present.
 
 | STABLE_MS / BLOCKING_LED | Prediction | Presses attempted / accepted | Short taps, latency and heartbeat | Result |
 | --- | --- | --- | --- | --- |
@@ -77,7 +86,7 @@ Keep `edges.txt` beside this notebook. Identify a group of closely spaced timest
 | 20 / true | | | | |
 | Restored 20 / false | | | | |
 
-Explain one difference between raw edges, accepted presses and missed taps:
+1. Explain one difference between raw edges, accepted presses and missed taps:
 
 ## Live check
 
@@ -90,11 +99,13 @@ Fault investigated, recovery and remaining pending work:
 
 ## Assignment notes
 
-Fill in your own settings, predictions, measurements and explanations. Keep
-units and cite the appropriate log lines. Copy the required logs, plots, values
-and text into the corresponding folder under
-`STO/sessions/session-01/assignments/assignment-1.y/p<PP>/` for submission. Upload no personal data (GDPR/DSG). Follow the
-[submission checklist](https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/assignments/README.md).
+**Goal.** Turn your local notes into evidence that another person can check.
+
+1. Fill in your settings, predictions, measurements and explanations.
+2. Include units.
+3. Cite the relevant log lines.
+4. Copy the required logs, plots, values and text into `STO/sessions/session-01/assignments/assignment-1.y/p<PP>/`; upload no personal data (GDPR/DSG).
+5. Follow the [submission checklist](https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/assignments/README.md).
 
 ### Assignment 1.1 · Give your program its own signature
 

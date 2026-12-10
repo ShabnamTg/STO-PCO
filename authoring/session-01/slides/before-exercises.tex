@@ -1,123 +1,121 @@
 \label{s01-before-exercises}
 \sessionsection{Before you start}{Before you start}
 \subsection{Open, build, upload and monitor – and fix connection problems}
-\begin{frame}[t,label=s01-workflow]{Open, build, upload and monitor in VS Code}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Build and upload · run the supplied project}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Choose File \mbox{$\to$ Open} Folder. Open \code{e01-blink} under
-          \code{STO/sessions/session-01/exercises/}.
-          Explorer shows \code{platformio.ini}.
-        \item Click the Build check mark. USB may stay unplugged.
-        \item Put the board on a non-conductive surface. Connect only the USB
-          data cable. Select its port if prompted.
-        \item Close Monitor. Click Upload, then reopen the Monitor plug.
-        \item At \qty{115200}{\baud}, press RST. Keep the version 1 banner.
-      \end{enumerate}
-    \item \textbf{Expect.} Build and Upload end with \code{[SUCCESS]}.
-    \item \textbf{If not.} Use \CoursePage{s01-port-workflow}{the connection checks}.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
+\taskpage[label=s01-workflow]{Open, build, upload and monitor in VS Code}{Run the supplied project and save its first banner as a baseline.}{
+\begin{steps}{vscode-work}
+  \item \steplabel{vs-open}Open File → Open Folder.
+  \item Select \code{e01-blink} under \code{STO/sessions/session-01/exercises/}.
+    \expect{Explorer shows \code{platformio.ini}.}
+  \item Click the Build check mark; USB may stay unplugged.
+    \expect{Terminal ends with \code{[SUCCESS]}.}
+  \item Place the board on a non-conductive surface.
+  \item Plug in USB using only the data cable.
+  \item Check VS Code's port selection.
+    \expect{VS Code detects the board's port.}
+    \ifnot{Select the board's port in the prompt or use \CoursePage{s01-port-workflow}{the connection checks}.}
+  \item Leave Monitor closed for the upload; close it with Ctrl+C or its trash icon.
+  \item Click Upload.
+    \expect{Terminal ends with \code{[SUCCESS]}.}
+    \ifnot{Use \CoursePage{s01-port-workflow}{the connection checks}.}
+  \item Open Monitor using the plug icon.
+  \item Check that Monitor uses \qty{115200}{\baud}.
+    \expect{Monitor reads its speed from \code{platformio.ini}.}
+  \item \steplabel{vs-last}Press RST.
+    \expect{The version 1 banner appears.}
+  \item Keep the version 1 banner.
+\end{steps}
+}{
+\steprange{vs-open}{vs-last}
 \input{figures/session-01-vscode}\par\vspace{3mm}
-\textbf{Use the same controls for other projects.} Open the project's folder first.
-Type in Monitor to send input. Stop it with Ctrl+C or the trash icon before uploading.
-Monitor reads its speed from \code{platformio.ini}.
-\end{column}
-\end{columns}
-\end{frame}
+\begin{steps}{vscode-work}
+  \item Open the appropriate project folder for later exercises.
+  \item Type in Monitor to send input when an exercise requests it.
+\end{steps}
+}
 
-\begin{frame}[t,label=s01-port-workflow]{Find the port and fix connection problems}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Find your port · identify the connected ESP32}
-  \begin{itemize}
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Unplug and reconnect a known USB data cable.
-        \item Compare the port list in the VS Code status bar before and after.
-        \item On Linux, run \code{groups} and check for \code{dialout} or its equivalent.
-        \item On Windows/macOS, check the \CourseLink{https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads}{Silicon Labs CP210x driver}.
-      \end{enumerate}
-    \item \textbf{Expect.} The ESP32 adds one port.
-    \item \textbf{If not.} Compare \code{pio device list} before and after connecting. See the \toolguide{fix-a-missing-or-busy-port}{connection guide}.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setcounter{enumi}{2}
-  \item \textbf{Free the port · let the uploader connect}
-  \begin{itemize}
-    \item \textbf{Do.} Close Monitor with Ctrl+C or its trash icon. Click Upload.
-    \item \textbf{Expect.} The terminal ends with \code{[SUCCESS]}.
-    \item \textbf{If not.} At a boot-mode error, hold BOOT when
-      \code{Connecting...} appears. Release when writing starts.
-    \item \textbf{Do.} Reopen Monitor. At \qty{115200}{\baud}, press RST.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\end{frame}
+\taskpage[label=s01-port-workflow]{Find the port and fix connection problems}{Identify the ESP32's port so the uploader and Monitor can reach it.}{
+\begin{steps}{vscode-work}
+  \item Unplug USB.
+  \item Note the ports in the VS Code status bar.
+  \item Plug in USB with a known data cable.
+  \item Compare the port list with the earlier one.
+    \expect{The ESP32 adds one port.}
+    \ifnot{See the \toolguide{fix-a-missing-or-busy-port}{connection guide} for a missing port.
+    \begin{substeps}
+      \item Compare \code{pio device list} before and after connecting.
+        \expect{One added port.}
+      \item Windows: check the \CourseLink{https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads}{Silicon Labs CP210x driver}.
+      \item macOS: check the \CourseLink{https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads}{Silicon Labs CP210x driver}.
+      \item Linux: run \code{groups}.
+        \expect{\code{dialout} or its equivalent.}
+    \end{substeps}}
+\end{steps}
+}{
+\begin{steps}{vscode-work}
+  \item Close Monitor with Ctrl+C or its trash icon.
+  \item Click Upload.
+    \expect{Terminal ends with \code{[SUCCESS]}.}
+    \ifnot{At a boot-mode error:
+      \begin{substeps}
+        \item Hold BOOT when \code{Connecting...} appears.
+        \item Release BOOT when writing starts.
+      \end{substeps}}
+  \item Reopen Monitor.
+  \item Press RST at \qty{115200}{\baud}.
+    \expect{The version 1 banner appears.}
+    \ifnot{\toolguide{fix-a-missing-or-busy-port}{Check the port and serial speed}.}
+\end{steps}
+}
 
 \subsection{\demostar\ Run the same project from a terminal}
-\begin{frame}[t,label=s01-cli-workflow]{\demostar\ Build, upload and monitor from a terminal}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Enter the starter · build before connecting the board}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} Core reads the settings in the current project folder.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Open the PlatformIO or system terminal.
-        \item In the clone, use \code{cd} to enter the \code{e01-blink} folder under \code{STO/sessions/session-01/exercises/}.
-        \item Confirm the folder contains \code{platformio.ini}.
-        \item \textbf{Run \ensuremath{\blacktriangleright}.} \code{pio run}
-      \end{enumerate}
-    \item \textbf{Expect.} The terminal ends with \code{[SUCCESS]}.
-    \item \textbf{If not.} Check the folder and read the first build error.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{1}
-  \item \textbf{Connect and listen · select the actual port}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Connect USB. Run \code{pio device list}.
-        \item Replace \code{PORT} below with the new port, such as \code{COM3} or \code{/dev/ttyUSB0}.
-        \item \code{pio run -t upload --upload-port PORT}
-        \item \code{pio device monitor --port PORT}
-        \item Press RST on the board. Use Ctrl+C to exit.
-      \end{enumerate}
-    \item \textbf{Expect.} Upload reports \code{[SUCCESS]}. Monitor shows the start message at the configured speed.
-    \item \textbf{If not.} Check the port. Close other monitors. \toolguide{run-the-equivalent-terminal-commands}{CLI steps}.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\end{frame}
+\taskpage[label=s01-cli-workflow]{\demostar\ Build, upload and monitor from a terminal}{Use Core directly; it reads the settings in the current project folder.}{
+\begin{steps}{cli-work}
+  \item Open the PlatformIO or system terminal using the \toolguide{run-the-equivalent-terminal-commands}{CLI steps}.
+  \item Enter \code{e01-blink} under \code{STO/sessions/session-01/exercises/} with \code{cd}.
+    \expect{The current folder contains \code{platformio.ini}.}
+  \item Build with \code{pio run}.
+    \expect{Terminal ends with \code{[SUCCESS]}; USB need not be connected.}
+    \ifnot{Check the folder and the first build error.}
+  \item Plug in USB.
+  \item Find the port: \code{pio device list}.
+    \expect{A new port such as \code{COM3} or \code{/dev/ttyUSB0}.}
+\end{steps}
+}{
+\begin{steps}{cli-work}
+  \item Substitute the new port for \code{PORT} in each command below.
+  \item Upload with \code{pio run -t upload --upload-port PORT}.
+    \expect{Terminal reports \code{[SUCCESS]}.}
+    \ifnot{\begin{substeps}
+      \item Check the port.
+      \item Close other monitors before retrying.
+    \end{substeps}}
+  \item Open serial with \code{pio device monitor --port PORT}.
+    \expect{Monitor uses the configured speed.}
+  \item Press RST.
+    \expect{The start message appears.}
+  \item Exit Monitor with Ctrl+C.
+\end{steps}
+}
 
 \subsection{Open and verify the Arduino sketch}
 \begin{frame}[t,label=s01-arduino-workflow]{Open, verify and upload the Arduino sketch}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=.62cm,font=\small]
+\goal{Run the same starter in Arduino IDE; its code uses the same source lines.}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}\raggedright
+\begin{steps}{arduino-work}
+  \item \steplabel{arduino-open}Open File → Open in Arduino IDE.
+  \item Choose \code{arduino/e01_blink/e01_blink.ino} in \code{e01-blink}, or the sketch named by the exercise.
+  \item Check Tools → Board for ESP32 Dev Module.
+  \item Click Verify; USB need not be connected.
+    \expect{Output shows the compiled sketch size.}
+    \ifnot{Check the first error and installed board core.}
+  \item Plug in USB.
+  \item Choose the new port in Tools → Port.
+\end{steps}
+\end{column}
+\begin{column}{.48\textwidth}\raggedright
+\steprange{arduino-open}{arduino-monitor}
+\begin{tikzpicture}[x=.67cm,y=.62cm,font=\small]
   \draw[rounded corners,fill=black!3] (0,0) rectangle (15,2.5);
   \draw[fill=blue!8] (0,1.56) rectangle (15,2.5);
   \node[right] at (.24,2.03) {\ensuremath{\checkmark} Verify};
@@ -127,124 +125,121 @@ Monitor reads its speed from \code{platformio.ini}.
   \node[right] at (.24,1.10) {Sketch editor};
   \node[right] at (.24,.34) {Output / Serial Monitor};
 \end{tikzpicture}
-\end{center}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{2}
-  \item \textbf{Open the sketch · verify the same program}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} Both tools use the same source lines. For a later
-      Run line, open the sketch named in that exercise.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item In Arduino IDE choose File \mbox{$\to$ Open}.
-        \item In \code{e01-blink}, open \code{arduino/e01_blink/e01_blink.ino}.
-        \item Check Tools \mbox{$\to$ Board} for ESP32 Dev Module.
-      \end{enumerate}
-    \item \textbf{Run \ensuremath{\blacktriangleright}.} Click Verify. No connected board is needed.
-    \item \textbf{Expect.} Output shows the compiled sketch size.
-    \item \textbf{If not.} Check the first error and the installed board core.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{3}
-  \item \textbf{Upload and listen · observe the ESP32}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Connect USB. In Tools \mbox{$\to$ Port} choose the new port.
-        \item Close any open Serial Monitor, then click Upload. Wait for Done uploading.
-        \item Open Tools \mbox{$\to$ Serial} Monitor.
-        \item Select \qty{115200}{\baud} and press RST.
-      \end{enumerate}
-    \item \textbf{Expect.} Keep the start message with version 1 for the exercise.
-    \item \textbf{If not.} Check the cable, port and speed. Close other monitors. See the \toolguide{use-arduino-ide}{Arduino workflow}.
-  \end{itemize}
-\end{enumerate}
+\par\vspace{3mm}
+\begin{steps}{arduino-work}
+  \item Close any open Serial Monitor.
+  \item Click Upload.
+    \expect{Done uploading.}
+    \ifnot{Use the \toolguide{fix-a-missing-or-busy-port}{connection guide}.}
+  \item \steplabel{arduino-monitor}Open Tools → Serial Monitor.
+  \item Select \qty{115200}{\baud}.
+  \item Press RST.
+    \expect{The version 1 start message appears.}
+    \ifnot{See the \toolguide{use-arduino-ide}{Arduino workflow}.
+    \begin{substeps}
+      \item Check the cable, port and speed.
+      \item Close other monitors.
+    \end{substeps}}
+  \item Keep the start message for the exercise.
+\end{steps}
 \end{column}
 \end{columns}
 \end{frame}
 
 \subsection{Set up your bench}
-\tutorialframe[\textbf{Run \ensuremath{\blacktriangleright}}\enspace Continuity and resistance with USB out; DC volts with power on.]{Set up your bench}{
+\tutorialframe{Set up your bench}{Keep the strips free for parts and check the supply without risking a short from current mode (A).}{
 \label{s01-bench}
-\begin{enumerate}
-  \item \textbf{Lay out one breadboard · keep every strip free}
-  \begin{itemize}
-    \item \textbf{Prepare.} USB out. Put the ESP32 beside the breadboard, clear of metal or loose wires. Use a non-conductive surface.
-    \item \textbf{Wire (USB out).} M–F means male-to-female: socket to board pin, other end to breadboard.
-    \item \textbf{Do.} \railjumpers\ Use the same rail segment throughout.
-    \item \textbf{Expect.} B10 is column B, row 10. A–E share one strip and F–J share another.
-  \end{itemize}
-\end{enumerate}
-\smallskip
-\BenchBreadboard
+\begin{steps}{bench}
+  \item Unplug USB.
+  \item \steplabel{bench-board}Put the ESP32 beside the breadboard on a non-conductive surface, away from metal and loose wires.
+  \railjumpers
+  \item \steplabel{bench-rails}Use the same rail segment throughout.
+    \expect{B10 is column B, row 10; A–E and F–J are separate strips. M–F means male-to-female: the socket fits on the board pin.}
+  \item Find each pin on the \CoursePage{s01-pins}{board pinout}.
+  \item Set the meter to DC volts (solid line over dashed line).
+  \item Connect the probes to the meter.
+    \begin{substeps}
+      \item Put red in V.
+      \item Put black in COM.
+    \end{substeps}
+\end{steps}
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\textbf{GPIO} & \textbf{Connection} & \textbf{GPIO} & \textbf{Connection}\\
+2 & On-board LED & 23 & External LED\\
+34 & Analog input & 18 & Capacitor drive\\
+32 & Button input & &
+\end{tabular}
 }{
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Set your meter · measure voltage}
-  \begin{itemize}
-    \item \textbf{Do.} Select DC volts (solid line over dashed line).
-      Put red in V and black in COM. Power the circuit.
-      For the supply, touch red to the \mbox{$+$ rail} and black to the \mbox{$-$ rail}.
-    \item \textbf{Expect.} About \qty{3.3}{\volt}. A minus sign means red is at the lower voltage.
-    \item \textbf{If not.} Check the sockets and rail leads. Keep probe tips apart. Current mode (A) across a supply can short it.
-  \end{itemize}
-\end{enumerate}
-\medskip
-  Find each pin on the \CoursePage{s01-pins}{board pinout}.
-  For Blink, remove the rail jumpers with USB out.\par\smallskip
-      \begin{tabular}{@{}ll@{\qquad}ll@{}}\textbf{GPIO} & \textbf{Connection} & \textbf{GPIO} & \textbf{Connection}\\
-      2 & On-board LED & 23 & External LED\\34 & Analog input & 18 & Capacitor drive\\32 & Button input & &\end{tabular}\par\smallskip
-  If two holes should share a strip, unplug USB and select continuity (beep symbol).
-  Put red in V/$\Omega$, black in COM and one tip in each hole. Expect a beep.
+\steprange{bench-board}{bench-rails}
+\BenchBreadboard\par\smallskip
+\begin{steps}{bench}
+  \item Plug in USB.
+  \item Measure the supply with the probe tips kept apart.
+    \begin{substeps}
+      \item Touch red to the \mbox{$+$ rail}.
+      \item Touch black to the \mbox{$-$ rail}.
+    \end{substeps}
+    \expect{About \qty{3.3}{\volt}; a minus sign means red is at the lower voltage.}
+    \ifnot{Check the sockets and rail leads.}
+\end{steps}
+
+}{Find group A–E at row 10.}{Record the rail segment you use.}
+
+\taskpage{Check strips without power}{Use continuity or resistance only with USB disconnected.}{
+\begin{steps}{bench}
+  \item Unplug USB.
+  \item Remove the rail jumpers for Blink.
+  \item Select continuity (beep symbol) to test holes that should share a strip.
+  \item Connect the probes to the meter.
+    \begin{substeps}
+      \item Put red in V/$\Omega$.
+      \item Put black in COM.
+    \end{substeps}
+  \item \steplabel{bench-strip}Touch one tip to each hole.
+    \expect{A beep if they share the strip.}
+\end{steps}
 }{
-  Find group A–E at row 10.
-}{
-  Record the rail segment you use.
+\stepref{bench-strip}
+\input{figures/breadboard-strips}
 }
 
 \subsection{Save serial output}
-\begin{frame}[t,label=s01-log-workflow]{Save serial output}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Capture one run · keep its original serial evidence}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} Monitor records what the program did.
-    \item \textbf{Do.} Under \code{[env:esp32dev]} in \code{platformio.ini},
-      add \code{monitor_filters = log2file} if absent. Save.
-    \item \textbf{Do.} Open Monitor before RST or before sending a command.
-    \item \textbf{Expect.} Monitor prints a path under \code{logs/}. Keep that file.
-    \item \textbf{If not.} Check the filter. The CLI equivalent adds
-      \code{-f default -f log2file} to \code{pio device monitor}.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\begin{column}{.48\textwidth}\raggedright
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Capture in Arduino · keep the serial evidence}
-  \begin{itemize}
-    \item \textbf{Do.} Clear Serial Monitor before RST or before sending a command.
-    \item \textbf{Do.} After the run, click the output. Select all and copy
-      (Ctrl+A and Ctrl+C, Cmd on macOS). Paste and save as plain text.
-    \item \textbf{Expect.} Keep the banner, headers and original readings for either toolchain.
-    \item \textbf{If not.} Clear Monitor and repeat. For output-only runs,
-      see \toolguide{capture-with-arduino-cli}{Arduino CLI capture}.
-    \item \textbf{Do.} Close either Monitor before uploading again.
-  \end{itemize}
-\end{enumerate}
-\end{column}
-\end{columns}
-\medskip\sessionmonitor
-\end{frame}
+\taskpage[label=s01-log-workflow]{Save serial output}{Keep an original record of what the firmware did.}{
+\textbf{PlatformIO}
+\begin{steps}{serial}
+  \item Check the logging filter under \code{[env:esp32dev]} in \code{platformio.ini}.
+    \expect{\code{monitor_filters = log2file}.}
+    \ifnot{Add that setting.}
+  \item Save.
+  \item Open \CoursePage{s01-workflow}{Monitor} before RST or before sending a command.
+    \expect{Monitor prints the path under \code{logs/}.}
+    \ifnot{Check the filter.}
+  \item Keep the file at that path.
+  \item Add \code{-f default -f log2file} to \code{pio device monitor} for CLI capture.
+    \expect{Monitor prints the path under \code{logs/}.}
+\end{steps}
+}{
+\textbf{Arduino IDE}
+\begin{steps}{serial}
+  \item Open \CoursePage{s01-arduino-workflow}{Serial Monitor} from Tools.
+  \item Clear its output before RST or before sending a command.
+  \item Click the output after the run.
+  \item Select all.
+    \begin{substeps}
+      \item Windows: press Ctrl+A.
+      \item macOS: press Cmd+A.
+      \item Linux: press Ctrl+A.
+    \end{substeps}
+  \item Copy the selection.
+    \begin{substeps}
+      \item Windows: press Ctrl+C.
+      \item macOS: press Cmd+C.
+      \item Linux: press Ctrl+C.
+    \end{substeps}
+  \item Paste the output into a text editor.
+  \item Save as plain text.
+    \expect{The banner, headers and original readings are present in either toolchain's file.}
+    \ifnot{Clear Monitor before repeating. For output-only runs see \toolguide{capture-with-arduino-cli}{Arduino CLI capture}.}
+  \item Close either Monitor before uploading again.
+\end{steps}
+}

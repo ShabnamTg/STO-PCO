@@ -1,216 +1,157 @@
 \exercise{divider}{Protect an LED, read a divider (e02-led, e02-divider)}
 \subsection[Electronics · Wire LED and divider]{Electronics · Wire your own LED and a divider}
 \subsubsection{Measure the voltages around your LED}
-\tutorialframe[\textbf{Run \ensuremath{\blacktriangleright}}\enspace Check the circuit with USB out.][{\exerciselead{In \CoursePage{s01-example-2}{Topic \ref*{topic:divider}} you sized an LED resistor. Now build the circuit, measure its three voltages and check a divider.}{\CourseProject{e02-led}{e02-led}, \CourseProject{e02-divider}{e02-divider}}{\classwork{Measure the LED and divider, then compare ADC readings.}{Blinking-LED meter and light sensor.}}}]{Measure the voltages around your LED}{
+\tutorialframe[{\exerciselead{In \CoursePage{s01-example-2}{Topic \ref*{topic:divider}} you sized an LED resistor.}{\CourseProject{e02-led}{e02-led}, \CourseProject{e02-divider}{e02-divider}}{\classwork{Measure the LED and divider, then compare ADC readings.}{Blinking-LED meter.}}}]{Measure the voltages around your LED}{Build the same current-limiting circuit you calculated.}{
 \label{s01-external-led}
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Wire the LED · limit current and set polarity}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Wire (USB out).} Reuse the Blink fallback or wire it here.
-      \railjumpers\ M–F: GPIO23 pin to B10.
-      \qty{330}{\ohm}: E10 to E15, either way round.
-      LED long leg (anode) to D15, short flat-edge leg (cathode) to D20.
-      M–M: E20 to \mbox{$-$ rail}.
-    \item \textbf{Expect.} The LED anode shares a strip with the resistor.
-  \end{itemize}
-\end{enumerate}
+\begin{steps}{divider}
+  \item Unplug USB.
+  \item \steplabel{led-wire}Reuse the Blink fallback or wire the LED as follows.
+    \begin{substeps}
+      \railjumpers
+      \item Connect an M–F jumper from GPIO23 pin to B10.
+      \item Fit \qty{330}{\ohm} from E10 to E15, either way round.
+      \item Fit the LED long leg (anode) at D15 and short flat-edge leg (cathode) at D20.
+      \item Connect E20 to the \mbox{$-$ rail} with an M–M jumper.
+    \end{substeps}
+    \expect{The anode shares a strip with the resistor; check before connecting USB.}
+\end{steps}
 }{
-  \LedCircuit{0}\par\vspace{3mm}
-  \LedBreadboard{0}
-}{
-  Check the resistor and LED share row 15 A–E.
-}{
-  Record the resistor and predicted current.
-}
+\stepref{led-wire}
+\LedCircuit{0}\par\vspace{3mm}
+\LedBreadboard{0}
+}{Check the resistor and LED share row 15 A–E.}{Record the resistor and predicted current.}
 
-\tutorialframe[\sessionrun]{Measure three voltages and check the loop}{
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Measure three drops · check the loop}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} The meter needs a steady reading. The starter holds GPIO23 HIGH.
-    \item \textbf{Do.} Open \code{e02-led} and follow Run. Predict $U_R$
-      for a \qty{2.0}{\volt} LED.
-    \item \textbf{Do.} Set DC volts. Use the numbered points on A–E:
-      \begin{itemize}
-        \item Red on row 10, black on row 15 ($U_R$).
-        \item Red on row 15, black on row 20 ($U_\mathrm{LED}$).
-        \item Red on row 10, black on \mbox{$-$ rail} ($U_\mathrm{GPIO}$).
-      \end{itemize}
-    \item \textbf{Do.} Divide $U_R$ by \qty{330}{\ohm}. Subtract both drops
-      from $U_\mathrm{GPIO}$.
-    \item \textbf{Expect.} The LED is steady and the residual is near zero.
-    \item \textbf{If not.} Check LED polarity and its return to GND.
-  \end{itemize}
-\end{enumerate}
+\tutorialframe{Measure three voltages and check the loop}{Use the steady HIGH at GPIO23 to check the predicted voltage drops.}{
+\begin{steps}{divider}
+  \item Open \CourseProject{e02-led}{\code{e02-led}}.
+  \item Predict $U_R$ for a \qty{2.0}{\volt} LED.
+  \item Plug in USB.
+  \deploy
+    \expect{The LED stays on.}
+    \ifnot{Check LED polarity and its return to GND.}
+  \item Set DC volts.
+  \item \steplabel{led-measure}Measure the three voltages at the numbered points on A–E.
+    \begin{substeps}
+      \item $U_R$: red on row 10, black on row 15.
+      \item $U_\mathrm{LED}$: red on row 15, black on row 20.
+      \item $U_\mathrm{GPIO}$: red on row 10, black on the \mbox{$-$ rail}.
+    \end{substeps}
+  \item Divide $U_R$ by \qty{330}{\ohm} for the current.
+  \item Subtract both drops from $U_\mathrm{GPIO}$.
+    \expect{The residual is near zero.}
+\end{steps}
+}{
+\stepref{led-measure}
+\LedCircuit{1}\par\vspace{3mm}
+\LedBreadboard{1}
+}{Check the loop residual is close to zero.}{Record three drops, current and residual.}
 
+\tutorialframe{\demostar\ Compare the meter reading with a blinking LED}{See how a DC meter can average a signal that changes faster than its display updates.}{
+\begin{steps}{divider}
+  \item Close Monitor.
+  \item Change line~\sourceline{led-mode} in \code{src/main.cpp} or \code{.ino}: \code{BLINK_OUTPUT = false} \mbox{$\to$ \code{true}}.
+  \item Save.
+  \deploy
+    \expect{The LED flashes.}
+    \ifnot{Check that you uploaded the edited source.}
+  \item Set DC volts.
+  \item \steplabel{led-blink-meter}Measure with red on row 10 A–E and black on row 15 A–E.
+  \item Compare the reading with the flashes.
+    \expect{A slow display can show a steadier average.}
+  \item Restore \code{BLINK_OUTPUT = false}.
+  \item Save for later.
+\end{steps}
 }{
-  \LedCircuit{1}\par\vspace{3mm}
-  \LedBreadboard{1}
-}{
-  Check the loop residual is close to zero.
-}{
-  Record three drops, current and residual.
-}
-
-\tutorialframe[\sessionrun]{\demostar\ Compare the meter reading with a blinking LED}{
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \setcounter{enumi}{2}
-  \item \textbf{Try a blink · see what a DC meter averages}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Code.} \code{src/main.cpp} or \code{.ino}, line~\sourceline{led-mode}: \code{BLINK_OUTPUT = false} \mbox{$\to$ \code{true}}.
-    \item \textbf{Expect.} The LED flashes. A slow meter can average the signal.
-  \end{itemize}
-\end{enumerate}
-}{
-  \begin{itemize}
-    \item \textbf{Why.} A DC meter samples the voltage and updates its display only a few times per second. A faster signal may appear as a steadier average.
-\end{itemize}
-  \smallskip
-  \begin{itemize}
-    \item \textbf{Do.} Save and follow Run. Keep DC volts: red on row 10 A–E, black on row 15 A–E. Compare the display with the flashes. Restore \code{BLINK_OUTPUT = false} and save for later.
-\end{itemize}
-  \begin{itemize}
-    \item \textbf{If not.} If the LED stays steady, check that the edited source was uploaded.
-\end{itemize}
-  \medskip\LedBreadboard{0}
-}{
-  Compare the display with the visible pulses.
-}{
-  Note the meter behavior.
-}
+\stepref{led-blink-meter}
+\LedBreadboard{0}
+}{Compare the display with the visible pulses.}{Note the meter behavior.}
 
 \subsubsection{Build a divider from two resistors}
-\tutorialframe[\textbf{Run \ensuremath{\blacktriangleright}}\enspace USB power and DC volts. Use the existing board firmware.]{Build a divider from two resistors}{
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Build the divider · make a measurable tap}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Wire (USB out).} Remove the LED parts and GPIO23 lead.
-      \railjumpers\ M–F: GPIO34 pin to B15.
-    \item \textbf{Wire.} Two \qty{10}{\kilo\ohm} resistors, either way round:
-      $R_1$ E10 to E15, $R_2$ D15 to D20.
-      M–M: B10 to \mbox{$+$ rail}, E20 to \mbox{$-$ rail}.
-    \item \textbf{Do.} Predict the tap voltage for equal resistors.
-  \end{itemize}
-  \item \textbf{Measure the tap · use the actual supply voltage}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Do.} USB in. DC volts: black on \mbox{$-$ rail}, red on \mbox{$+$ rail} for supply, then red on row 15 A–E for tap.
-    \item \textbf{Expect.} The tap is near half the measured supply voltage.
-    \item \textbf{If not.} Check resistor markings and the shared tap strip.
-  \end{itemize}
-\end{enumerate}
+\tutorialframe{Build a divider from two resistors}{Use equal resistors to produce a tap you can compare with the actual supply.}{
+\begin{steps}{divider}
+  \item Unplug USB.
+  \item Remove the LED parts and GPIO23 lead.
+  \item \steplabel{divider-wire}Wire two \qty{10}{\kilo\ohm} resistors, either way round.
+    \begin{substeps}
+      \railjumpers
+      \item Connect an M–F jumper from GPIO34 pin to B15.
+      \item Fit $R_1$ from E10 to E15.
+      \item Fit $R_2$ from D15 to D20.
+      \item Connect B10 to the \mbox{$+$ rail} with an M–M jumper.
+      \item Connect E20 to the \mbox{$-$ rail} with an M–M jumper.
+    \end{substeps}
+  \item Predict the tap voltage for equal resistors.
+  \item Plug in USB; keep the existing firmware.
+  \item Set DC volts.
+  \item Measure the supply, red on the \mbox{$+$ rail}, black on the \mbox{$-$ rail}.
+  \item Measure the tap, red on row 15 A–E, black on the \mbox{$-$ rail}.
+    \expect{The tap is near half the supply.}
+    \ifnot{Check resistor markings and the shared tap strip.}
+\end{steps}
 }{
-  \DividerCircuit\par\vspace{3.4mm}
-  \DividerBreadboard
-}{
-  Find half the measured supply.
-}{
-  Record the resistors, supply and tap voltage.
-}
+\stepref{divider-wire}
+\DividerCircuit\par\vspace{3.4mm}
+\DividerBreadboard
+}{Find half the measured supply.}{Record the resistors, supply and tap voltage.}
 
 \subsection[Code · Measure with the ESP32]{Code · Let the ESP32 measure the divider}
 \subsubsection{Compare the ADC reading with the multimeter}
-\tutorialframe[\sessionrun]{Compare the ADC reading with the multimeter}{\label{s01-divider-code}
-  \textbf{The elapsed time controls when you read the tap}\excerpt{divider-clock}
-  \textbf{Expected header and calculated example}\par
-  \code{E02 divider: t_ms,adc_mV}\par\code{500,1650}\par\medskip
-  In this example \code{t_ms} is elapsed milliseconds and \code{adc_mV} is
-  the reading in millivolts. Next you compare the time between~reports.
+\tutorialframe[][.50]{Compare the ADC reading with the multimeter}{Compare the calibrated ADC conversion with your meter in millivolts, or thousandths of a volt.}{
+\label{s01-divider-code}
+\begin{steps}{divider}
+  \item Predict the tap voltage in millivolts.
+  \item Open \CourseProject{e02-divider}{e02-divider}.
+  \item Close Monitor if open.
+  \deploy
+  \item \steplabel{divider-read}Press RST at \qty{115200}{\baud}.
+  \item Read the report time and voltage.
+    \expect{\code{t_ms} is elapsed milliseconds; \code{adc_mV} is the reading in millivolts.}
+  \item Set DC volts.
+  \item Measure with red on row 15 A–E and black on the \mbox{$-$ rail}.
+  \item Subtract the meter reading from the ADC reading.
+    \expect{Values match within a few tens of millivolts in a typical comparison.}
+    \ifnot{Check shared GND and the units of both readings.}
+\end{steps}
 }{
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Read the tap · compare in millivolts}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} Millivolts are thousandths of a volt. Factory calibration corrects the ADC conversion.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Predict the tap voltage in millivolts.
-        \item Open \CourseProject{e02-divider}{e02-divider}. Follow Run.
-        \item Press RST. Read the report time and voltage at \qty{115200}{\baud}.
-        \item DC volts: red on row 15 A–E, black on \mbox{$-$ rail}. Subtract meter from ADC.
-      \end{enumerate}
-    \item \textbf{Expect.} The values are close. A few tens of millivolts may differ.
-    \item \textbf{If not.} Check shared GND and use millivolts for both~readings.
-  \end{itemize}
-\end{enumerate}
-}{
-  Compare both voltages in millivolts.
-}{
-  Record the meter, ADC and difference.
-}
 
-\tutorialframe[\textbf{Run \ensuremath{\blacktriangleright}}\enspace Keep \code{e02-divider} and reopen Monitor at \qty{115200}{\baud}.]{\demostar\ Turn the divider into a light sensor}{
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Sense light · replace the upper resistor}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Why.} A light-dependent resistor (LDR) has less resistance in brighter light. Predict what happens to the tap voltage.
-    \item \textbf{Wire (USB out).} Replace $R_1$ with a 5516 LDR from E10 to E15, either way round. Keep $R_2$ at \qty{10}{\kilo\ohm} and GPIO34 at B15.
-    \item \textbf{Do.} Reconnect USB. In DC volts, put red on row 15 A–E and black on the \mbox{$-$ rail}. Record meter and serial readings with the LDR covered and in room light.
-    \item \textbf{Expect.} The tap voltage rises in brighter light. If the ADC reading flattens, use the meter to check whether the tap still changes.
-    \item \textbf{If not.} Check that the LDR connects the \mbox{$+$ rail} to the tap through rows 10 and 15.
-    \item \textbf{Prepare.} USB out. Put the upper \qty{10}{\kilo\ohm} resistor back for the next trial.
-  \end{itemize}
-\end{enumerate}
-}{
-  \DividerCircuit[photoresistor,l=$R_\mathrm{LDR}$]\par\vspace{3.4mm}
-  \DividerBreadboard[LDR]
-}{
-  Compare covered and room-light readings.
-}{
-  Record both meter and ADC readings.
-}
+\stepref{divider-read}
+\textbf{The elapsed time controls when you read the tap}\excerpt{divider-clock}
+\textbf{Expected header and calculated example}\par
+\code{E02 divider: t_ms,adc_mV}\par\code{500,1650}\par\medskip
+
+}{Compare both voltages in millivolts.}{Record the meter, ADC and difference.}
 
 \subsubsection{Report more often – or change a resistor?}
-\tutorialframe[\sessionrun]{Report more often – or change a resistor?}{
-\begin{enumerate}
-  \setlength{\itemsep}{6pt}
-  \item \textbf{Change the reporting interval · observe faster updates}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Code.} \code{src/main.cpp} or \code{.ino}, line~\sourceline{divider-interval}:\newline \code{REPORT_MS = 500} \mbox{$\to$ \code{100}}.
-    \item \textbf{Do.} Predict the voltage. Close Monitor, save and follow Run. Compare consecutive timestamps.
-    \item \textbf{Expect.} The interval drops from \qty{500}{\milli\second} to \qty{100}{\milli\second} at the same voltage.
-    \item \textbf{If not.} Check the saved edit and upload.
-  \end{itemize}
-\end{enumerate}
+\tutorialframe{Report more often – or change a resistor?}{Compare a software change to the interval with a hardware change to the voltage.}{
+\begin{steps}{divider}
+  \item Close Monitor.
+  \item \steplabel{divider-edit}Change line~\sourceline{divider-interval} in \code{src/main.cpp} or \code{.ino}: \code{REPORT_MS = 500} \mbox{$\to$ \code{100}}.
+  \item Predict the voltage.
+  \item Save.
+  \item Plug in USB if disconnected.
+  \deploy
+  \item Compare consecutive timestamps.
+    \expect{The interval drops from \qty{500}{\milli\second} to \qty{100}{\milli\second} at the same voltage.}
+    \ifnot{Check the saved edit and upload.}
+\end{steps}
 }{
-  \textbf{Set the report interval in milliseconds}\excerpt{divider-interval}
-  If the supply is \qty{3.30}{\volt}, $3.3\times22/(10+22)$ gives about
-  \qty{2.27}{\volt}. Calculated examples at the faster rate:
-  \code{100,1650} with the old resistor, then \code{100,2270} with the new one.
-  Compare each with \code{500,1650} from the original run.
-\medskip
-\begin{enumerate}
-  \setcounter{enumi}{1}
-  \item \textbf{Replace the lower resistor · change the voltage}
-  \begin{itemize}
-    \setlength{\itemsep}{2pt}
-    \item \textbf{Wire (USB out).} Keep $R_1$ at \qty{10}{\kilo\ohm}. Replace $R_2$ between rows 15 and 20 A–E with \qty{22}{\kilo\ohm}.
-    \item \textbf{Do.}
-      \begin{enumerate}
-        \item Predict the voltage from the measured supply.
-        \item Reconnect USB and reopen Monitor. DC volts: red on row 15 A–E, black on \mbox{$-$ rail}. Compare with serial.
-      \end{enumerate}
-    \item \textbf{Expect.} The report interval stays at \qty{100}{\milli\second}. The tap moves toward the calculated value on the right.
-    \item \textbf{If not.} Check the lower resistor and the GPIO34 tap.
-  \end{itemize}
-\end{enumerate}
-}{
-  Match each change to its effect.
-}{
-  Complete both comparison rows.
-}
+\stepref{divider-edit}
+\textbf{Set the interval in milliseconds}\excerpt{divider-interval}
+\par\smallskip
+\begin{steps}{divider}
+  \item Unplug USB.
+  \item Replace $R_2$ across rows 15 and 20 A–E with \qty{22}{\kilo\ohm}; keep $R_1$ at \qty{10}{\kilo\ohm}.
+  \item Predict the voltage from the measured supply.
+    \expect{At \qty{3.30}{\volt}, $3.3\times22/(10+22)\approx\qty{2.27}{\volt}$.}
+  \item Plug in USB.
+  \monitorstep
+  \item Set DC volts.
+  \item Measure with red on row 15 A–E and black on the \mbox{$-$ rail}.
+  \item Compare the meter and serial readings.
+    \expect{The interval stays at \qty{100}{\milli\second}; the tap moves toward the calculated value. Calculated rows: \code{500,1650} originally, then \code{100,1650} and \code{100,2270}.}
+    \ifnot{Check the lower resistor and GPIO34 tap.}
+\end{steps}
+}{Match each change to its effect.}{Complete both comparison rows.}
 
 \subsection[Learned · Calculate first]{Learned · Calculate before you connect}
 \learnedframe{Calculate before you connect}{

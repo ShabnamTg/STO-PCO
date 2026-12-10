@@ -1,0 +1,96 @@
+\exercise{spi}{Select a badge reader and read a tag}
+\subsection[Core · Connect RC522]{Core · Connect the RC522}
+\newcommand{\spilead}{%
+  The \CoursePage{exemplary-spi}{museum badge example} checked the selected
+  reader before reading a tag. Here you use the same check.\par
+  \classwork{Read the version and a badge.}{\sproject{e07-spi}}{Try wrong CS or watch two readers.}}
+\tutorialframe[\hypertarget{exercise:spi}{}\hypertarget{spi-wiring}{}\label{spi-wiring}\spilead][.5]{Wire the badge reader}{Power the RC522 from 3V3 only. Its SDA label is chip select in SPI mode.}{
+\begin{steps}{spi}
+  \item Unplug USB.
+  \item Clear the sensor leads from the breadboard.
+  \item \steplabel{spi-wire}Connect the reader on the \CoursePage{bench}{prepared bench}.
+    \begin{substeps}
+      \item Connect RC522 3.3V to $+$ with M–F.
+      \item Connect RC522 GND to $-$ with M–F.
+      \item Connect RC522 SCK to GPIO18 with F–F.
+      \item Connect RC522 MISO to GPIO19 with F–F.
+      \item Connect RC522 MOSI to GPIO23 with F–F.
+      \item Connect RC522 SDA to GPIO5 with F–F.
+      \item Connect RC522 RST to GPIO27 with F–F.
+    \end{substeps}
+  \item Plug in USB.
+\end{steps}
+}{
+\stepref{spi-wire}
+\centering\SPIModule\par\smallskip
+\RailBread\par\raggedright RC522 3.3V goes to $+$; reader ground goes to $-$.
+}{3V3 and CS checked.}{Note the reader labels.}
+
+\subsection[Core · Read a badge]{Core · Read VersionReg and UID}
+\tutorialframe{Read the reader version and tag UID}{Predict whether the reader reports a version before you present a tag.}{
+\begin{steps}{spi}
+  \item Open \sproject{e07-spi}.
+  \deploy
+    \expect{\code{VersionReg=0x91} or \code{0x92} for NXP versions 1 and 2.}
+    \ifnot{Compare the actual module version with the instructor label.}
+  \item \steplabel{spi-read}Present the course tag or fob.
+    \coreend{e07-spi}{A new line starts with \code{UID=}.}
+\end{steps}
+}{
+\stepref{spi-read}
+\excerpt{spi-cs}
+\medskip
+The starter asks the reader for its version register through the MFRC522 library.
+A reply of \code{0x91} or \code{0x92} proves the SPI link works before you trust a tag.
+The UID identifies the tag.
+}{Version and UID visible.}{Save the course tag output.}
+
+\subsection[\optionalstep\ Wrong CS]{\optionalstep\ If time remains · Send chip select to the wrong pin}
+\tutorialframe{\optionalstep\ Send chip select to the wrong pin}{Observe what the version read reports when the wired chip select stays HIGH.}{
+\begin{steps}{spi}
+  \item Predict what the controller reads if the RC522 never drives MISO.
+  \item \steplabel{spi-cs}Set \code{CS_PIN} to \code{32}, line \sourceline{spi-cs}.
+  \saveedit
+  \deploy
+    \expect{\code{VersionReg=0x00} or \code{0xFF}, with no UID.}
+  \item Restore \code{CS_PIN = 5}.
+  \saveedit
+  \deploy
+    \expect{The version returns.}
+  \item Present the course tag again.
+    \expect{\code{UID=} returns.}
+\end{steps}
+}{
+\stepref{spi-cs}
+\excerpt{spi-cs}
+\medskip
+The RC522 select at GPIO5 stays HIGH. The ESP32 pull-down makes an
+undriven MISO read LOW. See \CoursePage{profile-SPI}{SPI selection and no ACK}.
+}{The correct select is restored.}{Record both version values.}
+
+\subsection{\optionalstep\ Instructor demo · Two selects on one SPI bus}
+\begin{frame}{\optionalstep\ Instructor demo · Two selects on one SPI bus}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}\raggedright
+      \textbf{What the instructor shows}\par\medskip
+      Two RC522 readers share SCK, MOSI and MISO. The instructor runs
+      the same register read with the first select, then with the second.
+      Both readers stay connected.
+    \end{column}
+    \begin{column}{.47\textwidth}\raggedright
+      \textbf{What to look for}\par\medskip
+      The selected reader should report its version and read a tag
+      placed at that reader. Follow the separate select paths in the
+      \CoursePage{profile-SPI}{SPI bus diagram}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection[Learned · Verify selection]{Learned · Verify the selected reader}
+\learnedframe{Learned · Verify the selected reader}
+  {\item You checked the reader version before trusting a tag reply.
+   \item You can explain who drives MISO and \CoursePage{profile-SPI}{why SPI has no ACK}.
+   \item You can distinguish device selection from the timing of the reply.}
+  {Check a known reply before interpreting measurements from a shared bus.}
+  {Keep the RC522 connected. In \CoursePage{loopback}{Exercise \ref*{exercise:uart}},
+   you add a separate serial link.}

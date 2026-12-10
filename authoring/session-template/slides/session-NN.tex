@@ -1,0 +1,43 @@
+\PassOptionsToPackage{european,RPvoltages}{circuitikz}
+\documentclass[article=,twoscreens=,10pt]{fh-ooe}
+\input{course-metadata}
+\input{course-repository}
+\input{session-layout}
+\input{session-metadata}
+
+\setbeamertemplate{section in toc}[ball unnumbered]
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\def\insertlecturepartnumbername{Session}
+\def\insertlecturehead{Session \thelecture}
+\def\fhfootlineright{\insertpagenumber/\insertdocumentendpage\hspace*{2ex}}
+\newcommand{\optionalstep}{\texorpdfstring{\ensuremath{\bigstar}}{\unichar{9733}}}
+\ctikzset{bipoles/length=1.4cm,label distance=1mm}
+\pgfplotsset{compat=1.18}
+\withlecturepage\nopartpage\nosectionpage
+
+\begin{document}[without titlepage]
+\CourseTitlePage
+\setcounter{lecture}{\numexpr\SessionNumber-1\relax}
+\lecture[Session \SessionNumber\space – \SessionTitle]{\SessionTitle}{sto-session-NN}
+\label{session:sto-session-NN}
+
+\part{Today \& how we work}
+\begin{frame}{Today \& how we work}
+  [Add the topics, timetable, kit handoff and deadline.]\par\medskip
+  Use the \SessionOnePage{s01-today}{working rules from Session~1}.
+\end{frame}
+\input{parts}
+\withpartpage
+\input{tool-setup}
+\input{theory}
+\part{Exercises}
+\withsectionpage
+\input{before-exercises}
+\input{exercise-k}
+\nosectionpage
+\input{assignments}
+\stepcounter{lecture}
+\nopartpage
+\input{wrap-appendix}
+\end{document}

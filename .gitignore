@@ -14,3 +14,4 @@ __pycache__/
 *.vrb
 capture.csv
 response.svg
+*-pasted-*.png

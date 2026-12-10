@@ -2,7 +2,16 @@
 
 **Exercise 1.1 · Prove which firmware runs**
 
-Use this starter to identify the running program by its startup message and the on-board GPIO2 LED. Version 1 gives one short flash per group. If the LED stays dark but the banner is correct, disconnect USB and follow the exercise’s GPIO23 fallback with the external LED and 330 Ω resistor.
+**Goal.** Identify the running program using its startup message and on-board GPIO2 LED.
+
+1. Open this starter using the [toolchain steps](../README.md).
+2. Watch the LED after the version 1 banner.
+
+   → Expect: One short flash per group.
+
+   ✗ If not: If the banner is correct but the LED stays dark:
+   - a. Unplug USB.
+   - b. Follow the GPIO23 fallback on the exercise slide using the external LED and 330 Ω resistor.
 
 [PlatformIO settings](platformio.ini) · [C++ program](src/main.cpp) ·
 [Arduino sketch](arduino/e01_blink/e01_blink.ino) · [Toolchain steps](../README.md)

@@ -34,11 +34,11 @@
 \newcommand{\demostar}{\texorpdfstring{\ensuremath{\bigstar}}{\unichar{9733}}}
 \newcommand{\toolguide}[2]{%
   \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/setup.md\##1}{#2}}
-% Use one run line for each set of actions; page links follow frame movement.
-\newcommand{\sessionrun}{%
-  \runline{s01-workflow}{Build · Upload · Monitor}{s01-arduino-workflow}{Verify · Upload · Serial Monitor}}
-\newcommand{\sessionmonitor}{%
-  \runline{s01-workflow}{Monitor}{s01-arduino-workflow}{Serial Monitor}}
+\newcommand{\buildstep}{\item Click \CoursePage{s01-workflow}{Build} in VS Code or \CoursePage{s01-arduino-workflow}{Verify} in Arduino IDE.}
+\newcommand{\uploadstep}{\item Click Upload in \CoursePage{s01-workflow}{VS Code} or \CoursePage{s01-arduino-workflow}{Arduino IDE}.}
+\newcommand{\monitorstep}{\item Open \CoursePage{s01-workflow}{Monitor} or \CoursePage{s01-arduino-workflow}{Serial Monitor}.}
+\newcommand{\deploy}{\buildstep\uploadstep\monitorstep}
+\newcommand{\capturestep}{\item Start a capture in Monitor (see \sessioncapture).}
 \newcommand{\sessioncapture}{%
   \CoursePage{s01-log-workflow}{Save serial output}}
 \newcommand{\classwork}[2]{\textbf{In class.} #1 \enspace\demostar\ #2}
@@ -46,61 +46,55 @@
   #1\par
   #3\quad\textbf{Projects.} #2}
 \newcommand{\railjumpers}{%
-  M–F: red 3V3 pin to \mbox{$+$ rail}; black GND pin to \mbox{$-$ rail}.}
+  \item Connect an M–F jumper from red 3V3 to the \mbox{$+$ rail}.
+  \item Connect an M–F jumper from black GND to the \mbox{$-$ rail}.}
 \newcommand{\studentgitidentity}{%
-  \textbf{Before your first commit.} In GitHub Settings → Emails, enable
-  Keep my email addresses private. Run both commands in the clone's root
-  terminal with your alias and the no-reply address shown there.\par
-  \code{git config user.name "<coursework alias>"}\par
-  \code{git config user.email "<GitHub no-reply address>"}}
+  \item Open GitHub Settings → Emails before your first commit.
+  \item Enable Keep my email addresses private.
+  \item Set your name locally in the clone's root terminal:\par
+    \code{git config user.name "<coursework alias>"}
+    \expect{The prompt returns without output.}
+  \item Set the local email to the no-reply address shown there:\par
+    \code{git config user.email "<GitHub no-reply address>"}
+    \expect{The prompt returns without output.}}
 \newcommand{\sessiondeadline}{\mbox{Thu, 10 Dec 2026, 23:59} (Europe/Vienna)}
 \newcommand{\sessionhandin}[2][README.md]{%
   \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/assignments/#1}{#2}}
-\newcommand{\setupphotorule}{Show only the board, breadboard and the paper
-  note with P – no people, no documents, no screens. Remove location data
-  before committing (most phones: share without location).}
-\newcommand{\assignmentfiles}[1]{%
-  #1 Include a setup photo. \setupphotorule\space
-  Commit and push from \CourseTarget{s01-submit}{\code{assignments/}}%
-  \allowbreak\expanded{\noexpand\code{assignment-\thesessionassignment/p<PP>/}}.
-  Upload no personal data (GDPR/DSG).
-  See \CourseTarget{s01-log-workflow}{serial capture} and the \mbox{\sessionhandin[assignment-\thesessionassignment/README.md]{assignment checklist}.}}
-\newcommand{\tryagain}[1]{\mbox{\textbf{If not:}} #1}
-
+\newcommand{\submitstep}{%
+  \item Commit the files from the
+  \sessionhandin[assignment-\thesessionassignment/README.md]{checklist}
+  as in \CoursePage{s01-submit}{How to submit}.}
 \date{1 December 2026}
-\begin{document}[with titlepage]
+\begin{document}[without titlepage]
+\CourseTitlePage
 \input{course-introduction}
 \lecture[Session \getrefnumber{session:sto-session-01} – \SessionOneTitle]{\SessionOneTitle}{sto-session-01}
 \label{session:sto-session-01}
 \part{Today \& how we work}
-\begin{frame}[label=s01-today]{Today \& how we work}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{.51\textwidth}\raggedright
-      \input{figures/block-map}
-    \end{column}
-    \begin{column}{.45\textwidth}\raggedright
-      \textbf{Together, then in pairs.} We cover Topics \ref*{topic:blink}–\ref*{topic:button} together,
-      take a break, then do Exercises \ref*{topic:blink}–\ref*{topic:button}. The builder wires and checks
-      the circuit. The coder edits, builds and uploads. Swap roles each time.\par\medskip
-      \textbf{Notebook.} Copy the
-      \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/notebook-template.md}{notebook template}
-      to \code{STO/sessions/session-01/notebook/README.md}.
-      Git ignores this folder. Keep your notes and captures on your computer.
-      Copy the evidence you need into each assignment folder.\par\medskip
-      \textbf{Live check.} Each partner shows the board and port, uploads
-      and demonstrates a predicted change. Mark a missed check Pending
-      and give the reason.\par\medskip
-      \textbf{At home.} Take the kit for Assignments \ref*{topic:blink}–\ref*{topic:button} and bring it back
-      to Session \number\numexpr\getrefnumber{session:sto-session-01}+1\relax. Use your pair number $P$.
-      Commit and push one set of graded files per topic to your pair's agreed fork by
-      \sessiondeadline.
-      Upload no personal data (GDPR/DSG). See \mbox{\CoursePage{s01-submit}{How to submit}.}
-    \end{column}
-  \end{columns}
-  \medskip
-  Before class, complete the \CoursePage{s01-prework}{home checklist}.
-  Use PlatformIO in VS Code. Arduino IDE is supported. \demostar\ PlatformIO CLI is optional.
-\end{frame}
+\taskpage[label=s01-today]{Today \& how we work}{Connect each theory topic to a bench trial and a pair assignment.}{
+\input{figures/block-map}
+}{
+\begin{steps}{today}
+  \item Complete the \CoursePage{s01-prework}{home checklist} before class.
+    \expect{PlatformIO in VS Code is the main toolchain, Arduino IDE the alternative and \demostar\ PlatformIO CLI optional.}
+  \item Copy the \CourseLink{https://github.com/VOC-FH/STO-PCO/blob/main/STO/sessions/session-01/notebook-template.md}{notebook template}
+    to \code{STO/sessions/session-01/notebook/README.md}.
+  \item Keep notes and captures there; Git ignores the folder.
+  \item Start the pair exercises after Topics \ref*{topic:blink}–\ref*{topic:button} and the break.
+  \item Swap roles in each of Exercises \ref*{topic:blink}–\ref*{topic:button}.
+    \expect{The builder wires and checks the circuit; the coder edits, builds and uploads.}
+  \item Show the board and port to your lecturer as each partner.
+  \item Upload as each partner.
+  \item Demonstrate one predicted change as each partner.
+    \ifnot{Mark a missed check Pending with the reason.}
+  \item Take the kit home for Assignments \ref*{topic:blink}–\ref*{topic:button}.
+  \item Use your pair number $P$.
+  \item Copy required evidence into each assignment folder.
+  \item Commit one set per topic as in \CoursePage{s01-submit}{How to submit}. Upload no personal data (GDPR/DSG).
+  \item Push the graded files to your pair's agreed fork by \sessiondeadline.
+  \item Bring back the kit in Session \number\numexpr\getrefnumber{session:sto-session-01}+1\relax.
+\end{steps}
+}
 \input{parts}
 \withpartpage
 \input{tool-setup}

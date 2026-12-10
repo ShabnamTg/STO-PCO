@@ -1,72 +1,161 @@
 # Course introduction
 
-1. **[Course overview](https://cdn.jsdelivr.net/gh/VOC-FH/STO-PCO@main/STO/introduction/course-overview.pdf)** — Meet Volker Christian, explore an example PCO system and see what you will do in all six STO sessions.
-2. **[Workshop guide](https://cdn.jsdelivr.net/gh/VOC-FH/STO-PCO@main/STO/introduction/workshop-guide.pdf)** — Follow the exercise and assignment workflow.
-3. **[Set up your working copy](#get-the-material-from-github)** — Fork the course repository and clone your fork before class.
-4. **[Session index](../sessions/README.md)** — Choose the current session when your working copy is ready.
+**Goal.** Understand the course and make a working copy before class.
+
+1. Open the [course overview](https://cdn.jsdelivr.net/gh/VOC-FH/STO-PCO@main/STO/introduction/course-overview.pdf) for Volker Christian, an example PCO system and the six STO sessions.
+2. Open the [workshop guide](https://cdn.jsdelivr.net/gh/VOC-FH/STO-PCO@main/STO/introduction/workshop-guide.pdf) for the exercise and assignment workflow.
+3. Set up [your working copy](#get-the-material-from-github) before class.
+4. Choose the current session from the [session index](../sessions/README.md).
 
 ## Before Session 1
 
-1. **[Install your toolchain](../sessions/session-01/setup.md#install-and-check-your-toolchain).** Use PlatformIO in VS Code. Arduino IDE is the alternative and PlatformIO CLI is optional.
-2. **[Get your working copy](#get-the-material-from-github).** Fork the course repository and clone your own fork. Then [build the supplied Blink program](../sessions/session-01/setup.md#build-and-run-the-same-blink-program) without needing a connected board.
-3. **Check Python 3.** In a terminal run `python3 --version` (on Windows, `py --version`). You will use it to plot the capacitor response.
-4. **[Start Session 1](../sessions/session-01/README.md).** Bring your board, a data-capable USB-C cable and the laptop on which you built Blink.
+**Goal.** Build Blink successfully on the laptop you will bring to class.
+
+1. Install [PlatformIO in VS Code](../sessions/session-01/setup.md#install-and-check-your-toolchain); Arduino IDE is the alternative and PlatformIO CLI is optional.
+2. Create [your fork](#get-the-material-from-github).
+3. Clone your fork.
+4. [Build the supplied Blink program](../sessions/session-01/setup.md#build-and-run-the-same-blink-program); building needs no connected board.
+5. Check Python 3 for plotting the capacitor response.
+   - a. **Windows.** Run:
+
+     ~~~powershell
+     py --version
+     ~~~
+
+     → Expect: Python 3 and its version.
+
+   - b. **macOS.** Run:
+
+     ~~~sh
+     python3 --version
+     ~~~
+
+     → Expect: Python 3 and its version.
+
+   - c. **Linux.** Run:
+
+     ~~~sh
+     python3 --version
+     ~~~
+
+     → Expect: Python 3 and its version.
+
+5. Open [Session 1](../sessions/session-01/README.md).
+6. Bring your board, a data-capable USB-C cable and the laptop on which you built Blink.
 
 ## Get the material from GitHub
 
-1. **[Course repository](https://github.com/VOC-FH/STO-PCO)** — Open it on GitHub and sign in.
-2. Choose **Fork**, select your own GitHub account and create the fork. This is
-   your copy on GitHub; it is not yet a local working directory.
-3. On **your fork's page**, choose **Code → HTTPS** and copy its URL. Check that
-   the repository owner is your username.
-4. **[Git setup](https://docs.github.com/en/get-started/git-basics/set-up-git)** — Install Git if needed. Open a terminal in your chosen parent working directory.
-   Type `git clone`, a space, then paste the copied URL and run it. Clone **your
-   fork**, not the original course repository.
-5. Enter the cloned directory. `git remote -v` should show `origin` pointing to
-   your fork. Start at its root README and follow **STO → Sessions** to your session.
+**Goal.** Use a GitHub fork and clone that belong to you.
 
-**Update your fork.** On GitHub choose **Sync fork → Update branch**, then
-run `git pull` in your clone. If Git would overwrite an unstaged starter edit,
-save the file elsewhere, run `git restore -- <file>` for that starter and pull
-again. Your graded files and ignored notebook stay in place.
-[Update steps](../sessions/session-01/setup.md#update-your-fork).
+1. Sign in to GitHub.
+2. Open the [course repository](https://github.com/VOC-FH/STO-PCO).
+3. Choose **Fork**.
+4. Select your account as the owner.
+5. Click **Create fork**; a fork is your copy on GitHub.
+6. Open **Code → HTTPS** on your fork.
+7. Copy its URL.
 
-Your local clone contains the PDFs, complete projects, board images/pinout,
-circuit sources and plotting script. Edit and build the examples in that clone.
-Keep its folder structure intact. No code generation or LaTeX build is needed
-to use the material. Downloading only a PDF does not supply the project files.
+   → Expect: Your username is the repository owner.
 
-**[Fork and clone guide](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)** — Use GitHub’s instructions if you need help with these steps.
+8. Install [Git](https://docs.github.com/en/get-started/git-basics/set-up-git) if needed.
+9. Open a terminal in your chosen parent directory.
+10. Clone your fork using its copied HTTPS URL.
+
+    ~~~sh
+    git clone <fork HTTPS URL>
+    ~~~
+
+    → Expect: Git creates your local copy.
+
+11. Enter the cloned directory.
+12. Check the remote.
+
+    ~~~sh
+    git remote -v
+    ~~~
+
+    → Expect: `origin` points to your fork.
+
+13. Start at the root README.
+14. Open **STO → Sessions**.
+15. Edit the examples in the clone without moving their files.
+16. Build the examples in that clone.
+
+    → Expect: The clone includes PDFs, complete projects, board images and pinout, circuit sources and the plot script, with no PDF build required.
+
+[GitHub’s fork guide](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
+
+### Update your fork
+
+**Goal.** Use the current course material while preserving your work.
+
+1. Choose **Sync fork → Update branch** on GitHub.
+2. Update the clone.
+
+   ~~~sh
+   git pull
+   ~~~
+
+   → Expect: Git updates your clone or confirms it is current.
+
+   ✗ If not: If Git would overwrite a starter edit:
+   - a. Save the edited starter elsewhere.
+   - b. Restore only that starter, substituting its path.
+
+     ~~~sh
+     git restore -- <file>
+     ~~~
+
+     → Expect: Your graded files and ignored notebook stay in place.
+
+   - c. Pull again.
+
+     ~~~sh
+     git pull
+     ~~~
+
+     → Expect: Git updates the clone.
+
+[Detailed update steps](../sessions/session-01/setup.md#update-your-fork)
 
 ## Submission rules
 
-Follow the session's deck and assignment
-checklists for the required evidence. Mark a missed run Pending and give the
-reason.
+**Goal.** Use the tutorial to prepare your own reproducible evidence for each assignment.
 
-**[Session 1](../sessions/session-01/README.md)** — The deck opens with the kit and home checklist. In class we cover Topics 1.1–1.4 together, then take a break. Open Before you start and do Exercises 1.1–1.4 in pairs, keeping one notebook. Take the kit home for Assignments 1.1–1.4 and bring it back to Session 2.
+1. Find the kit and home checklist at the start of the [Session 1 material](../sessions/session-01/README.md).
+2. Open Before you start after Topics 1.1–1.4 and the break.
+3. Follow the numbered steps for Exercises 1.1–1.4 in pairs.
+4. Predict each result before you run the trial.
+5. Check what happens against Expect.
 
-1. **Guided tutorial.** In class follow Do, Expect and If not. Predict the result,
-   run the trial and check what you observe.
-2. **Notebook.** Copy the [Session 1 notebook template](../sessions/session-01/notebook-template.md) to
-   `STO/sessions/session-01/notebook/README.md` on your computer. Git ignores this
-   folder, so your ungraded notes and captures stay local. Copy the required
-   logs, plots, values and text into each assignment's `assignment-1.y/p<PP>/` folder.
-3. **Live check.** Each partner shows the board and port, uploads and demonstrates
-   a predicted change.
-4. **Graded work.** Submit in the fork you agreed on as a pair. Your lecturer
-   finds it through the course repository's list of forks. Your pair number in
-   the folder and file names identifies your pair. Commit one set of files per
-   topic under `STO/sessions/session-NN/assignments/assignment-N.y/p<PP>/`. Push to the
-   fork's default branch and check the files on GitHub.
-   Upload no personal data (GDPR/DSG). Include the raw logs and a setup photo.
-   Show only the board, breadboard and the paper note with P – no people, no documents, no screens. Remove location data before committing (most phones: share without location).
-   The [Session 1 submission guide](../sessions/session-01/assignments/README.md)
-   lists Assignments 1.1–1.4, file names and the deadline (Thu, 10 Dec 2026,
-   23:59 Europe/Vienna).
+   ✗ If not: Use the recovery check.
+6. Copy the [notebook template](../sessions/session-01/notebook-template.md) to `STO/sessions/session-01/notebook/README.md`.
+7. Keep one notebook with your ungraded notes and captures on your computer; Git ignores the folder.
+8. Show the board and port as each partner.
+9. Upload as each partner.
+10. Demonstrate a predicted change as each partner.
+
+    ✗ If not: Mark the missed run Pending with its reason.
+
+11. Take the kit home for the assignments.
+12. Prepare the required raw logs.
+13. Take a setup photo showing only the board, breadboard and paper note with P; keep people, documents and screens out of frame.
+14. Remove location data before committing (most phones: share without location).
+15. Copy required evidence, including logs, plots, values and text, to `STO/sessions/session-NN/assignments/assignment-N.y/p<PP>/` (in Session 1, each `assignment-1.y/p<PP>/`).
+16. Commit one set of files per topic in your pair’s agreed fork; upload no personal data (GDPR/DSG).
+17. Push Assignments 1.1–1.4 to the fork’s default branch by Thu, 10 Dec 2026, 23:59 Europe/Vienna, as detailed in the [Session 1 submission guide](../sessions/session-01/assignments/README.md).
+18. Check the files on GitHub.
+
+    → Expect: Your lecturer finds the agreed fork in the course repository’s fork list and identifies your pair by its number in the folder and filenames.
+
+19. Bring the kit back to Session 2.
 
 ## Feedback
 
-Feedback is Complete when source, results and explanation agree, Needs correction
-when evidence requires repair, or Pending when a required run or evidence is
-missing. Formal grading weights are specified separately.
+| Feedback | Meaning |
+| --- | --- |
+| Complete | Source, results and explanation agree. |
+| Needs correction | Evidence requires repair. |
+| Pending | A required run or evidence is missing. |
+
+**Grading weights:** Specified separately

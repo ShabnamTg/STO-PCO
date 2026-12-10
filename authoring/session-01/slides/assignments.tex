@@ -1,163 +1,292 @@
 \part{Assignments}
 \section{How to submit}
-\begin{frame}[label=s01-submit]{How to submit}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{.50\textwidth}\raggedright
-      \textbf{Submit in your pair's agreed fork.} Your lecturer finds it through
-      the course repository's list of forks. Your pair number in the folder
-      and file names identifies your pair. One partner pushes all four.\par\medskip
-      \textbf{Save your files.} In that fork's local clone, open
-      \code{STO/sessions/session-01/assignments/}. Open the numbered
-      assignment folder and create \code{p<PP>/} inside it, for example
-      \code{p03/} for pair 3. Use $P$ to choose your settings.
-      Copy the required logs, plots, values and text from your local notebook
-      into this folder.\par\medskip
-      \textbf{Name each file.}\par
-      \code{s<session>-t<topic>-p<PP>-<content>.<ext>}.\par\medskip
-      \textbf{Show your setup.} Include a setup photo and the original serial log.
-      \setupphotorule
-    \end{column}
-    \begin{column}{.46\textwidth}\raggedright
-      \studentgitidentity\par\medskip
-      \textbf{Commit and push.} Open the clone's root folder in VS Code.
-      On the fork's default branch, use Source Control to stage only the assignment
-      files, enter a commit message, click Commit, then Sync Changes.
-      Upload no personal data (GDPR/DSG).\par\medskip
-      \textbf{Verify on GitHub.} Open your pair's fork on its default branch.
-      Open the matching folder and check that every file appears. If files are
-      missing, check the branch and push again. See the \mbox{\sessionhandin{submission guide}.}\par\medskip
-      \textbf{Deadline.} \sessiondeadline.\par\medskip
-      \textbf{Take the kit home.} Finish the assignments there and bring the kit
-      back to Session \number\numexpr\getrefnumber{session:sto-session-01}+1\relax.
-    \end{column}
-  \end{columns}
-  \medskip
-  \textbf{Example for pair 03.}\enspace
-  \expanded{\noexpand\code{STO/sessions/session-01/assignments/assignment-\getrefnumber{topic:blink}/p03/s01-t01-p03-blink.log}}
-\end{frame}
-
-\assignment[\sessionrun]{blink}{Give your program its own signature}{
-  \item \textbf{Goal.} Prove that your firmware runs using your own blink code and its serial timestamps. Repeat \CoursePage{exercise:blink}{Exercise \ref*{exercise:blink}}.
-  \item \textbf{Change.} Open \CourseProject{e01-blink}{e01-blink}. Edit PlatformIO \code{src/main.cpp}
-    or Arduino \code{e01_blink.ino}. The starter line numbers match.
-    \begin{itemize}
-      \item Line~\sourceline{blink-version}: set \code{VERSION} (starter 1) to $N = (P \bmod 5) + 2$.
-        Use the remainder after dividing $P$ by 5. This gives 2–6 pulses.
-      \item Line~\sourceline{blink-pause}: replace \code{PAUSE_MS = 1500} with $1000 + 100P$\,ms.
-      \item Line~\sourceline{blink-banner}: change \code{Serial.printf} to print \code{E01 pair <P> version <N>} with your actual numbers.
-    \end{itemize}
-  \item \textbf{Predict.} Calculate $T = 2N t_{\mathrm{pulse}} + t_{\mathrm{pause}}$.
-    Keep \code{PULSE_MS = 200} on starter line~\sourceline{blink-pulse}.
+\taskpage[label=s01-submit]{How to submit}{Make your pair's evidence easy to find in the course repository's fork list by \sessiondeadline.}{
+\begin{steps}{submit}
+  \item Agree on one fork for all four assignments.
+  \item Take the kit home for the assignments.
+  \item Open \code{STO/sessions/session-01/assignments/} in that fork's local clone.
+  \item Open the numbered assignment folder.
+  \item Create \code{p<PP>/} inside it, for example \code{p03/} for pair 3.
+    \expect{Your pair number in the folder and file names identifies your pair.}
+  \item Use your pair number $P$ to choose your settings.
+  \item Copy the required logs, plots, values and text from your local notebook.
+  \item Include the original serial log.
+  \item Include a setup photo showing only the board, breadboard and paper note with P (no people, documents or screens).
+  \item Remove location data from the photo before committing (most phones: share without location).
+  \item Name each file \code{s<session>-t<topic>-p<PP>-<content>.<ext>}.
+\end{steps}
 }{
-  \item \textbf{Measure.} Close Monitor, save and follow Run. Start serial capture, then press RST. Keep the start message and at least four complete groups.
-    Subtract the first \code{on} timestamp in each group from the first \code{on} in the next group. This gives at least three periods.
-  \item \textbf{Explain.} In two sentences, explain why your pattern proves which program runs more clearly than a steady light.
-  \item \textbf{Submit.} \assignmentfiles{Include your modified \code{main.cpp} or \code{.ino}, raw serial log and predicted vs.\ measured periods.}
-  \item \textbf{Done when.} Your start message names your pair. Each logged period agrees within \qty{+-10}{\milli\second} of your prediction.
+\begin{steps}{submit}
+  \studentgitidentity
+\end{steps}
 }
 
-\assignment[\sessionrun]{divider}{Swap the divider and check the energy budget}{
-  \item \textbf{Goal.} Calculate before you connect. Then check the LED and divider with your meter and ESP32. Repeat \CoursePage{exercise:divider}{Exercise \ref*{exercise:divider}}.
-  \item \textbf{Change.} USB out. Clear the old divider and rebuild the
-    \CourseTarget{s01-external-led}{LED loop} on A–E. Build the new divider
-    on F–J. Keep both rail jumpers from the LED circuit.
-    \begin{itemize}
-      \item M–M: \mbox{$+$ rail} to row 10 F–J. Use $R_1$ (\qty{22}{\kilo\ohm}) between rows 10 and 15
-        and $R_2$ (\qty{10}{\kilo\ohm}) between 15 and 20.
-      \item M–F: GPIO34 pin to F15. M–M: row 20 F–J to \mbox{$-$ rail}.
-    \end{itemize}
-    \begin{itemize}
-      \item In \CourseProject{e02-divider}{e02-divider}, edit PlatformIO \code{src/main.cpp}
-        or Arduino \code{e02_divider.ino}, line~\sourceline{divider-interval}.
-        Replace \code{REPORT_MS = 500} with $200 + 50P$\,ms.
-      \item For \code{e02-led}, check or restore \code{BLINK_OUTPUT = false}
-        on line~\sourceline{led-mode} of \code{src/main.cpp} or \code{e02_led.ino}.
-    \end{itemize}
-  \item \textbf{Predict.} Use $U_{\mathrm{out}}=U_{\mathrm{in}}\,(10/32)$, about
-    \qty{1.03}{\volt}. Update $U_{\mathrm{in}}$ with measured 3V3. Use nominal values to
-    predict LED current and resistor power before wiring.
+\taskpage{Commit, push and verify your files}{Check that your lecturer can open every required file on GitHub.}{
+\begin{steps}{submit}
+  \item Open the clone's root folder in VS Code.
+  \item Select the fork's default branch.
+  \item Stage only the assignment files in Source Control.
+  \item Enter a commit message.
+  \item Click Commit. Upload no personal data (GDPR/DSG).
+  \item Click Sync Changes as the partner who submits all four assignments.
+\end{steps}
 }{
-  \item \textbf{Measure.} Save and follow Run for the divider. Start capture and press RST.
-    DC volts: black on \mbox{$-$ rail}, red on \mbox{$+$ rail}, then red on row 15 F–J.
-    Save the capture, close Monitor and follow Run for the LED. With rows on A–E,
-    red/black go on 10/rail $-$, 10/15 and 15/20 for
-    $U_{\mathrm{GPIO}}$, $U_R$ and $U_{\mathrm{LED}}$. Find $I=U_R/R$ and $P_R=I^2R$ (about \qty{5}{\milli\watt}).
-  \item \textbf{Explain.} Account for the loop residual
-    $\lvert U_{\mathrm{GPIO}}-U_R-U_{\mathrm{LED}}\rvert$ and the ADC reading minus the meter reading, in matching units.
-  \item \textbf{Submit.} \assignmentfiles{Include both predicted / meter / ADC tables
-    and the serial log at the new interval. Mark LED values you measured only with the meter accordingly.}
-  \item \textbf{Done when.} Both tables have units, the log matches \code{REPORT_MS}
-    in consecutive timestamps, and you explain any residual at or above \qty{0.1}{\volt}.
-    If the meter differs greatly, check the side of row 15 and shared \mbox{$-$ rail}.
+\begin{steps}{submit}
+  \item Open your pair's fork on GitHub.
+  \item Select its default branch.
+  \item Open the matching folder shown in the \sessionhandin{submission guide}.
+    \expect{Every file appears.}
+    \ifnot{\begin{substeps}
+      \item Check the branch.
+      \item Push again.
+    \end{substeps}}
+  \item Return the kit in Session \number\numexpr\getrefnumber{session:sto-session-01}+1\relax.
+\end{steps}
+\textbf{Example for pair 03}\par
+\code{STO/sessions/session-01/assignments/}\allowbreak
+\expanded{\noexpand\code{assignment-\getrefnumber{topic:blink}/p03/s01-t01-p03-blink.log}}
 }
 
-\assignment[\sessionrun]{rc}{Predict and measure your own time constant}{
-  \item \textbf{Goal.} Separate the physical time constant $\tau$ from your choice of sampling interval. Repeat \CoursePage{exercise:rc}{Exercise \ref*{exercise:rc}}.
-  \item \textbf{Change.} If the RC circuit is powered, wait for its done
-    line. Check near \qty{0}{\volt} in DC volts: red on row 15 A–E and
-    black on \mbox{$-$ rail}. Unplug USB before rebuilding the
-    \CoursePage{s01-rc-wire}{RC circuit}. Replace $R$ with two \qty{10}{\kilo\ohm} resistors. Keep the
-    \qty{100}{\micro\farad} capacitor and its orientation.
-    \begin{itemize}
-      \item Odd $P$: wire from row 10 to 12 and row 12 to 15 on A–E, giving \qty{20}{\kilo\ohm} in series.
-      \item Even $P$: wire both from row 10 to 15 on A–E. In parallel you get \qty{5}{\kilo\ohm}.
-      \item In \CourseProject{e03-rc}{e03-rc}, edit PlatformIO \code{src/main.cpp} or Arduino
-        \code{e03_rc.ino}. Line~\sourceline{rc-sample}: change \code{SAMPLE_MS = 20} for at least ten samples per $\tau$.
-        Line~\sourceline{rc-phase}: change \code{PHASE_MS = 6000} for at least $5\tau$.
-    \end{itemize}
-  \item \textbf{Predict.} Use $\tau=RC$ to predict \qty{2}{\second} for odd $P$ or
-    \qty{0.5}{\second} for even $P$. Use $T_s\leq\tau/10$ and a phase of at least $5\tau$.
-    Convert seconds to milliseconds before editing.
+\assignment{blink}{Give your program its own signature}
+\assignmentpage{Give your program its own signature}{Prove that your firmware runs using your blink code and timestamps from \CoursePage{exercise:blink}{Exercise \ref*{exercise:blink}}.}{
+\begin{steps}{assignment-blink}
+  \item Open \CourseProject{e01-blink}{e01-blink}.
+  \item Open \CourseProject{e01-blink}{\code{src/main.cpp} or \code{e01_blink.ino}}; starter line numbers match.
+  \item Close Monitor.
+  \item Set \code{VERSION} (starter 1) at line~\sourceline{blink-version} to $N=(P\bmod 5)+2$.
+    \expect{The remainder after dividing $P$ by 5 gives 2–6 pulses after adding 2.}
+  \item Replace \code{PAUSE_MS = 1500} at line~\sourceline{blink-pause} with $1000+100P$\,ms.
+  \item Change \code{Serial.printf} at line~\sourceline{blink-banner} to print \code{E01 pair <P> version <N>} with your numbers.
+  \item Keep \code{PULSE_MS = 200} at line~\sourceline{blink-pulse}.
+  \item Predict $T=2Nt_{\mathrm{pulse}}+t_{\mathrm{pause}}$.
+  \item Save.
+  \item Plug in USB.
+  \deploy
+\end{steps}
 }{
-  \item \textbf{Measure.} With USB connected, measure the supply in DC volts:
-    red on the \mbox{$+$ rail}, black on the \mbox{$-$ rail}. Use it as $U_S$.
-    Save and follow Run. Capture from RST to done; plot both phases.
-    Use \CoursePage{s01-rc-crossing}{the crossing method}
-    at \qty{63.2}{\percent} of $U_S$ to estimate $\tau$ from phase 1.
-  \item \textbf{Explain.} Give the percentage deviation from your prediction.
-    Discuss part tolerance and sample spacing. Mark readings flattened at the ADC limits.
-  \item \textbf{Submit.} \assignmentfiles{Include the raw CSV or log, the SVG plot and your $\tau$ calculation.}
-  \item \textbf{Done when.} The plot shows charge and discharge. Your measured
-    $\tau$ is within \qty{+-20}{\percent} of the prediction and you justify both settings.
-    If the bracket is missing, check units and clipping, then repeat.
+\begin{steps}{assignment-blink}
+  \capturestep
+  \item Press RST.
+  \item Keep the start message and at least four complete groups in the raw log.
+  \item Subtract each group's first \code{on} timestamp from the next group's first \code{on}.
+    \expect{At least three measured periods.}
+  \item Explain in two sentences why the pattern proves which firmware runs more clearly than a steady light.
+  \submitstep
+    \expect{Modified \code{main.cpp} or \code{.ino}, raw log and predicted vs.\ measured periods.}
+\end{steps}
+\begin{donewhen}
+  \criterion Your start message names your pair.
+  \criterion Every logged period is within \qty{+-10}{\milli\second} of your prediction.
+\end{donewhen}
 }
 
-\assignment[\sessionrun]{button}{Build a counter you can trust}{
-  \item \textbf{Goal.} Register every press once while your program keeps running. Repeat \CoursePage{exercise:button}{Exercise \ref*{exercise:button}}.
-  \item \textbf{Change.} If the RC circuit is still in place, discharge it
-    as shown on \CoursePage{s01-floating-button}{the button setup page}.
-    With USB out, build that circuit, add the \CoursePage{s01-pullup}{external pull-up} and
-    \CoursePage{s01-debounce-setup}{GPIO23 LED loop}.
-    In \CourseProject{e04-debounce}{e04-debounce}, edit PlatformIO \code{src/main.cpp}
-    or Arduino \code{e04_debounce.ino}. Edit from the bottom upward
-    to preserve the starter line numbers. Keep \code{STABLE_MS = 20}.
-    \begin{itemize}
-      \item Lines~\sourcerange{debounce-heartbeat}: save the \code{ledHigh} and
-        \code{digitalWrite} statements first. Replace the heartbeat with
-        \code{alive <ms>} timed by \code{ALIVE_MS} and \code{ledSince}.
-        Reuse \texttt{\%lu} and the timestamp cast from line~\sourceline{debounce-count-print}.
-        See \CoursePage{s01-divider-code}{divider timing}.
-      \item Lines~\sourcerange{debounce-low}: paste the two saved LED statements
-        into the \CoursePage{s01-debounce-code}{accepted LOW branch}. Keep the count print.
-      \item Lines~\sourceline{debounce-period}–\sourceline{debounce-blocking}: replace
-        \code{LED_HALF_MS = 500} and \code{BLOCKING_LED = false}
-        with \code{ALIVE_MS} set to $1000 + 100P$\,ms.
-    \end{itemize}
-  \item \textbf{Predict.} Ten presses give ten counts. Predict the \code{alive} interval.
-  \item[] \textbf{Illustrative excerpt for $P=3$.} Count stays unchanged on release.\par
-    \code{600,0,1}\quad\code{1100,1,1}\quad\code{alive 1300}\par
-    \code{1600,0,2}\quad\code{2100,1,2}\quad\code{alive 2600}
+\assignment{divider}{Swap the divider and check the energy budget}
+\assignmentpage{Swap the divider and check the energy budget}{Calculate values first, then compare them with your meter and ESP32 as in \CoursePage{exercise:divider}{Exercise \ref*{exercise:divider}}.}{
+\begin{steps}{assignment-divider}
+  \item Predict $U_{\mathrm{out}}=U_{\mathrm{in}}(10/32)$, about \qty{1.03}{\volt}.
+  \item Predict LED current and resistor power from nominal values before wiring.
+  \item Unplug USB.
+  \item Clear the old divider.
+  \item Rebuild the \CourseTarget{s01-external-led}{LED loop} on A–E; keep both rail jumpers.
+  \item Wire the new divider on F–J.
+    \begin{substeps}
+      \item Connect the \mbox{$+$ rail} to row 10 F–J with an M–M jumper.
+      \item Fit $R_1$ (\qty{22}{\kilo\ohm}) between rows 10 and 15.
+      \item Fit $R_2$ (\qty{10}{\kilo\ohm}) between rows 15 and 20.
+      \item Connect GPIO34 pin to F15 with an M–F jumper.
+      \item Connect row 20 F–J to the \mbox{$-$ rail} with an M–M jumper.
+    \end{substeps}
+\end{steps}
 }{
-  \item \textbf{Measure.} Follow Run with \code{e04-edges} and start capture.
-    Send \code{a}, wait for the armed message, press and release ten times, then send \code{d}.
-    More edges than presses show bounce. Save the dump and close Monitor.
-    Save and follow Run for your counter. Start a new log and press RST.
-    Watch the LED over several \code{alive} intervals. For ten presses, hold and release for half a second each.
-  \item \textbf{Explain.} In a table, match ghost presses, double counts
-    and misses to your hardware or software fixes.
-  \item \textbf{Submit.} \assignmentfiles{Include your modified \code{main.cpp} or \code{.ino}, both serial logs and the table.}
-  \item \textbf{Done when.} The dump shows bounce. The counter log shows
-    ten counts for ten presses and \code{alive} keeps its interval
-    while you press. The LED toggles once per press, and \code{loop()} has no \code{delay()}.
-    If neither dump shows usable bounce, keep both and \mbox{mark Pending}.
+\begin{steps}{assignment-divider}
+  \item Open \CourseProject{e02-divider}{e02-divider}.
+  \item Replace \code{REPORT_MS = 500} with $200+50P$\,ms at
+    line~\sourceline{divider-interval} of \CourseProject{e02-divider}{\code{src/main.cpp} or \code{e02_divider.ino}}.
+  \item Save.
+  \item Plug in USB.
+  \buildstep
+  \uploadstep
+  \capturestep
+  \item Press RST.
+  \item Set DC volts.
+  \item Measure 3V3 with red on the \mbox{$+$ rail}, black on the \mbox{$-$ rail}.
+  \item Measure the tap with red on row 15 F–J, black on the \mbox{$-$ rail}.
+  \item Update your prediction using measured 3V3 as $U_{\mathrm{in}}$.
+  \item Save the capture.
+  \item Close Monitor.
+\end{steps}
+}
+
+\assignmentpage{Swap the divider and check the energy budget (continued)}{Use all three voltage measurements to account for the LED loop.}{
+\begin{steps}{assignment-divider}
+  \item Open \CourseProject{e02-led}{\code{e02-led}}.
+  \item Check line~\sourceline{led-mode} of \CourseProject{e02-led}{\code{src/main.cpp} or \code{e02_led.ino}}.
+    \expect{\code{BLINK_OUTPUT = false}.}
+    \ifnot{Restore \code{BLINK_OUTPUT = false}.}
+  \item Save.
+  \deploy
+  \item Measure the three voltages in DC volts on A–E.
+    \begin{substeps}
+      \item $U_{\mathrm{GPIO}}$: red on row 10, black on the \mbox{$-$ rail}.
+      \item $U_R$: red on row 10, black on row 15.
+      \item $U_{\mathrm{LED}}$: red on row 15, black on row 20.
+    \end{substeps}
+  \item Calculate $I=U_R/R$.
+  \item Calculate $P_R=I^2R$.
+    \expect{About \qty{5}{\milli\watt}.}
+\end{steps}
+}{
+\begin{steps}{assignment-divider}
+  \item Explain the loop residual $\lvert U_{\mathrm{GPIO}}-U_R-U_{\mathrm{LED}}\rvert$.
+  \item Explain ADC minus meter using matching units.
+    \ifnot{For a large difference:
+      \begin{substeps}
+        \item Check the side of row 15.
+        \item Check the shared \mbox{$-$ rail}.
+      \end{substeps}}
+  \item Mark LED values measured only with the meter in the predicted / meter / ADC tables.
+  \submitstep
+\end{steps}
+\begin{donewhen}
+  \criterion Both predicted / meter / ADC tables are complete and have units.
+  \criterion The raw divider log has consecutive timestamps matching \code{REPORT_MS}.
+  \criterion The loop residual is below \qty{0.1}{\volt} or you explain it.
+\end{donewhen}
+}
+
+\assignment{rc}{Predict and measure your own time constant}
+\assignmentpage{Predict and measure your own time constant}{Separate $\tau$ from the sampling interval by modifying \CoursePage{exercise:rc}{Exercise \ref*{exercise:rc}}.}{
+\begin{steps}{assignment-rc}
+  \item Wait for the done line if the RC circuit is powered.
+  \item Set DC volts.
+  \item Check for near \qty{0}{\volt}: red on row 15 A–E, black on the \mbox{$-$ rail}.
+  \item Unplug USB.
+  \item Keep the \qty{100}{\micro\farad} capacitor in its original orientation.
+  \item Build the \CoursePage{s01-rc-wire}{RC circuit} with two \qty{10}{\kilo\ohm} resistors in place of $R$.
+    \begin{substeps}
+      \item Odd $P$: fit one from row 10 to 12 on A–E.
+      \item Odd $P$: fit one from row 12 to 15 on A–E.
+        \expect{\qty{20}{\kilo\ohm} in series.}
+      \item Even $P$: fit both from row 10 to 15 on A–E.
+        \expect{\qty{5}{\kilo\ohm} in parallel.}
+    \end{substeps}
+  \item Predict $\tau=RC$: \qty{2}{\second} for odd $P$ or \qty{0.5}{\second} for even $P$.
+  \item Choose $T_s\leq\tau/10$ for at least ten samples per $\tau$.
+  \item Choose a phase duration of at least $5\tau$.
+  \item Convert both settings to milliseconds.
+\end{steps}
+}{
+\begin{steps}{assignment-rc}
+  \item Open \CourseProject{e03-rc}{e03-rc}.
+  \item Close Monitor.
+  \item Change \code{SAMPLE_MS = 20} on line~\sourceline{rc-sample} of
+    \CourseProject{e03-rc}{\code{src/main.cpp} or \code{e03_rc.ino}} to your sample interval.
+  \item Change \code{PHASE_MS = 6000} on line~\sourceline{rc-phase} to your phase duration.
+  \item Save.
+  \item Plug in USB.
+  \item Measure $U_S$ in DC volts with red on the \mbox{$+$ rail}, black on the \mbox{$-$ rail}.
+  \buildstep
+  \uploadstep
+  \capturestep
+  \item Press RST.
+    \expect{The capture runs from RST to done.}
+\end{steps}
+}
+
+\assignmentpage{Predict and measure your own time constant (continued)}{Use your own phase 1 readings to compare measured and predicted $\tau$.}{
+\begin{steps}{assignment-rc}
+  \item Plot both phases.
+  \item Estimate $\tau$ from phase 1 at \qty{63.2}{\percent} of $U_S$ using \CoursePage{s01-rc-crossing}{the crossing method}.
+    \ifnot{\begin{substeps}
+      \item Check units.
+      \item Check clipping.
+      \item Repeat the capture if the bracket is missing.
+    \end{substeps}}
+  \item Calculate the percentage deviation from your prediction.
+  \item Explain how part tolerance and sample spacing contribute.
+  \item Mark readings flattened at the ADC limits.
+  \item Justify both timing settings.
+  \submitstep
+    \expect{Raw CSV or log, SVG plot and your $\tau$ calculation.}
+\end{steps}
+}{
+\begin{donewhen}
+  \criterion The plot shows charge and discharge.
+  \criterion Measured $\tau$ is within \qty{+-20}{\percent} of the prediction.
+  \criterion Your choice of \code{SAMPLE_MS} is justified.
+  \criterion Your choice of \code{PHASE_MS} is justified.
+\end{donewhen}
+}
+
+\assignment{button}{Build a counter you can trust}
+\assignmentpage{Build a counter you can trust}{Register every press once while your program keeps running, building on \CoursePage{exercise:button}{Exercise \ref*{exercise:button}}.}{
+\begin{steps}{assignment-button}
+  \item Discharge the RC circuit if present, as shown on \CoursePage{s01-floating-button}{the button setup page}.
+  \item Unplug USB.
+  \item Build that button circuit.
+  \item Add the \CoursePage{s01-pullup}{external pull-up}.
+  \item Add the \CoursePage{s01-debounce-setup}{GPIO23 LED loop}.
+  \item Open \CourseProject{e04-debounce}{e04-debounce}.
+  \item Open \CourseProject{e04-debounce}{\code{src/main.cpp} or \code{e04_debounce.ino}}.
+  \item Keep \code{STABLE_MS = 20}.
+\end{steps}
+}{
+\begin{steps}{assignment-button}
+  \item Copy \code{ledHigh} and \code{digitalWrite} at lines~\sourcerange{debounce-heartbeat}, editing from the bottom upward to preserve line numbers.
+  \item Replace the heartbeat with \code{alive <ms>} timed by \code{ALIVE_MS} and \code{ledSince} using \CoursePage{s01-divider-code}{divider timing}.
+  \item Reuse \texttt{\%lu} and the timestamp cast from line~\sourceline{debounce-count-print}.
+  \item Paste the saved statements at lines~\sourcerange{debounce-low} in the \CoursePage{s01-debounce-code}{accepted LOW branch}; keep the count print.
+  \item Replace lines~\sourceline{debounce-period}–\sourceline{debounce-blocking} with \code{ALIVE_MS} set to $1000+100P$\,ms.
+    \expect{This replaces \code{LED_HALF_MS = 500} and \code{BLOCKING_LED = false}.}
+  \item Predict the \code{alive} interval.
+  \item Predict ten counts for ten presses.
+  \item Save the counter.
+\end{steps}
+}
+
+\assignmentpage{Build a counter you can trust (continued)}{Compare raw bounce with the accepted count and independent heartbeat.}{
+\begin{steps}{assignment-button}
+  \item Open \CourseProject{e04-edges}{\code{e04-edges}}.
+  \item Close Monitor.
+  \item Plug in USB.
+  \buildstep
+  \uploadstep
+  \capturestep
+  \item Send \code{a}.
+    \expect{The armed message.}
+  \item Press and release ten times.
+  \item Send \code{d}.
+    \expect{More edges than presses show bounce.}
+    \ifnot{If neither dump shows usable bounce:
+      \begin{substeps}
+        \item Keep both dumps.
+        \item Mark Pending.
+      \end{substeps}}
+  \item Save the dump.
+  \item Close Monitor.
+  \item Open your \CourseProject{e04-debounce}{saved counter}.
+  \buildstep
+  \uploadstep
+  \capturestep
+  \item Press RST.
+\end{steps}
+}{
+\begin{steps}{assignment-button}
+  \item Watch the LED over several \code{alive} intervals.
+  \item Make ten presses with each hold and release lasting half a second.
+    \expect{The count stays unchanged on release.}
+  \item Explain in a table how your hardware or software fixes ghost presses, double counts and misses.
+  \submitstep
+    \expect{Modified \code{main.cpp} or \code{.ino}, both raw logs and your table.}
+\end{steps}
+\textbf{Illustrative excerpt for $P=3$}\par
+\code{600,0,1}\quad\code{1100,1,1}\quad\code{alive 1300}\par
+\code{1600,0,2}\quad\code{2100,1,2}\quad\code{alive 2600}
+\begin{donewhen}
+  \criterion The edge dump shows bounce.
+  \criterion The counter log shows ten counts for ten presses.
+  \criterion \code{alive} keeps its interval during presses.
+  \criterion The LED toggles once per press.
+  \criterion \code{loop()} has no \code{delay()}.
+\end{donewhen}
 }

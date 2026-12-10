@@ -1,0 +1,10 @@
+{
+  "page_budget": 86,
+  "topics": ["adc", "i2c", "spi", "uart"],
+  "interfaces": ["ADC", "DAC", "I2C", "SPI", "UART"],
+  "core_fallback_defaults": {"e07-uart": {"LOOPBACK": "true"}},
+  "arduino_board": "esp32:esp32:esp32",
+  "arduino_core": "2.0.11",
+  "arduino_libraries": ["MFRC522@1.4.12"],
+  "zip_plot": {"project": "e05-adc", "script": "plot-light.py", "sample": "light-example.csv"}
+}

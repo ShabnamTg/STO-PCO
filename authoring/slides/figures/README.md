@@ -86,3 +86,31 @@ RC values suppress every possible bounce or satisfy a particular device's timing
 - **[rc-threshold-crossing](rc-threshold-crossing.tex)** — Calculated fall toward a final level, with the threshold and crossing time marked.
 - **[rc-crossing-example](rc-crossing-example.tex)** — Charge samples and an interpolated crossing from the shipped example CSV.
 - **[session-01-breadboards](session-01-breadboards.tex)** — Bench and exercise views with row, rail, pin and polarity labels.
+
+## Session 2 interface profiles
+
+| Figure in session-02-theory.tex | Topic | Diagram |
+| --- | --- | --- |
+| ADCSamples | ADC | Analogue input and return with a model waveform and marked sample instants |
+| IICProfileBus | I2C | Shared SDA and SCL, one pair of pull-ups, two BH1750 addresses and the SSD1306 address |
+| IICEquivalent | I2C | The same SDA line with one output closed and both outputs open, with receivers inside the two device boxes and shared capacitance outside |
+| SPIProfileBus | SPI | Shared clock and data, three distinct selects, unselected MISO outputs released |
+| UARTDuplexLink | UART | Crossed TX/RX between an ESP32 and one peer, with common GND |
+| UARTSenderLink | UART | GPS TX to ESP32 RX, with common GND and the ESP32 TX unused |
+
+The profile drawings label signals. The comparison headings link to them.
+The Session 2 pin table and exercises show the GPIO mapping and fixture wiring.
+
+The museum's conflicting MISO drivers (p. 22) and the buoy's unreadable
+characters (p. 27) use separate illustrative symptom figures, SPIStory and
+UARTStory.
+
+## Session 2 protocol timing
+
+| Drawing | Slide | Signal and timing model |
+| --- | ---: | --- |
+| IICTransaction | 18 | Aligned SCL and SDA for a two-byte BH1750 read. Shows every bit, START, address ACK, controller ACK and NACK, and STOP. |
+| SPITiming | 24 | Aligned CS, SCK, MOSI and MISO with one byte in each direction and rising-edge samples. |
+| UARTTiming | 29 | The first NMEA character at ESP32 RX, with start and stop levels, LSB-first data and sample centres. |
+
+All three traces represent illustrative logic levels on explicit time axes.

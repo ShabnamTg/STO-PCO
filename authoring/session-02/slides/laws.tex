@@ -1,0 +1,64 @@
+\newcommand{\adclaw}{\lawentry{Ideal ADC step}
+  {q=\frac{U_{\rm span}}{2^{b}},\qquad U_{\rm ideal}\approx kq}
+  {$q$ is in \unit{\volt\per\countunit}, $U_{\rm span}$ in \unit{\volt},
+   $b$ in bits and $k$ in counts. A larger bit depth gives smaller ideal steps.}
+  {\unit{\volt\per\countunit}, \unit{\volt}, bits, counts}}
+\newcommand{\daclaw}{\lawentry{Ideal DAC output}
+  {U_{\rm DAC}=\frac{D\,U_{\rm ref}}{255},\qquad \Delta U=\frac{U_{\rm ref}}{255}}
+  {$D$ is a dimensionless code from 0 to 255. Reference $U_{\rm ref}$,
+   output $U_{\rm DAC}$ and step $\Delta U$ are in \unit{\volt}.
+   Use $U_{\rm ref}\approx U_S$ for the ideal supply model.}
+  {\unit{\volt}, code}}
+\newcommand{\dacloadlaw}{\lawentry{DAC output resistance}
+  {R_{\rm out}=\frac{U_{\rm open}-U_{\rm load}}{I_{\rm load}}}
+  {$R_{\rm out}$ is in \unit{\ohm}. Measure both voltages in \unit{\volt} at
+   the same code. Find $I_{\rm load}$ in \unit{\ampere} from
+   $U_R/R$ across the series resistor.}
+  {\unit{\ohm}, \unit{\volt}, \unit{\ampere}}}
+\DeclareSIUnit{\countunit}{count}
+\DeclareSIUnit{\luxunit}{lx}
+\newcommand{\ldrlaw}{\lawentry{LDR divider}
+  {R_{\rm LDR}=R_{\rm fix}\left(\frac{U_S}{U}-1\right)}
+  {$R$ is in \unit{\ohm} and supply $U_S$ and tap $U$ are in \unit{\volt}.
+   More light lowers $R_{\rm LDR}$ and raises $U$.}
+  {\unit{\ohm}, \unit{\volt}}}
+\newcommand{\lightlaw}{\lawentry{Illustrative LDR model}
+  {R\propto E^{-\gamma},\ R_{\rm fix}\approx\sqrt{R_{\rm dark}R_{\rm bright}}}
+  {$R$ is in \unit{\ohm}, $E$ in \unit{\luxunit} and $\gamma$ is dimensionless.
+   The geometric mean places the two endpoint voltages symmetrically about half the supply.}
+  {\unit{\ohm}, \unit{\luxunit}, $\gamma$ unitless}}
+\newcommand{\spreadlaw}{\lawentry{Averaging independent noise}
+  {\sigma_N=\frac{\sigma}{\sqrt N}}
+  {$\sigma$ and $\sigma_N$ are standard deviations in \unit{\milli\volt}.
+   $N$ is the sample count. Averaging reduces random spread and slows response.}
+  {\unit{\milli\volt}, samples}}
+\newcommand{\indexlaw}{\lawentry{Two-point light index}
+  {L=100\frac{U-U_{\rm dark}}{U_{\rm light}-U_{\rm dark}}}
+  {$L$ is in percent and all voltages use the same unit.
+   The two reference points give \qty{0}{\percent} and \qty{100}{\percent}.}
+  {\unit{\percent}; voltages in \unit{\milli\volt}}}
+\newcommand{\riselaw}{\lawentry{I2C rise time}
+  {t_r\approx 0.85R_pC_b}
+  {$t_r$ is in \unit{\second}, $R_p$ in \unit{\ohm} and $C_b$ in \unit{\farad}.
+   A larger pull-up resistance slows the rise from 30 to 70 percent.}
+  {\unit{\second}, \unit{\ohm}, \unit{\farad}}}
+\newcommand{\lowlaw}{\lawentry{I2C LOW current}
+  {I_{\rm LOW}=\frac{U_S-U_{\rm LOW}}{R_p}}
+  {$I_{\rm LOW}$ is in \unit{\ampere}, voltages in \unit{\volt} and $R_p$
+   in \unit{\ohm}. A stronger pull-up requires the LOW driver to sink more current.}
+  {\unit{\ampere}, \unit{\volt}, \unit{\ohm}}}
+\newcommand{\luxlaw}{\lawentry{BH1750 lux conversion}
+  {E=\frac{\mathrm{raw}}{1.2}\,\unit{\luxunit}}
+  {$\mathrm{raw}$ is the unsigned two-byte result at default sensitivity.
+   The same conversion applies to the two modes used here.}
+  {counts, \unit{\luxunit}}}
+\newcommand{\uartlaw}{\lawentry{UART bit and wire time}
+  {t_{\rm bit}=\frac1B,\qquad t_{\rm wire}=10n\,t_{\rm bit}}
+  {$B$ is in \unit{\baud}, times in \unit{\second} and $n$ counts characters.
+   8N1 transmits ten bits per character without inter-character gaps in this model.}
+  {\unit{\second}, \unit{\baud}, \unit{\character}}}
+\newcommand{\adcrangenote}{%
+  Espressif specifies \qtyrange{150}{2450}{\milli\volt} as the effective
+  measurement range at \qty{12}{\decibel} attenuation on the ESP32, with
+  reduced accuracy above it before saturation near \qty{3.1}{\volt}, so this
+  course uses \qtyrange{200}{2400}{\milli\volt}.}

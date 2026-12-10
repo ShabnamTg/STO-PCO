@@ -2,11 +2,21 @@
 
 Use the ESP32 to connect a circuit, change firmware and measure what happens. Each exercise starts independently. Across six sessions you move from physical signals to networked observations and local control.
 
-1. **[Course introduction](introduction/README.md)** — Start here on your first visit. Read the six-session overview and workshop guide, then set up your fork and local clone.
-2. **[Session index](sessions/README.md)** — Open the Session 1 material or browse the plans for Sessions 2–6. The Session 1 README follows the deck from Parts per pair and the home setup through Topics in Theory, Exercises and Assignments.
+**Goal.** Set up your own working copy and find your session.
+
+1. Open the [course introduction](introduction/README.md) on your first visit.
+2. Read the six-session overview.
+3. Read the workshop guide.
+4. Set up your fork.
+5. Clone your fork.
+6. Open the [session index](sessions/README.md) for Session 1 or the plans for Sessions 2–6.
+
+   → Expect: The Session 1 README follows Parts per pair, home setup, Topics in Theory, Exercises and Assignments in the same order as the deck.
 
 ## Opening the course PDFs
 
-Course PDF links use **jsDelivr**, a public content delivery network that serves copies of the PDFs stored in this GitHub repository. This bypasses GitHub’s slide preview so you can scroll through the whole deck in your browser’s PDF viewer or download it for offline reading.
+**Goal.** Read the whole deck in your PDF viewer or download it for offline use.
 
-The `@main` in each link means it follows the course repository’s main branch. The link stays the same when slides are revised, but jsDelivr may serve a cached copy for several hours after an update.
+1. Open the course PDF link.
+
+   → Expect: **jsDelivr** serves the repository’s PDF directly, bypassing GitHub’s slide preview; the same `@main` link follows the main branch and may serve a cached copy for several hours after an update.

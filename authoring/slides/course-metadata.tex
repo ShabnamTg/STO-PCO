@@ -4,3 +4,15 @@
 \degree[STO]{Special Topic in Interactive Media}
 \semester[WS 2026/27]{Winter Semester 2026/27}
 \newcommand{\SessionOneTitle}{Physical circuits and ESP32 behaviour}
+
+% The native cover labels this field “Pages”. Bind it to the physical page
+% total when the cover footer expands the semester field. Beamer reloads
+% the navigation data while it assembles the title frame.
+\newcommand{\CourseTitlePage}{%
+  \begingroup
+  \let\CourseCoverSemester\insertsemester
+  \renewcommand{\insertsemester}{%
+    \CourseCoverSemester
+    \renewcommand{\inserttotalframenumber}{\insertdocumentendpage}}%
+  \maketitle
+  \endgroup}
