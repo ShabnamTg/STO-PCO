@@ -4,6 +4,7 @@
 - **[All four starters and plot files](session-02-code.zip)** Download projects for either IDE in one archive.
 - **[Plot script](plot-light.py)** Compare two ADC light-step runs with the standard Python 3 library.
 - **[Example CSV](light-example.csv)** Try the script on illustrative data.
+- **[Revisit the voltage divider](../../../virtual-labs/README.md#voltage-dividers)** Keep the supply and R₂ fixed and increase R₁. Watch the middle-node voltage, then predict what your ADC will read as the upper LDR resistance increases.
 
 ## Plot a light step
 

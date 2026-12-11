@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electricity through water: an interactive circuit laboratory</title>
+<meta name="author" content="Volker Christian">
+<meta name="version" content="1.1.0 (10 December 2026)">
+<meta name="copyright" content="© 2026 Volker Christian. Licensed under CC BY-ND 4.0">
+<link rel="license" href="https://creativecommons.org/licenses/by-nd/4.0/">
+<!--
+  Electricity through water: an interactive circuit laboratory
+  Version 1.1.0, 10 December 2026
+  Copyright © 2026 Volker Christian, volker.christian@fh-hagenberg.at
+
+  Licensed under the Creative Commons Attribution-NoDerivatives 4.0 International License (CC BY-ND 4.0).
+  You may copy and redistribute this file in any medium or format, for any purpose, provided that you
+  give appropriate credit, keep this copyright and licence notice, and do not distribute modified versions.
+  Licence text: https://creativecommons.org/licenses/by-nd/4.0/
+-->
+<style>
+:root{
+ --sheet:#e7ecef;--card:#fbfcfc;--ink:#14232e;--muted:#56666f;--rule:#d2dae0;--steel:#2a3843;--accent:#0d5d73;
+ --s1:#1673b8;--s2:#c66519;--s3:#7a52c7;
+ --din:"Bahnschrift","DIN Alternate","DIN 2014","D-DIN","DIN Next","Barlow","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+ --text:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+ --math:"Cambria Math",Cambria,"STIX Two Math","STIX Two Text","Latin Modern Math",Georgia,serif;
+ color-scheme:light;font:16px/1.55 var(--text);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--sheet);color:var(--ink)}
+button,input{font:inherit}
+:focus-visible{outline:3px solid #2b9fc0;outline-offset:2px}
+a{color:inherit}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.hero-in{max-width:1260px;margin:auto;padding:54px 28px 0}
+.hero h1{font:600 clamp(2.4rem,6vw,4.6rem)/.98 var(--din);letter-spacing:-.02em;margin:0 0 18px;max-width:14ch}
+.hero p{max-width:62ch;margin:0 0 8px;color:#c9d6de;font-size:1.06rem}
+.hero-points{max-width:62ch;margin:0;padding-left:1.15em;color:#c9d6de;font-size:1.06rem}
+.hero-points li{margin:0 0 6px;padding-left:.2em}
+.hero-points li::marker{color:#7fa3b6}
+.hero svg{display:block;width:100%;height:auto;margin-top:34px}
+.hero .beads{animation:hflow 2.4s linear infinite}
+@keyframes hflow{to{stroke-dashoffset:-36}}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:#fbfcfcf2;backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1260px;margin:auto;padding:9px 28px;display:flex;align-items:center;gap:22px}
+.scale{flex:0 1 420px;min-width:200px}
+.scale-bar{height:10px;border-radius:2px}
+.scale-ticks{display:flex;justify-content:space-between;font:500 .72rem/1.3 var(--din);color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.bar-key{font-size:.78rem;color:var(--muted);line-height:1.35}
+.bar-key b{color:var(--ink);font-weight:600}
+.bar #present{margin-left:auto}
+#presPos{display:none;font:600 .85rem var(--din);color:var(--muted);white-space:nowrap}
+html.present{font-size:19px}
+.present #presPos{display:inline}
+.present .hero,.present nav,.present .intro,.present .ref,.present .group,.present .lab:not(.current){display:none}
+.present .layout{display:block;max-width:1600px;padding:16px 24px 40px}
+.present .bench{grid-template-columns:minmax(0,1fr) 320px}
+
+/* layout */
+.layout{max-width:1260px;margin:auto;padding:30px 28px 70px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px}
+nav{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+nav a{display:grid;grid-template-columns:28px 1fr;text-decoration:none;padding:6px 10px;border-radius:4px;color:var(--muted);font-size:.86rem;line-height:1.35}
+nav a span{font:600 .86rem var(--din);color:#8b9aa3;font-variant-numeric:tabular-nums}
+.navgroup{font:600 .78rem/1.3 var(--din);color:var(--ink);margin:16px 10px 4px}
+.group{margin:40px 0 16px;padding-left:2px}
+.group h2{font:600 1.5rem/1.15 var(--din);margin:0 0 4px}
+.group p{margin:0;color:var(--muted);max-width:68ch}
+nav a:hover{background:#dfe6ea;color:var(--ink)}
+nav a.on{background:var(--ink);color:#fff}
+nav a.on span{color:#9fb4c1}
+main{min-width:0}
+
+.intro,.lab,.ref{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:28px 30px;margin-bottom:28px}
+.intro h2,.ref h2{font:600 1.7rem/1.15 var(--din);margin:0 0 12px}
+.intro p,.ref p{max-width:72ch}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0 8px}
+.rule{border-top:3px solid var(--ink);padding-top:10px}
+.rule h3{font:600 1.05rem var(--din);margin:0 0 4px}
+.rule p{margin:0;color:var(--muted);font-size:.9rem}
+.rule svg{display:block;width:100%;height:46px;margin-bottom:8px}
+
+/* lab */
+.labhead{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:start}
+.labtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.linkbox{grid-column:1/-1;width:100%;font:.8rem var(--text);padding:5px 8px;border:1px solid var(--rule);border-radius:4px}
+.predict{margin:12px 0 0;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:9px 14px;font-size:.92rem}
+.predict summary{cursor:pointer;list-style:none}
+.predict summary::-webkit-details-marker{display:none}
+.predict .reveal{color:var(--accent);font-weight:600;white-space:nowrap;margin-left:4px}
+.predict[open] .reveal{display:none}
+.predict p{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--rule)}
+.labno{font:600 2.9rem/.9 var(--din);color:#b5c1c8;font-variant-numeric:tabular-nums;min-width:1.2em}
+.lab h2{font:600 clamp(1.5rem,2.6vw,1.95rem)/1.1 var(--din);margin:0 0 4px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--muted);font-size:.95rem;max-width:68ch}
+.eq{margin:18px 0 0;padding:10px 16px;background:#eef2f4;border-left:3px solid var(--ink);font:1.12rem/1.6 var(--math);overflow-x:auto}
+.eq small{display:block;font:.8rem/1.45 var(--text);color:var(--muted);margin-top:2px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:18px;margin-top:18px;align-items:start}
+.scene{border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:#f6f8f9}
+.scene svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--din);font-variant-numeric:tabular-nums}
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stage .pw svg{max-width:460px;margin:0 auto}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.controls{display:flex;flex-direction:column;gap:12px}
+.param{display:block}
+.cap{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:550}
+.cap output{font:600 .92rem var(--din);font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.param input{width:100%;margin:6px 0 0;accent-color:var(--accent)}
+.range{display:flex;justify-content:space-between;font:.7rem var(--din);color:#8a98a1;margin-top:-1px}
+.seg{display:flex;border:1px solid #b7c4cc;border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0}
+.seg button+button{border-left:1px solid #b7c4cc}
+.segcap{font-size:.82rem;font-weight:550;margin-bottom:-6px}
+.seg3{flex-direction:column}
+.seg3 button+button{border-left:0;border-top:1px solid #b7c4cc}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+button{background:#fff;border:1px solid #b7c4cc;color:var(--ink);padding:6px 11px;border-radius:4px;font-size:.8rem;font-weight:600;cursor:pointer;line-height:1.3}
+button:hover{background:#eaf0f3}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.readouts{border-top:2px solid var(--ink);padding-top:6px}
+.ro{display:grid;grid-template-columns:12px 1fr auto 2.7em;gap:0 7px;align-items:baseline;padding:4px 0;border-bottom:1px solid #e3e8eb;font-size:.82rem}
+.ro i{width:10px;height:10px;border-radius:2px;align-self:center;border:1px solid #0002}
+.ro .k{color:var(--muted)}
+.ro .v{font:600 1.02rem var(--din);font-variant-numeric:tabular-nums;text-align:right}
+.ro .u{font:.82rem var(--din);color:var(--muted)}
+.analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px;margin-top:18px}
+figure.card{margin:0;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:12px 14px 8px;min-width:0}
+figcaption{font:600 .88rem var(--din);margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:.74rem;color:var(--muted);margin:2px 0 4px}
+.legend i{display:inline-block;width:18px;border-top:2.5px solid;vertical-align:middle;margin-right:5px}
+.legend i.dash{border-top-style:dashed}
+.pw{position:relative}
+.pw svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;top:4px;pointer-events:none;background:#14232ef2;color:#fff;font:.74rem/1.45 var(--din);font-variant-numeric:tabular-nums;padding:5px 8px;border-radius:3px;white-space:nowrap;z-index:2}
+.tip b{font-weight:600}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.notes{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.notes p{margin:0;font-size:.9rem;max-width:68ch}
+.notes .note{color:var(--muted);font-size:.82rem}
+.notes .practice{grid-column:1/-1;max-width:none;border-left:3px solid var(--accent);background:#eef4f6;padding:9px 14px;border-radius:0 4px 4px 0}
+.notes .practice em{font-style:italic;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:10px 0 18px}
+th,td{text-align:left;border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+th{font:600 .82rem var(--din);color:var(--muted);border-bottom:2px solid var(--ink)}
+.tw{overflow-x:auto}
+footer{font-size:.8rem;color:var(--muted)}
+.limits{margin:0 0 14px;padding-left:1.2em;max-width:76ch}
+.limits li{margin:0 0 6px}
+.limits li::marker{color:var(--muted)}
+
+@media(max-width:1020px){.bench{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
+@media(max-width:860px){.navgroup{display:none}.layout{display:block;padding:16px 12px 40px}nav{position:static;display:flex;overflow-x:auto;gap:4px;margin-bottom:14px;max-height:none}nav a{white-space:nowrap;border:1px solid var(--rule);background:#fff}.intro,.lab,.ref{padding:18px 16px}.rules,.notes{grid-template-columns:1fr}.bar-key{display:none}.hero-in,.bar-in{padding-left:16px;padding-right:16px}}
+@media(max-width:560px){.panel{grid-template-columns:1fr}.labno{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){.hero .beads{animation:none}}
+@media print{.bar,nav,.controls,.pause,.hero svg{display:none!important}.layout{display:block;padding:0}.lab,.intro,.ref{break-inside:avoid;border:0;padding:0}body{background:#fff}.hero{background:#fff;color:#000}.hero p{color:#000}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-in">
+<h1>Electricity through water</h1>
+<ul class="hero-points">
+<li>Circuit laws and electronic components, explained with pumps, restrictions, membranes and valves.</li>
+<li>Every experiment is a live simulation: change a setting and watch pressure and flow respond.</li>
+<li>The page works offline and loads nothing from the network.</li>
+</ul>
+<p style="margin-top:14px;margin-bottom:10px;font-size:.9rem;color:#9fb4c1">Version 1.1.0, 10 December 2026</p>
+<p style="font-size:.9rem;color:#9fb4c1">© 2026 Volker Christian, <a href="mailto:volker.christian@fh-hagenberg.at" style="color:#c9d6de">volker.christian@fh-hagenberg.at</a><br>Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nd/4.0/" style="color:#c9d6de">CC BY-ND 4.0</a>.</p>
+</div>
+<svg viewBox="0 0 1260 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="hero-g" x1="0" x2="1"><stop offset="0" id="hs0"/><stop offset=".5" id="hs1"/><stop offset="1" id="hs2"/></linearGradient></defs>
+<path d="M-20 34H1280" stroke="#05121b" stroke-width="28"/><path d="M-20 34H1280" stroke="url(#hero-g)" stroke-width="20"/>
+<path class="beads" d="M-20 34H1280" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 18" opacity=".9"/>
+<path class="beads" d="M-20 34H1280" stroke="#14232e" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 18"/>
+</svg>
+</header>
+<div class="bar"><div class="bar-in">
+ <div class="scale" aria-label="Fixed pressure color scale from minus ten to plus ten volts equivalent"><div class="scale-bar" id="scalebar"></div><div class="scale-ticks"><span>−10 V</span><span>−5</span><span>0 V reference</span><span>+5</span><span>+10 V</span></div></div>
+ <div class="bar-key"><b>Color</b> is potential (pressure)<br><b>Tracer speed</b> is current, technical direction + → −</div>
+ <span id="presPos" aria-live="polite"></span><button id="present" type="button" aria-pressed="false" title="One experiment at a time, larger text; arrow keys or PageUp/PageDown to move, Esc to leave">Presentation</button><button id="pauseAll" type="button" aria-pressed="false">Pause all</button>
+</div></div>
+<div class="layout"><nav id="nav" aria-label="Experiments"><a href="#intro"><span></span>How to read the models</a></nav><main>
+<section class="intro" id="intro">
+<h2>How to read the models</h2>
+<p>A closed pipe network behaves like an electrical circuit. A pump raises pressure, a restriction dissipates energy, an elastic membrane stores energy in its deformation, and a long column of moving water stores energy in its motion. Three conventions hold for every experiment on this page.</p>
+<div class="rules">
+ <div class="rule"><svg viewBox="0 0 240 46" id="rule1"></svg><h3>Color shows potential</h3><p>Warm water is above the reference, cool water below it, pale gray is the 0 V reference. The scale is the same everywhere on the page and never rescales.</p></div>
+ <div class="rule"><svg viewBox="0 0 240 46" id="rule2"></svg><h3>Tracers show current</h3><p>The beads move with the volumetric flow, always in the technical (conventional) current direction, from + to −, never in the direction of electron flow. Within one experiment the speed scale is fixed, so twice the speed means twice the current.</p></div>
+ <div class="rule"><svg viewBox="0 0 240 46" id="rule3"></svg><h3>Gauges and plots are fixed</h3><p>Every gauge and every plot axis covers the full range of the sliders. Changing an input moves the operating point, never the axes.</p></div>
+</div>
+<p style="color:var(--muted);font-size:.88rem">Pressures are electrical equivalents in volts relative to a chosen reference, not pascals. An open reservoir drawn in an experiment is the hydraulic ground: it holds the reference pressure and can supply or absorb any amount of water. Experiments pause when scrolled out of view; each also has its own pause button. Hover over a plot to read exact values.</p>
+</section>
+<div id="labs"></div>
+<section class="ref" id="ref">
+<h2>From hydraulics to electronics</h2>
+<div class="tw"><table><thead><tr><th>Electrical</th><th>Hydraulic counterpart</th><th>Relation</th></tr></thead><tbody>
+<tr><td>Charge <i>q</i></td><td>Displaced water volume</td><td><i>I</i> = d<i>q</i>/d<i>t</i></td></tr>
+<tr><td>Voltage <i>U</i></td><td>Pressure difference</td><td><i>P</i> = <i>U I</i></td></tr>
+<tr><td>Resistance <i>R</i></td><td>Flow restriction (laminar)</td><td><i>U</i> = <i>R I</i></td></tr>
+<tr><td>Junction rule</td><td>Conservation of volume</td><td>Σ<i>I</i> = 0</td></tr>
+<tr><td>Loop rule</td><td>Pressure balance around a loop</td><td>Σ<i>U</i> = 0</td></tr>
+<tr><td>Capacitance <i>C</i></td><td>Elastic membrane between two chambers</td><td><i>I</i> = <i>C</i> d<i>U</i>/d<i>t</i></td></tr>
+<tr><td>Inductance <i>L</i></td><td>Inertance of a long water column</td><td><i>U</i> = <i>L</i> d<i>I</i>/d<i>t</i></td></tr>
+<tr><td>Diode</td><td>Spring-loaded check valve</td><td><i>I</i> = <i>I</i><sub>S</sub>(e<sup><i>U</i>/<i>nU</i><sub>T</sub></sup> − 1)</td></tr>
+<tr><td>Zener diode</td><td>Check valve with a stiff relief spring</td><td><i>U</i><sub>Z</sub> ≈ const. in breakdown</td></tr>
+<tr><td>BJT</td><td>Flow-operated valve with gain</td><td><i>I</i><sub>C</sub> ≈ β<i>I</i><sub>B</sub>, <i>I</i><sub>E</sub> = <i>I</i><sub>C</sub> + <i>I</i><sub>B</sub></td></tr>
+<tr><td>JFET</td><td>Soft channel squeezed by a swelling gate liner</td><td><i>I</i><sub>D</sub> = <i>I</i><sub>DSS</sub>(1 − <i>U</i><sub>GS</sub>/<i>U</i><sub>P</sub>)²</td></tr>
+<tr><td>Depletion MOSFET</td><td>Pressure-operated gate valve, normally open</td><td>n: <i>U</i><sub>th</sub> &lt; 0, p: <i>U</i><sub>th</sub> &gt; 0</td></tr>
+<tr><td>Enhancement MOSFET</td><td>Pressure-operated gate valve, normally closed</td><td>n: <i>U</i><sub>th</sub> &gt; 0, p: <i>U</i><sub>th</sub> &lt; 0</td></tr>
+<tr><td>Freewheeling diode</td><td>Bypass check valve across a long water column</td><td><i>U</i><sub>DS</sub> = <i>U</i> + <i>U</i><sub>F</sub> at switch-off</td></tr>
+<tr><td>Low-pass filter</td><td>Restriction feeding a membrane, driven back and forth</td><td><i>f</i><sub>c</sub> = 1/(2π<i>RC</i>)</td></tr>
+<tr><td>Gain in decibels <i>G</i></td><td>Ratio of output to input pressure amplitude, on a logarithmic scale</td><td><i>G</i> = 20 log<sub>10</sub>(<i>Û</i><sub>out</sub>/<i>Û</i><sub>in</sub>) dB; −3 dB ≙ 0.71, −20 dB ≙ 0.1</td></tr>
+</tbody></table></div>
+<h3 style="font:600 1.1rem var(--din);margin:0 0 6px">Where the analogy ends</h3>
+<ul class="limits">
+<li><b>Laminar flow only.</b> Hydraulic resistance is linear only for laminar flow. In turbulent flow the pressure drop grows roughly with the square of the flow.</li>
+<li><b>Lumped elements.</b> Real pipes have inertia and compliance distributed along their whole length. Here each effect sits in one element, and Kirchhoff’s laws are applied to these lumped elements.</li>
+<li><b>No pressure waves.</b> Suddenly blocking a flow causes water hammer, the counterpart of an inductive voltage spike. The models do not simulate pressure or voltage waves.</li>
+<li><b>Signal speed.</b> Electrical energy travels in the electromagnetic field around the conductors. The slow drift of electrons is not the speed of a signal.</li>
+<li><b>Relative pressures.</b> All pressures are measured against a chosen reference, so negative values are allowed. Real water cannot be pulled below vacuum without cavitation.</li>
+<li><b>Behavior, not physics.</b> The valves explain how components behave in a circuit, not the semiconductor physics inside them: there are no charge carriers, holes or doping in the models.</li>
+<li><b>p-channel and PNP.</b> Their flows run opposite to the n-channel and NPN devices because the technical current direction reverses. This says nothing about holes or electrons as carriers.</li>
+<li><b>Constant β.</b> The BJT is steered by its base current, <i>I</i><sub>C</sub> = β<i>I</i><sub>B</sub>; <i>U</i><sub>BE</sub> ≈ 0.7 V follows from the base current through the base-emitter diode. β is taken as constant here; in real transistors it varies with collector current and temperature.</li>
+<li><b>MOSFET gate.</b> The gate draws no current here; a real gate briefly draws current while its capacitance charges.</li>
+<li><b>JFET liner.</b> The swelling liner stands for the depletion layer of the gate junction. It is an analogy, not a fluid mechanism.</li>
+</ul>
+<h3 style="font:600 1.1rem var(--din);margin:18px 0 6px">Hydraulic counterparts of C and L</h3>
+<ul class="limits">
+<li><b>Compliance</b> of a linear membrane: <i>C</i><sub>h</sub> = Δ<i>V</i>/Δ<i>p</i>, stored energy ½<i>C</i><sub>h</sub>Δ<i>p</i>².</li>
+<li><b>Inertance</b> of an ideal water column: <i>L</i><sub>h</sub> = ρ<i>l</i>/<i>A</i>, stored energy ½<i>L</i><sub>h</sub><i>Q</i>².</li>
+</ul>
+<h3 style="font:600 1.1rem var(--din);margin:18px 0 6px">Changelog</h3>
+<ul class="limits">
+<li><b>1.1.0, 10 December 2026.</b> New group E, transistor circuits: E1 switching a coil with and without a freewheeling diode, E2 an LED driven by a BJT from a microcontroller pin, E3 an emitter stage linearized by negative feedback, E4 an amplifier for a sine signal whose gain is set by R<sub>C</sub>/R<sub>E</sub>. New group F, alternating current: F1 RC low-pass filter with oscilloscope and Bode diagram. Every experiment has a “Predict first” question with a hidden answer, a “Copy link” button that creates a link opening the experiment with its current settings, and a “Defaults” button. Presentation mode: one experiment at a time with larger text, moved with the arrow keys or PageUp/PageDown.</li>
+<li><b>1.0.0, 10 December 2026.</b> First published version: 16 experiments in four groups (A DC circuits, B storing energy and time behavior, C diodes, D transistors), each with a hydraulic model, equivalent circuit, plots on fixed axes and an “In practice” note.</li>
+</ul>
+<footer><p style="margin:0 0 4px">Version 1.1.0, 10 December 2026.</p><p style="margin:0 0 4px">Self-contained lecture laboratory. SVG graphics and JavaScript numerical models, no external assets or network requests.</p><p style="margin:0;color:var(--ink)">Copyright © 2026 Volker Christian, <a href="mailto:volker.christian@fh-hagenberg.at">volker.christian@fh-hagenberg.at</a>.</p><p style="margin:4px 0 0">This work is licensed under the <a rel="license" href="https://creativecommons.org/licenses/by-nd/4.0/">Creative Commons Attribution-NoDerivatives 4.0 International License (CC BY-ND 4.0)</a>. You may copy and share it in unchanged form for any purpose, provided you credit the author and keep this notice. Modified versions may not be distributed.</p></footer>
+</section>
+</main></div>
+<noscript><p style="padding:20px">JavaScript must be enabled to run the experiments.</p></noscript>
+<script>
+'use strict';
+/* ---------- basics ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const IRED='#d42b2b',UBLUE='#1f5fbf',INK='#14232e',MUTED='#5b6b77',CASE='#2a3843',GRID='#e5ebee',S1='#1673b8',S2='#c66519',S3='#7a52c7',FAINT='#b3bec5';
+const $=(q,r=document)=>r.querySelector(q);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function S(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,cls,parent,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;if(parent)parent.appendChild(e);return e}
+const fmt=(v,d=2)=>{if(!Number.isFinite(v))return '—';if(Math.abs(v)<.5*10**-d)v=0;return v.toFixed(d).replace('-','−')};
+const setT=(e,s)=>{if(e.textContent!==s)e.textContent=s};
+const setA=(e,k,v)=>{v=String(v);if(e.getAttribute(k)!==v)e.setAttribute(k,v)};
+const dec=st=>Number.isInteger(+st.toFixed(6))?0:Number.isInteger(+(st*10).toFixed(6))?1:2;
+const range=(a,b,n=160)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+const curve=(a,b,fn,n)=>range(a,b,n).map(x=>[x,fn(x)]);
+
+/* fixed diverging potential scale, -10 ... +10 V, neutral at the reference */
+const CMAP=[[-10,[24,72,170]],[-6,[70,123,214]],[-2.5,[160,188,232]],[0,[222,227,231]],[2.5,[244,196,160]],[6,[230,121,72]],[10,[183,38,30]]];
+function col(v){v=clamp(+v||0,-10,10);for(let i=1;i<CMAP.length;i++)if(v<=CMAP[i][0]){const[a,ca]=CMAP[i-1],[b,cb]=CMAP[i],t=(v-a)/(b-a);return `rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)).join(',')})`}return 'rgb(183,38,30)'}
+const cssScale=()=>'linear-gradient(90deg,'+range(-10,10,20).map(v=>`${col(v)} ${(v+10)*5}%`).join(',')+')';
+
+/* ---------- hydraulic scene toolkit ---------- */
+class Scene{
+ constructor(svg,key){this.svg=svg;this.key=key;this.n=0;const d=this.defs=S('defs',null,svg);
+  const gp=S('pattern',{id:key+'-grid',width:20,height:20,patternUnits:'userSpaceOnUse'},d);S('path',{d:'M20 0H0V20',fill:'none',stroke:'#e1e7eb','stroke-width':1},gp);
+  const pp=S('pattern',{id:key+'-por',width:7,height:7,patternUnits:'userSpaceOnUse'},d);S('circle',{cx:2,cy:2,r:1.15,fill:INK,opacity:.5},pp);S('circle',{cx:5.5,cy:5.2,r:.95,fill:INK,opacity:.4},pp);
+  const hp=S('pattern',{id:key+'-hatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);S('path',{d:'M0 0V6',stroke:INK,'stroke-width':1.3,opacity:.4},hp);
+  S('rect',{width:'100%',height:'100%',fill:'#f6f8f9'},svg);S('rect',{width:'100%',height:'100%',fill:`url(#${key}-grid)`},svg);
+  for(const n of ['case','water','bead','comp','text'])this['L'+n]=S('g',null,svg);
+ }
+ id(p){return `${this.key}-${p}${this.n++}`}
+ text(x,y,s,o={}){const e=S('text',{x,y,'font-size':((o.size||12.5)*1.2).toFixed(1),'text-anchor':o.anchor||'middle','font-weight':o.weight||500,fill:o.fill||INK},this.Ltext);e.textContent=s;return e}
+ hgrad(x1,x2,y){const id=this.id('hg'),g=S('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1,y1:y,x2,y2:y},this.defs);const stops=[0,.25,.5,.75,1].map(o=>S('stop',{offset:o},g));return{url:`url(#${id})`,set:(a,b)=>stops.forEach((s,i)=>setA(s,'stop-color',col(a+(b-a)*i/4)))}}
+}
+class Pipe{
+ constructor(sc,pts,o={}){this.sc=sc;this.speed=o.speed??10;this.off=0;this.w=-1;this.a=pts[0];this.b=pts.at(-1);
+  const d=this.path(pts),com={d,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+  if(!o.bare){this.case=S('path',{...com,stroke:CASE},sc.Lcase);this.water=S('path',{...com,stroke:col(0)},sc.Lwater)}
+  this.halo=S('path',{...com,stroke:'#fff',opacity:.92},sc.Lbead);this.core=S('path',{...com,stroke:INK},sc.Lbead);
+  this.setWidth(o.w??16)}
+ path(pts){return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}
+ reroute(pts){const d=this.path(pts);setA(this.halo,'d',d);setA(this.core,'d',d)}
+ setWidth(w){if(w===this.w)return;this.w=w;if(this.case){setA(this.case,'stroke-width',w+6);setA(this.water,'stroke-width',w)}
+  const b=clamp(w*.3,2,4.2);this.gap=Math.round(Math.max(13,b*4));setA(this.halo,'stroke-width',(b+2.4).toFixed(2));setA(this.core,'stroke-width',b.toFixed(2));
+  for(const e of [this.halo,this.core])setA(e,'stroke-dasharray',`0 ${this.gap}`)}
+ set(p0,p1=p0){if(!this.water)return;if(Math.abs(p0-p1)<1e-4){setA(this.water,'stroke',col(p0));return}
+  if(!this.grad){const id=this.sc.id('g'),g=S('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:this.a[0],y1:this.a[1],x2:this.b[0],y2:this.b[1]},this.sc.defs);this.stops=[0,.25,.5,.75,1].map(o=>S('stop',{offset:o},g));this.gurl=`url(#${id})`}
+  this.stops.forEach((s,i)=>setA(s,'stop-color',col(p0+(p1-p0)*i/4)));setA(this.water,'stroke',this.gurl)}
+ flow(q,dt){const on=Math.abs(q)>1e-6;setA(this.halo,'visibility',on?'visible':'hidden');setA(this.core,'visibility',on?'visible':'hidden');if(!on||!dt)return;
+  this.off=((this.off-q*this.speed*dt)%this.gap+this.gap)%this.gap;const o=this.off.toFixed(2);this.halo.setAttribute('stroke-dashoffset',o);this.core.setAttribute('stroke-dashoffset',o)}
+}
+class Resistor{
+ constructor(sc,x1,x2,y,o={}){this.rmin=o.rmin??1;this.y=y;this.pipe=new Pipe(sc,[[x1,y],[x2,y]],{speed:o.speed,w:14});
+  const lo=Math.min(x1,x2),hi=Math.max(x1,x2);
+  this.tex=S('rect',{x:lo+6,width:hi-lo-12,fill:`url(#${sc.key}-por)`},sc.Lwater);
+  for(const x of [lo,hi])S('rect',{x:x-4,y:y-17,width:8,height:34,rx:2,fill:CASE},sc.Lcomp);
+  this.lbl=sc.text((lo+hi)/2,o.above?y-44:o.below?y+32:y-25,'',{weight:600});this.drop=sc.text((lo+hi)/2,o.above?y-26:o.below?y+48:y+38,'',{size:11.5,fill:MUTED})}
+ set(r,p0,p1,q,dt,name='R',unit='Ω'){const w=Math.round(clamp(15*Math.pow(this.rmin/r,.45),3.5,15)*2)/2;this.pipe.setWidth(w);setA(this.tex,'y',this.y-w/2);setA(this.tex,'height',w);
+  this.pipe.set(p0,p1);this.pipe.flow(q,dt);setT(this.lbl,`${name} ${fmt(r,1)} ${unit}`);setT(this.drop,`drop ${fmt(p0-p1)} V`)}
+}
+class Pump{
+ constructor(sc,x,y,o={}){this.speed=(o.speed??10)*2.2;this.a=0;
+  const g=S('g',{transform:`translate(${x} ${y}) rotate(${o.rot||0})`},sc.Lcomp);
+  S('circle',{r:23,fill:CASE},g);S('circle',{r:18.5,fill:'#eef2f4'},g);
+  this.imp=S('g',null,g);for(let i=0;i<4;i++)S('path',{d:'M0 0C5 -5 11 -9 15.5 -8',stroke:INK,'stroke-width':2.6,fill:'none','stroke-linecap':'round',transform:`rotate(${i*90})`},this.imp);
+  S('circle',{r:3.6,fill:INK},g);S('path',{d:'M-6 -27.5L0 -33L6 -27.5',fill:'none',stroke:'#fff','stroke-width':2,'stroke-linecap':'round'},g)}
+ set(q,dt){if(dt&&q){this.a=(this.a+q*this.speed*dt)%360;this.imp.setAttribute('transform',`rotate(${this.a.toFixed(1)})`)}}
+}
+class Gauge{
+ constructor(sc,x,yPipe,yDial,o={}){const up=yDial<yPipe;S('path',{d:`M${x} ${yPipe}V${yDial+(up?16:-16)}`,stroke:CASE,'stroke-width':5},sc.Lcase);
+  const g=S('g',{transform:`translate(${x} ${yDial}) scale(1.15)`},sc.Lcomp),pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(2)).join(' ');
+  S('circle',{r:17.5,fill:'#fff',stroke:CASE,'stroke-width':2.5},g);
+  for(let i=0;i<10;i++){const a0=-135+27*i;S('path',{d:`M${pt(a0,13.2)}A13.2 13.2 0 0 1 ${pt(a0+27,13.2)}`,stroke:col(-9+2*i),'stroke-width':3.4,fill:'none'},g)}
+  S('path',{d:'M0 -16V-10.5',stroke:INK,'stroke-width':1.5},g);
+  this.n=S('path',{d:'M0 3.5V-12.5',stroke:INK,'stroke-width':2.1,'stroke-linecap':'round'},g);S('circle',{r:2.7,fill:INK},g);
+  const side=o.side||'right',tx=side==='right'?x+27:x-27,an=side==='right'?'start':'end';
+  this.t=sc.text(tx,yDial+9,'',{size:12.5,weight:600,anchor:an});if(o.label)sc.text(tx,yDial-8,o.label,{size:10.5,fill:MUTED,anchor:an})}
+ set(v){setA(this.n,'transform',`rotate(${(clamp(v,-10.5,10.5)*13.5).toFixed(1)})`);setT(this.t,`${fmt(v)} V`)}
+}
+class Membrane{
+ constructor(sc,x1,x2,y,h){Object.assign(this,{x1,x2,y,mid:(x1+x2)/2,t:y-h/2,b:y+h/2,max:(x2-x1)*.36});
+  S('rect',{x:x1-5,y:this.t-5,width:x2-x1+10,height:h+10,rx:10,fill:CASE},sc.Lcase);
+  this.L=S('path',null,sc.Lwater);this.R=S('path',null,sc.Lwater);
+  this.m=S('path',{fill:'none',stroke:'#0e171d','stroke-width':5,'stroke-linecap':'round'},sc.Lcomp);
+  for(const yy of [this.t-6,this.b-3])S('rect',{x:this.mid-8,y:yy,width:16,height:9,rx:2,fill:CASE},sc.Lcomp)}
+ set(pl,pr,frac){const c=(this.mid+2*clamp(frac,-1,1)*this.max).toFixed(1),{x1,x2,y,mid,t,b}=this;
+  setA(this.L,'d',`M${x1} ${t}H${mid}Q${c} ${y} ${mid} ${b}H${x1}Z`);setA(this.R,'d',`M${mid} ${t}H${x2}V${b}H${mid}Q${c} ${y} ${mid} ${t}Z`);
+  setA(this.m,'d',`M${mid} ${t}Q${c} ${y} ${mid} ${b}`);setA(this.L,'fill',col(pl));setA(this.R,'fill',col(pr))}
+}
+function tank(sc,x,yb,o={}){const w=o.w||46,h=o.h||46,lvl=o.lvl||.74;
+ S('rect',{x:x-w/2+2,y:yb-h*lvl,width:w-4,height:h*lvl-2,fill:col(0)},sc.Lwater);
+ S('path',{d:`M${x-w/2} ${yb-h}V${yb}H${x+w/2}V${yb-h}`,stroke:CASE,'stroke-width':5,fill:'none','stroke-linejoin':'round'},sc.Lcomp);
+ S('path',{d:`M${x-w/2+6} ${yb-h*lvl}h${w-12}`,stroke:'#fff','stroke-width':1.5,opacity:.8},sc.Lcomp);
+ if(o.label)sc.text(x,yb+16,o.label,{size:10.5,fill:MUTED})}
+const meander=(x1,x2,y,A,step)=>{const p=[[x1,y],[x1+14,y]];let x=x1+14,s=1;while(x+step<=x2-14){p.push([x,y-s*A],[x+step,y-s*A]);x+=step;s=-s}p.push([x,y],[x2,y]);return p};
+const zig=(x,y1,y2,n=7,a=9)=>{let d=`M${x} ${y1}`;for(let i=1;i<=n;i++){const y=y1+(y2-y1)*(i-.5)/n;d+=`L${x+(i%2?a:-a)} ${y.toFixed(1)}`}return d+`L${x} ${y2}`};
+const hzig=(x1,x2,y,n=8,a=8)=>{let d=`M${x1} ${y}`;for(let i=1;i<=n;i++){const x=x1+(x2-x1)*(i-.5)/n;d+=`L${x.toFixed(1)} ${y+(i%2?a:-a)}`}return d+`L${x2} ${y}`};
+function pumpLabel(sc,x,y,name,anchor='start'){return[sc.text(x,y,name,{size:11,fill:MUTED,anchor}),sc.text(x,y+15,'',{weight:600,anchor})]}
+/* gate valve used by MOSFET and BJT models: block slides into a 30 px channel */
+class GateValve{
+ constructor(sc,cx,y,top,speed){Object.assign(this,{cx,y});const x1=cx-50,x2=cx+50;
+  S('rect',{x:cx-16,y:top,width:32,height:y-top,fill:CASE},sc.Lcase);S('rect',{x:x1,y:y-19,width:100,height:38,rx:5,fill:CASE},sc.Lcase);
+  S('rect',{x:cx-12,y:top+2,width:24,height:y-top-16,fill:'#cfd7dc'},sc.Lcase);
+  this.g=sc.hgrad(x1,x2,y);S('rect',{x:x1,y:y-15,width:100,height:30,fill:this.g.url},sc.Lwater);
+  this.beads=new Pipe(sc,[[x1,y],[x2,y]],{bare:true,speed,w:10});
+  this.block=S('rect',{x:cx-11,width:22,height:34,rx:2,fill:'#66747e',stroke:CASE,'stroke-width':1.5},sc.Lcomp)}
+ set(pd,ps,gap,q,dt){const bot=this.y+15-gap;setA(this.block,'y',(bot-34).toFixed(1));this.g.set(pd,ps);
+  const w=Math.max(2,gap*.75);this.beads.setWidth(Math.round(w*2)/2);const yy=this.y+15-gap/2;this.beads.reroute([[this.cx-50,this.y],[this.cx-22,yy],[this.cx+22,yy],[this.cx+50,this.y]]);this.beads.flow(gap>.5?q:0,dt)}
+}
+
+/* ---------- schematic toolkit (IEC symbols) ---------- */
+class Sch{
+ constructor(fig,ht=214){this.svg=S('svg',{viewBox:`0 0 520 ${ht}`,role:'img','aria-label':'Equivalent circuit'},H('div','pw',fig));
+  this.g=S('g',{fill:'none',stroke:INK,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},this.svg);this.tg=S('g',null,this.svg)}
+ w(d){S('path',{d},this.g);return this}
+ t(x,y,s,o={}){const e=S('text',{x,y,'font-size':((o.size||12.5)*1.08).toFixed(1),'text-anchor':o.anchor||'middle','font-weight':o.weight||500,fill:o.fill||INK},this.tg);e.textContent=s;return e}
+ R(x,y,v){S('rect',v?{x:x-7,y:y-22,width:14,height:44,fill:'#fff'}:{x:x-22,y:y-7,width:44,height:14,fill:'#fff'},this.g);return this}
+ C(x,y){S('path',{d:`M${x-5} ${y-15}V${y+15}M${x+5} ${y-15}V${y+15}`,'stroke-width':3},this.g);return this}
+ L(x,y){let d=`M${x-24} ${y}`;for(let i=0;i<4;i++)d+=`a6 6 0 0 1 12 0`;S('path',{d,'stroke-width':2.2},this.g);return this}
+ V(x,y,name){S('circle',{cx:x,cy:y,r:22,fill:'#fff'},this.g);this.t(x,y-5,'+',{size:15});this.t(x,y+16,'−',{size:15});this.va(x+32,y-16,x+32,y+16);this.t(x-30,y-4,name,{anchor:'end',size:13,weight:600,fill:UBLUE});return this.t(x-30,y+13,'',{anchor:'end',size:12,fill:UBLUE})}
+ va(x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),h=(d)=>`${(x2+7*Math.cos(a+d)).toFixed(1)} ${(y2+7*Math.sin(a+d)).toFixed(1)}`;S('path',{d:`M${x1} ${y1}L${x2} ${y2}M${h(2.6)}L${x2} ${y2}L${h(-2.6)}`,stroke:UBLUE,'stroke-width':2,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},this.svg);return this}
+ Isrc(x,y,name,down){S('circle',{cx:x,cy:y,r:22,fill:'#fff'},this.g);S('path',{d:down?`M${x} ${y-12}V${y+12}M${x-5} ${y+6}L${x} ${y+12}L${x+5} ${y+6}`:`M${x} ${y+12}V${y-12}M${x-5} ${y-6}L${x} ${y-12}L${x+5} ${y-6}`,stroke:IRED},this.g);this.t(x-30,y-4,name,{anchor:'end',size:13,weight:600,fill:IRED});return this.t(x-30,y+13,'',{anchor:'end',size:12,fill:IRED})}
+ gnd(x,y){S('path',{d:`M${x} ${y}v8M${x-12} ${y+8}h24M${x-8} ${y+13}h16M${x-4} ${y+18}h8`},this.g);return this}
+ dot(x,y){S('circle',{cx:x,cy:y,r:3.4,fill:INK,stroke:'none'},this.g);return this}
+ D(x,y){S('path',{d:`M${x-10} ${y-11}L${x+10} ${y}L${x-10} ${y+11}Z`,fill:INK},this.g);S('path',{d:`M${x+10} ${y-12}V${y+12}`,'stroke-width':2.6},this.g);return this}
+ arrow(x,y,label,color=IRED,rot=0){const g=S('g',{transform:`translate(${x} ${y}) rotate(${rot})`},this.svg);S('path',{d:'M-11 0H9M3 -5L9 0L3 5',stroke:color,'stroke-width':2.2,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},g);if(label)this.t(x,y-9,label,{fill:color,size:12,weight:600});return{set:s=>setA(g,'transform',`translate(${x} ${y}) rotate(${rot}) scale(${s<0?-1:1} 1)`),g}}
+}
+
+/* ---------- plotting with fixed axes ---------- */
+function card(host,title){const f=H('figure','card',host);H('figcaption','',f,title);return f}
+class Plot{
+ constructor(fig,o){this.o=o;const W=this.W=460,Ht=this.H=o.h||230,m=this.m={l:o.ml||50,r:14,t:10,b:o.noXlabel?14:42};
+  if(o.legend)this.leg=H('div','legend',fig);
+  const wrap=H('div','pw',fig);this.svg=S('svg',{viewBox:`0 0 ${W} ${Ht}`,role:'img','aria-label':o.aria||''},wrap);this.tip=H('div','tip',wrap);this.tip.hidden=true;
+  const X=o.x,Y=o.y;this.sx=v=>m.l+(v-X.min)/(X.max-X.min)*(W-m.l-m.r);this.sy=v=>Ht-m.b-(v-Y.min)/(Y.max-Y.min)*(Ht-m.t-m.b);
+  const ax=S('g',null,this.svg),T=(x,y,s,a='middle',fill=MUTED,size=11.5)=>{const e=S('text',{x,y,'font-size':size,'text-anchor':a,fill},ax);e.textContent=s;return e};
+  const ticks=(A)=>A.labels||range(A.min,A.max,Math.round((A.max-A.min)/A.step)).map(v=>[v,fmt(v,dec(A.step))]);
+  for(const[v,s]of ticks(X)){const x=this.sx(v);if(X.grid!==false)S('path',{d:`M${x} ${m.t}V${Ht-m.b}`,stroke:GRID},ax);if(!o.noXticks)T(x,Ht-m.b+15,s)}
+  for(const[v,s]of ticks(Y)){const y=this.sy(v);if(Y.grid!==false)S('path',{d:`M${m.l} ${y}H${W-m.r}`,stroke:v===0&&Y.min<0?'#b8c3ca':GRID},ax);T(m.l-6,y+3.5,s,'end',o.ylabelColor||MUTED)}
+  if(X.min<0&&X.max>0)S('path',{d:`M${this.sx(0)} ${m.t}V${Ht-m.b}`,stroke:'#b8c3ca'},ax);
+  S('path',{d:`M${m.l} ${m.t}V${Ht-m.b}H${W-m.r}`,stroke:'#8d9ba4','stroke-width':1.2,fill:'none'},ax);
+  if(!o.noXlabel)T((m.l+W-m.r)/2,Ht-6,X.label,'middle',MUTED,12);
+  if(Y.label){const e=T(12,(m.t+Ht-m.b)/2,Y.label,'middle',MUTED,12);e.setAttribute('transform',`rotate(-90 12 ${(m.t+Ht-m.b)/2})`)}
+  const cid=`clip${Plot.n=(Plot.n||0)+1}`;S('rect',{x:m.l,y:m.t-2,width:W-m.l-m.r,height:Ht-m.t-m.b+4},S('clipPath',{id:cid},this.svg));
+  this.g=S('g',{'clip-path':`url(#${cid})`},this.svg);this.top=S('g',null,this.svg);this.series=[];
+  this.cross=S('path',{stroke:'#8d9ba4','stroke-dasharray':'3 3',visibility:'hidden'},this.svg);
+  this.svg.addEventListener('pointermove',e=>this.hover(e));this.svg.addEventListener('pointerleave',()=>{this.tip.hidden=true;setA(this.cross,'visibility','hidden')})}
+ line(name,o={}){const s={name,color:o.color||S1,hover:o.hover!==false,data:[],el:S('path',{fill:'none',stroke:o.color||S1,'stroke-width':o.width||2.2,'stroke-linejoin':'round','stroke-linecap':'round',...(o.dash?{'stroke-dasharray':'6 4'}:{}),...(o.opacity?{opacity:o.opacity}:{})},this.g)};
+  s.set=pts=>{s.data=pts;setA(s.el,'d',pts.map((p,i)=>(i?'L':'M')+this.sx(p[0]).toFixed(1)+' '+this.sy(p[1]).toFixed(1)).join(''))};
+  this.series.push(s);if(this.leg&&o.legend!==false)H('span','',this.leg,`<i class="${o.dash?'dash':''}" style="border-top-color:${s.color}"></i>${name}`);return s}
+ dot(color=S1,r=5.2){const e=S('circle',{r,fill:color,stroke:'#fff','stroke-width':2,visibility:'hidden'},this.top);return{set:(x,y)=>{const ok=Number.isFinite(x)&&Number.isFinite(y)&&y>=this.o.y.min-1e-9&&y<=this.o.y.max+1e-9&&x>=this.o.x.min-1e-9&&x<=this.o.x.max+1e-9;setA(e,'visibility',ok?'visible':'hidden');if(ok){setA(e,'cx',this.sx(x).toFixed(1));setA(e,'cy',this.sy(y).toFixed(1))}}}}
+ label(o={}){const e=S('text',{'font-size':(o.size||10.5)*1.12,fill:o.fill||MUTED,'text-anchor':o.anchor||'start'},o.top?this.top:this.g);return{set:(x,y,s,dx=0,dy=0)=>{setA(e,'x',(this.sx(x)+dx).toFixed(1));setA(e,'y',(this.sy(y)+dy).toFixed(1));setT(e,s)},e}}
+ hover(e){const r=this.svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*this.W,{m,W,o}=this;
+  if(px<m.l||px>W-m.r){this.tip.hidden=true;setA(this.cross,'visibility','hidden');return}
+  const xv=o.x.min+(px-m.l)/(W-m.l-m.r)*(o.x.max-o.x.min),dx=o.x.step<1?2:1,dy=(o.y.max-o.y.min)>=200?0:(o.y.max-o.y.min)>=20?1:2;
+  const rows=this.series.filter(s=>s.hover).map(s=>[s,interp(s.data,xv)]).filter(r=>r[1]!==null);
+  if(!rows.length){this.tip.hidden=true;return}
+  setA(this.cross,'d',`M${px.toFixed(1)} ${m.t}V${this.H-m.b}`);setA(this.cross,'visibility','visible');
+  this.tip.innerHTML=`<b>${o.x.short||o.x.label} ${o.x.tip?o.x.tip(xv):fmt(xv,dx)} ${o.x.unit||''}</b>`+rows.map(([s,v])=>`<br><i style="background:${s.color}"></i>${s.name}: ${fmt(v,dy)} ${o.y.unit||''}`).join('');
+  this.tip.hidden=false;const f=px/W;this.tip.style.left=f<.55?`calc(${f*100}% + 12px)`:'';this.tip.style.right=f<.55?'':`calc(${(1-f)*100}% + 12px)`}
+}
+function interp(d,x){if(d.length<2||x<d[0][0]||x>d.at(-1)[0])return null;for(let i=1;i<d.length;i++)if(x<=d[i][0]){const[a,ya]=d[i-1],[b,yb]=d[i];return b-a<1e-12?yb:ya+(yb-ya)*(x-a)/(b-a)}return null}
+/* oscilloscope: stacked channels on a shared, fixed time base (no dual axes) */
+class Scope{
+ constructor(host,title,win,chans){const fig=card(host,title);this.win=win;this.buf=[];
+  const lg=H('div','legend',fig);chans.forEach(c=>H('span','',lg,`<i style="border-top-color:${c.color}"></i>${c.name}`));
+  this.ch=chans.map((c,i)=>{const last=i===chans.length-1,p=new Plot(fig,{h:last?152:118,noXlabel:!last,noXticks:!last,x:{min:-win,max:0,step:5,label:'time relative to now (s)',short:'t',unit:'s'},y:c});
+   return{p,l:p.line(c.name,{color:c.color}),d:p.dot(c.color,4.5)}})}
+ sample(t,vals){const b=this.buf;if(b.length&&t-b.at(-1)[0]<1/40)return;b.push([t,...vals]);let k=0;while(k<b.length&&b[k][0]<t-this.win-.5)k++;if(k)b.splice(0,k)}
+ draw(now){this.ch.forEach((c,i)=>{c.l.set(this.buf.map(b=>[b[0]-now,b[i+1]]));const last=this.buf.at(-1);if(last)c.d.set(0,last[i+1])})}
+ clear(){this.buf=[]}
+}
+
+/* ---------- lab framework ---------- */
+const P=(key,label,min,max,step,value,unit)=>({key,label,min,max,step,value,unit});
+let pausedAll=false;const labs=[];
+class Lab{
+ constructor(def,idx,no){Object.assign(this,{def,key:def.key,idx,no,t:0,paused:false,visible:true,dirty:true,p:{},v:{}});
+  for(const q of def.params)this.p[q.key]=q.value;for(const g of def.toggles||[])this.p[g.key]=g.value;
+  const s=this.section=H('section','lab',$('#labs'));s.id=def.key;
+  s.innerHTML=`<div class="labhead"><span class="labno">${this.no}</span><div><h2>${def.title}</h2><p class="sub">${def.sub}</p></div><div class="labtools"><button class="copylink" type="button" title="Copy a link that opens this experiment with the current settings">Copy link</button><button class="defaults" type="button">Defaults</button><button class="pause" type="button" aria-pressed="false">Pause</button></div></div><div class="eq">${def.eq}</div>${def.predict?`<details class="predict"><summary><b>Predict first.</b> ${def.predict[0]} <span class="reveal">Show answer</span></summary><p>${def.predict[1]}</p></details>`:''}
+  <div class="bench"><div class="stage"><div class="scene"><svg viewBox="0 0 760 ${def.h||340}" role="img" aria-label="Hydraulic model: ${def.title.replace(/<[^>]+>/g,'')}"></svg></div></div><div class="panel"><div class="controls"></div><div class="readouts"></div></div></div>
+  <div class="analysis"></div><div class="notes"><p><b>Try this.</b> ${def.observe}</p><p class="note">${def.note}</p>${def.practice?`<p class="practice"><b>In practice.</b> ${def.practice}</p>`:''}</div>`;
+  this.sc=new Scene($('svg',s),def.key);this.an=$('.analysis',s);this.stage=$('.stage',s);this.ro=$('.readouts',s);const ctl=$('.controls',s);
+  $('.defaults',s).onclick=()=>this.defaults();const cl=$('.copylink',s);cl.onclick=()=>this.copyLink(cl);const pb=$('.pause',s);pb.onclick=()=>{this.paused=!this.paused;pb.textContent=this.paused?'Resume':'Pause';pb.setAttribute('aria-pressed',this.paused);this.dirty=true};
+  for(const g of def.toggles||[]){if(g.caption)H('div','segcap',ctl,g.caption);const seg=H('div','seg'+(g.options.length>2?' seg3':''),ctl);seg.setAttribute('role','group');seg.setAttribute('aria-label',g.label);this.segs=[];
+   for(const[val,lab]of g.options){const b=H('button','',seg,lab);b.type='button';b.dataset.v=val;b.setAttribute('aria-pressed',val===g.value);b.onclick=()=>this.setToggle(g.key,val)}(this.segEl||(this.segEl={}))[g.key]=seg}
+  this.inputs={};for(const q of def.params){const d=dec(q.step),lab=H('label','param',ctl,`<span class="cap"><span>${q.label}</span><output></output></span><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"><span class="range"><span>${fmt(q.min,d)}</span><span>${fmt(q.max,d)} ${q.unit}</span></span>`);
+   const inp=$('input',lab),out=$('output',lab);this.inputs[q.key]={inp,out,q,d};out.textContent=`${fmt(q.value,d)} ${q.unit}`;inp.oninput=()=>this.setParam(q.key,+inp.value)}
+  this.actBtns=[];if(def.actions){const a=H('div','acts',ctl);for(const[lab,act]of def.actions){const b=H('button','',a,lab);b.type='button';b.dataset.a=act;b.onclick=()=>{def.action(this,act);this.dirty=true};this.actBtns.push(b)}}
+  def.build(this);const n=H('a','',$('#nav'),`<span>${this.no}</span>${def.title}`);n.href='#'+def.key;this.nav=n}
+ setToggle(k,val){this.setParam(k,val);this.segEl?.[k]?.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===val))}
+ defaults(){for(const q of this.def.params)this.setParam(q.key,q.value);for(const g of this.def.toggles||[])this.setToggle(g.key,g.value);if(this.def.init){this.def.init(this);this.v.scope?.clear()}this.dirty=true}
+ link(){const q=[...this.def.params.map(p=>`${p.key}=${+(+this.p[p.key]).toFixed(4)}`),...(this.def.toggles||[]).map(g=>`${g.key}=${this.p[g.key]}`)],m=this.def.mode?.(this);if(m)q.push('mode='+m);return location.href.split('#')[0]+'#'+this.no+'?'+q.join('&')}
+ copyLink(btn){const url=this.link(),done=()=>{btn.textContent='Link copied';setTimeout(()=>btn.textContent='Copy link',1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>this.showLink(url));else this.showLink(url)}
+ showLink(url){let i=$('.linkbox',this.section);if(!i){i=H('input','linkbox',$('.labhead',this.section));i.readOnly=true;i.setAttribute('aria-label','Link to this experiment')}i.value=url;i.focus();i.select()}
+ setParam(k,val){this.p[k]=val;const i=this.inputs[k];if(i){i.inp.value=val;i.out.textContent=`${fmt(val,i.d)} ${i.q.unit}`}this.def.onParam?.(this,k);this.dirty=true}
+ tick(dt){const act=!pausedAll&&!this.paused&&this.visible,h=act?dt:0;if(!act&&!this.dirty)return;
+  const rows=this.def.update(this,h,this.dirty);this.readouts(rows);
+  const m=this.def.mode?.(this);if(m!==this.mode){this.mode=m;for(const b of this.actBtns)if(this.def.modal?.includes(b.dataset.a))b.setAttribute('aria-pressed',b.dataset.a===m)}
+  this.dirty=false}
+ readouts(rows){if(!this.roEls){this.roEls=rows.map(r=>{const e=H('div','ro',this.ro,`<i></i><span class="k"></span><span class="v"></span><span class="u"></span>`);return[...e.children]})}
+  rows.forEach((r,i)=>{const[sw,k,v,u]=this.roEls[i];setT(k,r[0]);setT(v,r[1]);setT(u,r[2]||'');const c=r[3]===undefined?'transparent':col(r[3]);if(sw.style.background!==c)sw.style.background=c;sw.style.borderColor=r[3]===undefined?'transparent':''})}
+}
+const ro=(label,v,d,unit,p)=>[label,fmt(v,d),unit,p];
+
+/* ---------- device models (one model drives scene, readouts and plots) ---------- */
+const Dio={IS:1e-6,NUT:.05,i:u=>1e-6*Math.expm1(Math.min(u,2)/.05),
+ op(U,R){let lo=-10.6,hi=1.6;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(m+R*Dio.i(m)>U)hi=m;else lo=m}const ud=(lo+hi)/2;return{ud,i:(U-ud)/R}}};
+const Mos={K:.15,UTH:{enh:2,dep:-3},id(uds,ugs,uth){const ov=ugs-uth;if(ov<=0||uds<=0)return 0;return uds<ov?Mos.K*(ov*uds-uds*uds/2):Mos.K*ov*ov/2},
+ op(U,R,ugs,uth){if(U<=0)return{uds:0,id:0};let lo=0,hi=U;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(Mos.id(m,ugs,uth)>(U-m)/R)hi=m;else lo=m}const uds=(lo+hi)/2;return{uds,id:Math.max(0,(U-uds)/R)}}};
+const Jf={IDSS:8,UP:-4,id(uds,ugs){const ov=ugs-Jf.UP,b=Jf.IDSS/(Jf.UP*Jf.UP);if(ov<=0||uds<=0)return 0;return uds<ov?b*(2*ov*uds-uds*uds):b*ov*ov},
+ op(U,R,ugs){if(U<=0)return{uds:0,id:0};let lo=0,hi=U;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(Jf.id(m,ugs)>(U-m)/R)hi=m;else lo=m}const uds=(lo+hi)/2;return{uds,id:Math.max(0,(U-uds)/R)}},
+ width(s,uds,ugs){const ov=ugs-Jf.UP;if(ov<=0)return 0;const ud=Math.min(uds,ov),v=ov*ov-(ov*ov-(ov-ud)**2)*s;return Math.sqrt(Math.max(0,v))/(-Jf.UP)}};
+const Bjt={VK:.08,ic:(uce,ib,beta)=>beta*ib*(1-Math.exp(-Math.max(0,uce)/.08)),
+ op(U,R,ib,beta){if(U<=0||ib<=0)return{uce:Math.max(U,0),ic:0};let lo=0,hi=U;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(Bjt.ic(m,ib,beta)>(U-m)/R*1000)hi=m;else lo=m}const uce=(lo+hi)/2;return{uce,ic:Math.max(0,(U-uce)/R*1000)}}};
+
+function mosDef(sg,kind){const n=sg>0,m=x=>sg*x,enh=kind==='enh',uthN=enh?2:-3,uthO=enh?-3:2,X=n?[0,10]:[-10,0],GR=n?[-5,10]:[-10,5],yA=n?{min:0,max:10}:{min:-10,max:0},ch=n?'n':'p',typ=enh?'enhancement':'depletion',sgn=v=>(v>0?'+':'')+fmt(v,0);
+ const obs={ne:'Raise the gate pressure above +2 V: the pressure in the sealed chamber lifts the piston against the preloaded spring, and the valve opens. Below the threshold nothing moves at all. No water flows into the gate chamber.',
+  nd:'At 0 V gate pressure the valve already stands partly open and water flows. Pull the gate negative: the suction lowers the piston, and below −3 V the valve is shut. Positive gate pressure opens it further.',
+  pe:'Pull the gate below −2 V: in the mirrored mechanism the suction above the piston lifts it against the spring, and the valve opens. Every pressure and flow has the opposite sign to the n-channel enhancement experiment; the current flows from source to drain.',
+  pd:'At 0 V gate pressure the valve already stands partly open, with current flowing from source to drain. Push the gate positive: the pressure above the piston drives it down, and above +3 V the valve is shut.'}[ch+kind[0]];
+ return{key:`${ch}mos${kind[0]}`,h:380,title:`MOSFET, ${ch}-channel ${typ}`,
+ sub:(enh?'Normally closed: a preloaded spring keeps the gate valve shut until the gate pressure passes the threshold. This is the MOSFET type you will meet most often.':'Normally open: the spring holds the gate valve partly open, and gate pressure of the other sign is needed to close it.'+(n?' Like the JFET it conducts at 0 V, but its gate is insulated, so it also accepts gate pressure of the other sign.':''))+(n?'':' The mirror image of the n-channel device.'),
+ eq:(n?'<i>I</i><sub>D</sub> = <i>k</i>[(<i>U</i><sub>GS</sub> − <i>U</i><sub>th</sub>)<i>U</i><sub>DS</sub> − <i>U</i><sub>DS</sub>²/2] (linear) &emsp; <i>I</i><sub>D</sub> = <i>k</i>(<i>U</i><sub>GS</sub> − <i>U</i><sub>th</sub>)²/2 (saturation) &emsp; <i>I</i><sub>G</sub> = 0'
+       :'<i>I</i><sub>D</sub> = −<i>k</i>[(<i>U</i><sub>GS</sub> − <i>U</i><sub>th</sub>)<i>U</i><sub>DS</sub> − <i>U</i><sub>DS</sub>²/2] (linear) &emsp; <i>I</i><sub>D</sub> = −<i>k</i>(<i>U</i><sub>GS</sub> − <i>U</i><sub>th</sub>)²/2 (saturation) &emsp; <i>I</i><sub>G</sub> = 0')
+   +`<small>${ch}-channel ${typ} type: <i>U</i><sub>th</sub> = ${sgn(m(uthN))} V, ${enh?`no channel at <i>U</i><sub>GS</sub> = 0, it conducts for <i>U</i><sub>GS</sub> ${n?'&gt;':'&lt;'} <i>U</i><sub>th</sub>`:`it already conducts at <i>U</i><sub>GS</sub> = 0 and is shut for <i>U</i><sub>GS</sub> ${n?'&lt;':'&gt;'} <i>U</i><sub>th</sub>`}.${n?'':' <i>I</i><sub>D</sub> is counted into the drain and is therefore negative: the technical current flows from source to drain.'}</small>`,
+ params:[P('g','Gate pressure Uɢѕ',GR[0],GR[1],.1,enh?m(5):0,'V'),P('u','Drain supply U',X[0],X[1],.1,m(10),'V'),P('r','Drain load R',1,10,.5,3,'Ω')],
+ actions:[[`Gate ${sgn(m(10))} V`,'on'],['Gate 0 V','zero'],[`Gate ${sgn(m(-5))} V`,'neg']],
+ observe:obs,
+ note:'Ideal long-channel square-law model, k = 0.15 A/V². Gate charging transients, body diode and channel-length modulation are omitted. Currents beyond the fixed ±10 A axis are clipped.'+(n?'':' In the p-channel models the gate fluid sits above the piston, so suction opens and pressure closes the valve.'),
+ build(L){const sc=L.sc,v=L.v,sp=14,gy=n?190:62;
+  v.pump=new Pump(sc,60,315,{speed:sp});v.sup=new Pipe(sc,[[60,292],[60,280],[110,280]],{speed:sp});v.R=new Resistor(sc,110,220,280,{rmin:1,speed:sp,above:true});
+  v.dr=new Pipe(sc,[[220,280],[340,280]],{speed:sp});v.so=new Pipe(sc,[[440,280],[700,280],[700,350],[60,350],[60,338]],{speed:sp});
+  v.gv=new GateValve(sc,390,280,200,sp);
+  tank(sc,62,gy+22,{w:48,h:48});v.gp=new Pipe(sc,[[84,gy],[349,gy]],{w:10});v.gpump=new Pump(sc,165,gy,{rot:90});
+  S('rect',{x:341,y:34,width:98,height:170,rx:6,fill:CASE},sc.Lcase);S('rect',{x:347,y:40,width:86,height:158,fill:'#eef2f4'},sc.Lcase);
+  v.gf=S('rect',{x:347,width:86},sc.Lwater);v.spring=S('path',{fill:'none',stroke:'#46535c','stroke-width':2.6,'stroke-linejoin':'round'},sc.Lcomp);
+  v.piston=S('rect',{x:348,width:84,height:11,rx:2,fill:'#66747e',stroke:CASE,'stroke-width':1.5},sc.Lcomp);v.rod=S('rect',{x:386,width:8,height:83,fill:'#66747e'},sc.Lcomp);
+  v.rest=S('path',{stroke:INK,'stroke-width':1.4,'stroke-dasharray':'4 3',fill:'none'},sc.Lcomp);v.restT=sc.text(444,0,'rest position',{size:10.5,fill:MUTED,anchor:'start'});
+  v.pl=pumpLabel(sc,92,312,'drain supply');v.gl=pumpLabel(sc,165,n?140:104,'gate pump','middle');v.gd=new Gauge(sc,272,280,232,{label:'drain'});
+  sc.text(452,58,'sealed gate chamber',{size:11.5,anchor:'start',weight:600});sc.text(452,76,'no steady gate flow',{size:11,anchor:'start',fill:MUTED});
+  sc.text(452,104,enh?'normally closed: spring preload':'normally open: spring holds it',{size:11,anchor:'start',fill:MUTED});
+  sc.text(452,121,enh?`opens ${n?'above':'below'} ${sgn(m(uthN))} V${n?'':' (suction)'}`:`closes ${n?'below':'above'} ${sgn(m(uthN))} V`,{size:11,anchor:'start',fill:MUTED});
+  sc.text(130,372,'open reservoir = 0 V reference',{size:10.5,fill:MUTED,anchor:'start'});v.reg=sc.text(575,322,'',{weight:600});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M262 60V40H328M372 40H440V98M440 142V180H110V172M110 128V120H226M262 136V180').R(350,40).gnd(262,180).dot(262,180);
+  s.w('M226 100V140M262 104H240M262 120H240M240 136H262M262 104V60');v.sV=s.V(440,120,'U');v.sG=s.V(110,150,'Uɢѕ');v.sR=s.t(350,24,'');s.t(276,58,'D',{anchor:'start'});s.t(276,150,'S',{anchor:'start'});s.t(216,114,'G',{anchor:'end'});
+  S('path',{d:'M262 120V136',stroke:INK,'stroke-width':2},s.svg);S('path',{d:n?'M241 120l9 -4.5v9z':'M259 120l-9 -4.5v9z',fill:INK},s.svg);S('path',{d:enh?'M240 98V110M240 114V126M240 130V142':'M240 98V142',stroke:INK,'stroke-width':3},s.svg);
+  s.t(222,80,`${ch}-channel ${typ}`,{anchor:'end',size:11.5,fill:MUTED});s.arrow(400,40,'I').set(n?-1:1);
+  const o=new Plot(card(L.an,'Output characteristics and load line'),{legend:true,x:{min:X[0],max:X[1],step:2,label:'drain-source voltage Uᴅѕ (V)',short:'Uᴅѕ',unit:'V'},y:{...yA,step:2,label:'drain current Iᴅ (A)',unit:'A'}});
+  (enh?[4,6,8,10]:[-2,0,2,4,6,8]).forEach(G=>{const top=Mos.id(10,G,uthN);o.line('',{color:FAINT,width:1.2,hover:false,legend:false}).set(curve(X[0],X[1],x=>m(Mos.id(m(x),G,uthN)),100));o.label({size:10,anchor:n?'end':'start'}).set(m(9.9),m(Math.min(top,9.5)),top<=10&&top>=.4?`${sgn(m(G))} V`:'',n?-2:2,n?-4:13)});
+  H('span','',o.leg,`<i style="border-top-color:${FAINT}"></i>Uɢѕ in 2 V steps`);v.sel=o.line('selected Uɢѕ',{color:S1,width:2.6});v.ll=o.line('load line',{color:S2,dash:true});v.od=o.dot(INK);
+  const t=new Plot(card(L.an,`Transfer characteristic, compared with the ${enh?'depletion':'enhancement'} type`),{legend:true,x:{min:GR[0],max:GR[1],step:2.5,label:'gate-source voltage Uɢѕ (V)',short:'Uɢѕ',unit:'V'},y:{...yA,step:2,label:'drain current Iᴅ (A)',unit:'A'}});
+  t.line(`${typ}, saturated`,{color:S1,width:2.2}).set(curve(GR[0],GR[1],x=>m(Mos.id(99,m(x),uthN)),150));t.line(`${enh?'depletion':'enhancement'} type, saturated`,{color:FAINT,width:1.8,dash:true}).set(curve(GR[0],GR[1],x=>m(Mos.id(99,m(x),uthO)),150));
+  v.tCir=t.line('this circuit',{color:S2,width:2.6,dash:true});v.td=t.dot(INK)},
+ action(L,a){L.setParam('g',a==='on'?m(10):a==='neg'?m(-5):0)},
+ update(L,h,dirty){const{g,u,r}=L.p,v=L.v,gn=m(g),o=Mos.op(m(u),r,gn,uthN),uds=m(o.uds),id=m(o.id),ov=gn-uthN,lift=clamp(ov/8,0,1),gap=lift*30;
+  const region=ov<=0?'cutoff':o.uds<ov?'linear region':'saturation';
+  v.pump.set(id,h);v.sup.set(u);v.sup.flow(id,h);v.R.set(r,u,uds,id,h);v.dr.set(uds);v.dr.flow(id,h);v.so.set(0);v.so.flow(id,h);v.gv.set(uds,0,gap,id,h);v.gp.set(g);v.gp.flow(0,h);
+  const yp=178-gap;setA(v.piston,'y',(yp-11).toFixed(1));setA(v.rod,'y',yp.toFixed(1));setA(v.gf,'fill',col(g));
+  if(n){setA(v.gf,'y',yp.toFixed(1));setA(v.gf,'height',(198-yp).toFixed(1));setA(v.spring,'d',zig(390,40,yp-11,9,24))}
+  else{setA(v.gf,'y',40);setA(v.gf,'height',(yp-51).toFixed(1));setA(v.spring,'d',zig(390,40,yp-11,9,24))}
+  const yr=178-clamp(-uthN/8,0,1)*30;setA(v.rest,'d',`M347 ${yr}H433`);setA(v.restT,'y',yr+4);
+  setT(v.pl[1],`${u>0?'+':''}${fmt(u,1)} V`);setT(v.gl[1],`${g>0?'+':''}${fmt(g,1)} V`);v.gd.set(uds);setT(v.reg,`${region}, ${fmt(id)} A`);
+  if(dirty){v.sel.set(curve(X[0],X[1],x=>m(Mos.id(m(x),gn,uthN)),160));v.ll.set([[0,u/r],[u,0]].sort((a,b)=>a[0]-b[0]));
+   v.tCir.set(curve(GR[0],GR[1],x=>m(Mos.op(m(u),r,m(x),uthN).id),150));v.od.set(uds,id);v.td.set(g,id);
+   setT(v.sV,`${fmt(u,1)} V`);setT(v.sG,`${fmt(g,1)} V`);setT(v.sR,`R = ${fmt(r,1)} Ω`)}
+  return[ro('Gate pressure Uɢѕ',g,2,'V',g),ro('Threshold Uₜₕ',m(uthN),1,'V'),ro('Drain-source Uᴅѕ',uds,2,'V',uds),ro('Drain current Iᴅ',id,2,'A'),['Gate current','0','A'],['Region',region,'']]}}}
+
+/* Zener diode: breakdown branch plus Shockley forward branch, currents in mA */
+const Zen={UZ:5.1,i:v=>5*Math.exp(Math.min(v-5.1,1.2)/.08)-4e-5*Math.expm1(Math.min(-v,1.6)/.05),
+ op(U,Rv,RL){let lo=-12,hi=12;for(let k=0;k<70;k++){const m=(lo+hi)/2;if((U-m)/Rv*1000-Zen.i(m)-m/RL*1000<0)hi=m;else lo=m}const v=(lo+hi)/2;return{v,i:(U-v)/Rv*1000,iz:Zen.i(v),il:v/RL*1000}}};
+const zenerDef={key:'zener',title:'Zener diode as a voltage stabilizer',sub:'A check valve with a second, stiff relief spring: in reverse it stays shut until the Zener pressure, then opens just as far as needed to hold that pressure.',
+ eq:'<i>U</i> = <i>R</i><sub>V</sub> <i>I</i> + <i>U</i><sub>Z</sub> &emsp;&emsp; <i>I</i> = <i>I</i><sub>Z</sub> + <i>I</i><sub>L</sub> &emsp;&emsp; <i>I</i><sub>L</sub> = <i>U</i><sub>Z</sub> / <i>R</i><sub>L</sub><small>In breakdown the Zener voltage changes only by <i>r</i><sub>z</sub>Δ<i>I</i><sub>Z</sub>, so the output stays nearly constant while the input or the load changes.</small>',
+ params:[P('u','Input pressure U',-10,10,.1,9,'V'),P('rv','Series resistance Rᴠ',50,500,10,100,'Ω'),P('rl','Load resistance Rʟ',50,2000,10,500,'Ω')],
+ actions:[['Input +10 V','hi'],['Input +4 V','lo'],['Input −5 V','neg']],
+ observe:'Raise the input pressure from 0 V. Below 5.1 V the relief spring keeps the Zener valve shut and the output simply follows the voltage divider. Above it the valve opens and takes whatever flow is needed to hold the output near 5.1 V: voltage stabilization. Now change the load: the Zener current changes, the output barely moves. With a negative input the valve opens forward at about 0.7 V, like an ordinary diode.',
+ note:'Zener model: breakdown branch Iᴢ = 5 mA · e^((Uᴢ − 5.1 V)/80 mV), so the dynamic resistance is 80 mV/Iᴢ (16 Ω at 5 mA); forward branch Shockley with Iₛ = 40 nA and nUₜ = 50 mV. One model drives scene, readouts and plots. Fixed axes: −2 to 8 V, ±100 mA, input −10 to 10 V.',
+ build(L){const sc=L.sc,v=L.v,sp=1.6;
+  v.pump=new Pump(sc,60,205,{speed:sp});v.sup=new Pipe(sc,[[60,182],[60,80],[130,80]],{speed:sp});v.Rv=new Resistor(sc,130,260,80,{rmin:50,speed:sp});
+  v.node=new Pipe(sc,[[260,80],[420,80]],{speed:sp});v.lp=new Pipe(sc,[[420,80],[500,80]],{speed:sp});v.RL=new Resistor(sc,500,620,80,{rmin:50,speed:sp});
+  v.retL=new Pipe(sc,[[620,80],[700,80],[700,290],[420,290]],{speed:sp});v.ret=new Pipe(sc,[[420,290],[60,290],[60,228]],{speed:sp});
+  v.z1=new Pipe(sc,[[420,80],[420,136]],{speed:sp});v.z2=new Pipe(sc,[[420,234],[420,290]],{speed:sp});
+  S('rect',{x:396,y:132,width:48,height:106,rx:7,fill:CASE},sc.Lcase);v.zt=S('rect',{x:401,y:137,width:38,height:48},sc.Lwater);v.zb=S('rect',{x:401,y:185,width:38,height:48},sc.Lwater);
+  v.zbeads=new Pipe(sc,[[420,136],[420,234]],{bare:true,speed:sp,w:9});
+  S('path',{d:'M401 181h9v8h-9zM430 181h9v8h-9z',fill:CASE},sc.Lcomp);
+  v.sUp=S('path',{fill:'none',stroke:'#6b7880','stroke-width':1.6},sc.Lcomp);v.sLo=S('path',{fill:'none',stroke:'#2f3d47','stroke-width':3.2,'stroke-linejoin':'round'},sc.Lcomp);
+  v.pop=S('rect',{x:406,width:28,height:12,rx:3,fill:'#cdd5db',stroke:CASE,'stroke-width':2},sc.Lcomp);
+  v.pl=pumpLabel(sc,92,200,'pump');v.g=new Gauge(sc,340,80,34,{label:'output'});
+  sc.text(458,150,'Zener valve',{size:11.5,anchor:'start',weight:600});sc.text(458,168,'weak spring above: opens forward',{size:10.5,anchor:'start',fill:MUTED});sc.text(458,183,'at about 0.7 V',{size:10.5,anchor:'start',fill:MUTED});
+  sc.text(458,201,'stiff spring below: opens in',{size:10.5,anchor:'start',fill:MUTED});sc.text(458,216,'reverse at 5.1 V',{size:10.5,anchor:'start',fill:MUTED});
+  v.st=sc.text(230,170,'',{weight:600});v.st2=sc.text(230,188,'',{size:11,fill:MUTED});sc.text(240,318,'return line at the 0 V reference',{size:11,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V40H158M202 40H400V88M400 132V180H90V132M280 40V96M280 122V180').R(180,40).R(400,110,true).dot(280,40).dot(280,180).gnd(280,180);
+  S('path',{d:'M268 122H292L280 100Z',fill:INK},s.svg);S('path',{d:'M264 104L268 100H292L296 96',fill:'none',stroke:INK,'stroke-width':2.6},s.svg);
+  v.sU=s.V(90,110,'U');v.sRv=s.t(180,24,'');v.sRL=s.t(414,114,'',{anchor:'start'});s.t(262,114,'Z',{anchor:'end'});
+  s.va(304,98,304,124);v.sUz=s.t(312,116,'',{anchor:'start',fill:UBLUE,size:12});
+  v.aI=s.arrow(235,40,'I');v.aZ=s.arrow(280,152,'',IRED,90);s.t(292,158,'Iᴢ',{anchor:'start',fill:IRED,size:12,weight:600});v.aL=s.arrow(400,152,'',IRED,90);s.t(388,158,'Iʟ',{anchor:'end',fill:IRED,size:12,weight:600});
+  const z=new Plot(card(L.an,'Zener characteristic and load line'),{legend:true,x:{min:-2,max:8,step:2,label:'Zener voltage Uᴢ, cathode to anode (V)',short:'Uᴢ',unit:'V'},y:{min:-100,max:100,step:50,label:'Zener current Iᴢ (mA)',unit:'mA'}});
+  z.line('Iᴢ(Uᴢ)',{color:S1,width:2.6}).set(curve(-2,8,Zen.i,600).filter(p=>Math.abs(p[1])<=400));v.zl=z.line('load line of Rᴠ and Rʟ',{color:S2,dash:true});v.zd=z.dot(INK);
+  const t=new Plot(card(L.an,'Stabilization: output against input'),{legend:true,x:{min:-10,max:10,step:5,label:'input pressure U (V)',short:'U',unit:'V'},y:{min:-2,max:8,step:2,label:'output voltage Uᴢ (V)',unit:'V'}});
+  v.div=t.line('without Zener (divider)',{color:FAINT,width:1.8,dash:true});v.out=t.line('with Zener',{color:S1,width:2.6});v.td=t.dot(INK)},
+ action(L,a){L.setParam('u',a==='hi'?10:a==='lo'?4:-5)},
+ update(L,h,dirty){const{u,rv,rl}=L.p,v=L.v,o=Zen.op(u,rv,rl),V=o.v;
+  v.pump.set(o.i,h);v.sup.set(u);v.sup.flow(o.i,h);v.Rv.set(rv,u,V,o.i,h,'Rᴠ');v.node.set(V);v.node.flow(o.i,h);v.lp.set(V);v.lp.flow(o.il,h);v.RL.set(rl,V,0,o.il,h,'Rʟ');
+  v.retL.set(0);v.retL.flow(o.il,h);v.ret.set(0);v.ret.flow(o.i,h);v.z1.set(V);v.z1.flow(o.iz,h);v.z2.set(0);v.z2.flow(o.iz,h);v.zbeads.flow(Math.abs(o.iz)>.05?o.iz:0,h);
+  setA(v.zt,'fill',col(V));setA(v.zb,'fill',col(0));const off=Math.sign(o.iz)*Math.min(1,Math.sqrt(Math.abs(o.iz)/100))*(Math.abs(o.iz)>.05?22:0),py=185+off;
+  setA(v.pop,'y',(py-6).toFixed(1));setA(v.sUp,'d',zig(420,139,py-6,5,10));setA(v.sLo,'d',zig(420,py+6,231,9,11));
+  setT(v.pl[1],`${u>0?'+':''}${fmt(u,1)} V`);v.g.set(V);
+  const state=o.iz>.5?'breakdown: output held near 5.1 V':o.iz<-.5?'forward: conducts like a diode':'blocking: valve shut';setT(v.st,state);setT(v.st2,`Zener current ${fmt(o.iz,1)} mA`);
+  v.aI.set(o.i<0?-1:1);v.aZ.set(o.iz<0?-1:1);v.aL.set(o.il<0?-1:1);
+  if(dirty){const uth=u*rl/(rv+rl),rth=rv*rl/(rv+rl);v.zl.set([[uth,0],[0,uth/rth*1000]].sort((a,b)=>a[0]-b[0]));v.zd.set(V,o.iz);
+   v.out.set(curve(-10,10,x=>Zen.op(x,rv,rl).v,200));v.div.set([[-10,-10*rl/(rv+rl)],[10,10*rl/(rv+rl)]]);v.td.set(u,V);
+   setT(v.sU,`${fmt(u,1)} V`);setT(v.sRv,`Rᴠ = ${fmt(rv,0)} Ω`);setT(v.sRL,`Rʟ = ${fmt(rl,0)} Ω`)}
+  setT(v.sUz,`Uᴢ = ${fmt(V)} V`);
+  return[ro('Input pressure U',u,2,'V',u),ro('Output voltage Uᴢ',V,3,'V',V),ro('Series current I',o.i,1,'mA'),ro('Zener current Iᴢ',o.iz,1,'mA'),ro('Load current Iʟ',o.il,1,'mA'),ro('Zener power',V*o.iz,0,'mW')]}};
+
+/* ---------- polarity factories: one model, mirrored for p-channel / PNP ---------- */
+function jfetDef(sg){const n=sg>0,m=x=>sg*x,X=n?[0,10]:[-10,0],GR=n?[-5,0]:[0,5],ch=n?'n':'p';
+ return{key:n?'jfet':'jfetp',h:380,title:`Junction FET (${ch}-channel)`,
+ sub:n?'A soft channel inside a gate liner that swells with reverse gate bias. It conducts at 0 V and is squeezed shut by negative gate pressure.'
+      :'The mirror image of the n-channel JFET. It conducts at 0 V and is squeezed shut by positive gate pressure; the current flows from source to drain.',
+ eq:n?'<i>I</i><sub>D</sub> = <i>I</i><sub>DSS</sub>(1 − <i>U</i><sub>GS</sub>/<i>U</i><sub>P</sub>)² (saturation) &emsp; <i>I</i><sub>D</sub> = (<i>I</i><sub>DSS</sub>/<i>U</i><sub>P</sub>²)[2(<i>U</i><sub>GS</sub> − <i>U</i><sub>P</sub>)<i>U</i><sub>DS</sub> − <i>U</i><sub>DS</sub>²] (linear)<small><i>I</i><sub>DSS</sub> = 8 mA, pinch-off voltage <i>U</i><sub>P</sub> = −4 V. The gate junction is reverse biased, so <i>I</i><sub>G</sub> ≈ 0.</small>'
+     :'<i>I</i><sub>D</sub> = −<i>I</i><sub>DSS</sub>(1 − <i>U</i><sub>GS</sub>/<i>U</i><sub>P</sub>)² (saturation) &emsp; <i>U</i><sub>GS</sub> ≥ 0, &ensp;<i>U</i><sub>DS</sub> ≤ 0<small><i>I</i><sub>DSS</sub> = 8 mA, pinch-off voltage <i>U</i><sub>P</sub> = +4 V. <i>I</i><sub>D</sub> is counted into the drain and is therefore negative: the technical current flows from source to drain. <i>I</i><sub>G</sub> ≈ 0.</small>',
+ params:[P('g','Gate pressure Uɢѕ',GR[0],GR[1],.05,m(-1),'V'),P('u','Drain supply U',X[0],X[1],.1,m(10),'V'),P('r','Drain load R',.5,10,.1,1,'kΩ')],
+ actions:[['Gate 0 V','zero'],[`Gate ${n?'−':'+'}2 V`,'half'],[`Gate ${n?'−':'+'}5 V (off)`,'off']],
+ observe:n?'Lower the gate pressure: the liner swells and narrows the channel. Watch the drain end. Because the gate is reverse biased more strongly against the drain than against the source, the channel pinches first at the drain. Once it pinches off, the current saturates and no longer grows with Uᴅѕ.'
+          :'Raise the gate pressure: the liner swells and narrows the channel, again first at the drain end, where the reverse bias is largest. Every flow runs opposite to the n-channel experiment, and the plots are its curves mirrored into the third quadrant.',
+ note:'The channel profile is computed from the same square-law model as the plots (gradual-channel approximation). At pinch-off the channel does not close completely; carriers cross the short depleted region at high field, drawn here as a narrow neck. The swelling liner is an analogy for the depletion layer, not a fluid mechanism.'+(n?'':' Voltages are measured against the source, currents are counted into the terminal.'),
+ build(L){const sc=L.sc,v=L.v,sp=9;
+  v.pump=new Pump(sc,60,315,{speed:sp});v.sup=new Pipe(sc,[[60,292],[60,280],[110,280]],{speed:sp});v.R=new Resistor(sc,110,220,280,{rmin:.5,speed:sp,above:true});
+  v.dr=new Pipe(sc,[[220,280],[322,280]],{speed:sp});v.so=new Pipe(sc,[[458,280],[700,280],[700,350],[60,350],[60,338]],{speed:sp});
+  S('rect',{x:316,y:244,width:148,height:72,rx:8,fill:CASE},sc.Lcase);v.liner=S('rect',{x:322,y:250,width:136,height:60},sc.Lwater);S('rect',{x:322,y:250,width:136,height:60,fill:`url(#${sc.key}-hatch)`},sc.Lwater);
+  v.cg=sc.hgrad(322,458,280);v.chan=S('path',{fill:v.cg.url,stroke:'#0e171d','stroke-width':1.2},sc.Lwater);v.cb=new Pipe(sc,[[322,280],[458,280]],{bare:true,speed:sp,w:8});
+  tank(sc,62,212,{w:48,h:48});v.gp=new Pipe(sc,[[84,190],[390,190],[390,244]],{w:10});v.gpump=new Pump(sc,165,190,{rot:90});
+  v.pl=pumpLabel(sc,92,312,'drain supply');v.gl=pumpLabel(sc,165,140,'gate pump','middle');v.gd=new Gauge(sc,272,280,232,{label:'drain'});
+  sc.text(410,120,'gate liner around a soft channel',{size:11.5,anchor:'start',weight:600});sc.text(410,138,'the liner swells with reverse bias;',{size:11,anchor:'start',fill:MUTED});sc.text(410,154,'no steady gate flow',{size:11,anchor:'start',fill:MUTED});
+  sc.text(324,334,'drain end',{size:10.5,fill:MUTED,anchor:'start'});sc.text(456,334,'source end',{size:10.5,fill:MUTED,anchor:'end'});
+  sc.text(130,372,'open reservoir = 0 V reference',{size:10.5,fill:MUTED,anchor:'start'});v.reg=sc.text(565,322,'',{weight:600});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M262 60V40H328M372 40H440V98M440 142V180H110V172M110 128V120H240M262 136V180M246 104H262V60M246 136H262M246 98V142').R(350,40).gnd(262,180).dot(262,180);
+  S('path',{d:n?'M246 120l-9 -4.5v9z':'M232 120l9 -4.5v9z',fill:INK},s.svg);v.sV=s.V(440,120,'U');v.sG=s.V(110,150,'Uɢѕ');v.sR=s.t(350,24,'');s.t(272,58,'D',{anchor:'start'});s.t(272,150,'S',{anchor:'start'});s.t(228,112,'G',{anchor:'end'});s.t(222,80,`${ch}-channel JFET`,{anchor:'end',size:11.5,fill:MUTED});s.arrow(400,40,'I').set(n?-1:1);
+  const yA=n?{min:0,max:10}:{min:-10,max:0};
+  const o=new Plot(card(L.an,'Output characteristics and load line'),{legend:true,x:{min:X[0],max:X[1],step:2,label:'drain-source voltage Uᴅѕ (V)',short:'Uᴅѕ',unit:'V'},y:{...yA,step:2,label:'drain current Iᴅ (mA)',unit:'mA'}});
+  [0,-1,-2,-3].forEach(G=>{o.line('',{color:FAINT,width:1.2,hover:false,legend:false}).set(curve(X[0],X[1],x=>m(Jf.id(m(x),G)),120));o.label({size:10,anchor:n?'end':'start'}).set(m(9.9),m(Jf.id(10,G)),`${fmt(m(G),0)} V`,n?-2:2,n?-4:13)});
+  H('span','',o.leg,`<i style="border-top-color:${FAINT}"></i>Uɢѕ = 0, ${n?'−1, −2, −3':'+1, +2, +3'} V`);v.sel=o.line('selected Uɢѕ',{color:S1,width:2.6});v.ll=o.line('load line',{color:S2,dash:true});v.pinch=o.line('pinch-off boundary',{color:S3,width:1.4,dash:true,hover:false});v.od=o.dot(INK);
+  v.pinch.set(curve(n?0:-4,n?4:0,x=>m(Jf.IDSS/16*x*x),60));
+  const t=new Plot(card(L.an,'Transfer characteristic'),{legend:true,x:{min:GR[0],max:GR[1],step:1,label:'gate-source voltage Uɢѕ (V)',short:'Uɢѕ',unit:'V'},y:{...yA,step:2,label:'drain current Iᴅ (mA)',unit:'mA'}});
+  t.line(`saturated, ${n?'':'−'}Iᴅѕѕ(1 − Uɢѕ/Uₚ)²`,{color:S1,width:2.2}).set(curve(GR[0],GR[1],x=>m(Jf.id(99,m(x))),150));v.tc=t.line('this circuit',{color:S2,width:2.6,dash:true});v.td=t.dot(INK)},
+ action(L,a){L.setParam('g',m(a==='zero'?0:a==='half'?-2:-5))},
+ update(L,h,dirty){const{g,u,r}=L.p,v=L.v,gn=m(g),o=Jf.op(m(u),r,gn),uds=m(o.uds),id=m(o.id),ov=gn-Jf.UP,region=ov<=0?'cutoff':o.uds<ov?'linear region':'saturation (pinched off)';
+  v.pump.set(id,h);v.sup.set(u);v.sup.flow(id,h);v.R.set(r,u,uds,id,h,'R','kΩ');v.dr.set(uds);v.dr.flow(id,h);v.so.set(0);v.so.flow(id,h);v.cb.flow(o.id>1e-4?id:0,h);v.gp.set(g);v.gp.flow(0,h);
+  setA(v.liner,'fill',col(g));v.cg.set(uds,0);
+  if(dirty||!v.drawn){v.drawn=true;const N=40,top=[],bot=[];for(let k=0;k<=N;k++){const Xs=322+136*k/N,s=(458-Xs)/136;let w=Jf.width(s,o.uds,gn);if(o.id>1e-4)w=Math.max(w,.07);const hh=30*w;top.push(`${Xs.toFixed(1)} ${(280-hh).toFixed(1)}`);bot.unshift(`${Xs.toFixed(1)} ${(280+hh).toFixed(1)}`)}
+   setA(v.chan,'d',ov<=0?'':'M'+top.join('L')+'L'+bot.join('L')+'Z');
+   v.sel.set(curve(X[0],X[1],x=>m(Jf.id(m(x),gn)),160));v.ll.set([[0,u/r],[u,0]].sort((a,b)=>a[0]-b[0]));v.tc.set(curve(GR[0],GR[1],x=>m(Jf.op(m(u),r,m(x)).id),120));v.od.set(uds,id);v.td.set(g,id);
+   setT(v.sV,`${fmt(u,1)} V`);setT(v.sG,`${fmt(g,2)} V`);setT(v.sR,`R = ${fmt(r,1)} kΩ`)}
+  setT(v.pl[1],`${u>0?'+':''}${fmt(u,1)} V`);setT(v.gl[1],`${g>0?'+':''}${fmt(g,2)} V`);v.gd.set(uds);setT(v.reg,`${region.replace(' (pinched off)','')}, ${fmt(id)} mA`);
+  return[ro('Gate pressure Uɢѕ',g,2,'V',g),ro('Pinch-off Uₚ',m(Jf.UP),1,'V'),ro('Drain-source Uᴅѕ',uds,2,'V',uds),ro('Drain current Iᴅ',id,2,'mA'),['Gate current','0','mA'],['Region',region.replace(' (pinched off)',''),'']]}}}
+
+function bjtDef(sg){const n=sg>0,m=x=>sg*x,T=n?'NPN':'PNP',X=n?[0,10]:[-10,0],B=n?[0,2]:[-2,0],yA=n?{min:0,max:500}:{min:-500,max:0};
+ return{key:n?'bjt':'pnp',h:380,title:`Bipolar junction transistor (${T})`,
+ sub:n?'A small base flow pushes a flap that opens a much larger valve. Both flows leave through the emitter.'
+      :'The mirror image of the NPN transistor. The emitter flow enters the emitter and splits into a small base flow and a large collector flow.',
+ eq:'<i>I</i><sub>C</sub> ≈ β <i>I</i><sub>B</sub> &emsp;&emsp; <i>I</i><sub>E</sub> = <i>I</i><sub>C</sub> + <i>I</i><sub>B</sub> &emsp;&emsp; <i>U</i><sub>CE</sub> = <i>U</i> − <i>R</i><sub>C</sub><i>I</i><sub>C</sub><small>'+(n?'The collector characteristic <i>I</i><sub>C</sub> = β<i>I</i><sub>B</sub>(1 − e<sup>−<i>U</i><sub>CE</sub>/80 mV</sup>) is intersected with the load line, so saturation appears where the plots show it.'
+   :'Currents are counted in the NPN reference directions (into base and collector, out of the emitter), so for the PNP they are negative, as are <i>U</i> and <i>U</i><sub>CE</sub>. The relations above hold unchanged.')+'</small>',
+ params:[P('b','Base current Iʙ',B[0],B[1],.02,m(.5),'mA'),P('beta','Current gain β',50,250,10,100,''),P('u','Collector supply U',X[0],X[1],.1,m(10),'V'),P('r','Collector load R',20,100,5,50,'Ω')],
+ actions:[[`Base on, ${n?'':'−'}1 mA`,'on'],['Base off','off']],
+ observe:n?'Raise the base current: the flap swings and the main valve throttles so that exactly β times the base flow passes. Keep raising it: once the valve is wide open, only the load resistor limits the flow and the collector current stops growing. That is saturation. At the junction on the right, base and collector flows add up to the emitter flow.'
+          :'Make the base current more negative: the base flow now leaves the transistor, the flap swings the other way, and the valve again passes β times the base flow. Every flow runs opposite to the NPN experiment: into the emitter, out of base and collector. The plots are the NPN curves mirrored into the third quadrant.',
+ note:`Current-controlled model with constant β and |Uʙᴇ| ≈ 0.7 V when on. The valve opening follows a fixed valve law from the operating point: conductance G = |Iᴄ/Uᴄᴇ|, opening = G/(G + 20 mS), so a small |Uᴄᴇ| means a wide-open valve. Uʙᴇ follows from the base current through the base-emitter diode. In real transistors β varies with collector current and temperature. Base tracers are drawn 200 times faster than collector tracers so the small flow is visible. Fixed axes: ${n?'0 to 500 mA, 0 to 10 V, 0 to 2 mA':'−500 to 0 mA, −10 to 0 V, −2 to 0 mA'}.`,
+ build(L){const sc=L.sc,v=L.v,sp=.3,bs=60;
+  tank(sc,48,312,{w:46,h:62});v.pump=new Pump(sc,125,280,{rot:90,speed:sp*30});v.in=new Pipe(sc,[[70,280],[102,280]],{speed:sp});v.sup=new Pipe(sc,[[148,280],[155,280]],{speed:sp});
+  v.R=new Resistor(sc,155,255,280,{rmin:20,speed:sp,above:true});v.co=new Pipe(sc,[[255,280],[340,280]],{speed:sp});v.gv=new GateValve(sc,390,280,200,sp);
+  v.cc=new Pipe(sc,[[440,280],[560,280]],{speed:sp});v.em=new Pipe(sc,[[560,280],[670,280]],{speed:sp});tank(sc,692,312,{w:46,h:62});
+  tank(sc,48,178,{w:46,h:54});v.bin=new Pipe(sc,[[70,150],[102,150]],{speed:bs,w:10});v.bpump=new Pump(sc,125,150,{rot:90,speed:bs});v.bp=new Pipe(sc,[[148,150],[344,150]],{speed:bs,w:10});
+  S('rect',{x:340,y:96,width:100,height:108,rx:6,fill:CASE},sc.Lcase);v.bw=S('rect',{x:345,y:101,width:90,height:97},sc.Lwater);v.bthru=new Pipe(sc,[[345,150],[435,150]],{bare:true,speed:bs,w:9});
+  v.bo=new Pipe(sc,[[436,150],[560,150],[560,280]],{speed:bs,w:10});
+  S('circle',{cx:390,cy:106,r:4.5,fill:CASE},sc.Lcomp);v.flap=S('path',{stroke:'#0e171d','stroke-width':5.5,'stroke-linecap':'round'},sc.Lcomp);v.link=S('path',{stroke:'#46535c','stroke-width':2.2,'stroke-dasharray':'4 3',fill:'none'},sc.Lcomp);
+  v.pl=pumpLabel(sc,125,318,'collector supply','middle');v.bl=pumpLabel(sc,125,108,'base pump','middle');
+  v.gc=new Gauge(sc,286,280,232,{label:'collector'});v.gb=new Gauge(sc,246,150,100,{label:'base'});
+  sc.text(455,112,'base flow pushes the flap,',{size:11.5,anchor:'start',weight:600});sc.text(455,129,'the main valve throttles to pass β × that flow',{size:11,anchor:'start',fill:MUTED});
+  v.ie=sc.text(612,258,'',{size:11.5,weight:600});sc.text(612,240,'emitter flow',{size:10.5,fill:MUTED});v.reg=sc.text(410,340,'',{weight:600});
+  sc.text(130,372,'open reservoirs = 0 V reference',{size:10.5,fill:MUTED,anchor:'start'});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M270 92V40H328M372 40H440V98M440 142V180H110V172M110 128V120H240M270 148V180M240 108L270 92M240 132L270 148M240 100V140').R(350,40).gnd(270,180).dot(270,180);
+  S('path',{d:n?'M270 148l-10.5 -1.5l5 -8z':'M247 135.7L256.7 146L260.9 138Z',fill:INK},s.svg);v.sV=s.V(440,120,'U');v.sB=s.Isrc(110,150,'Iʙ',!n);v.sR=s.t(350,24,'');s.t(278,88,'C',{anchor:'start'});s.t(278,162,'E',{anchor:'start'});s.t(230,114,'B',{anchor:'end'});s.t(222,80,T,{anchor:'end',size:11.5,fill:MUTED});s.arrow(400,40,'Iᴄ').set(n?-1:1);
+  const o=new Plot(card(L.an,'Output characteristics and load line'),{legend:true,x:{min:X[0],max:X[1],step:2,label:'collector-emitter voltage Uᴄᴇ (V)',short:'Uᴄᴇ',unit:'V'},y:{...yA,step:100,label:'collector current Iᴄ (mA)',unit:'mA'}});
+  v.fam=[.5,1,1.5,2].map(()=>o.line('',{color:FAINT,width:1.2,hover:false,legend:false}));v.famL=[.5,1,1.5,2].map(()=>o.label({size:10,anchor:n?'end':'start'}));H('span','',o.leg,`<i style="border-top-color:${FAINT}"></i>Iʙ = ${n?'0.5, 1, 1.5, 2':'−0.5, −1, −1.5, −2'} mA`);
+  v.sel=o.line('selected Iʙ',{color:S1,width:2.6});v.ll=o.line('load line',{color:S2,dash:true});v.od=o.dot(INK);
+  const t=new Plot(card(L.an,'Current gain and saturation'),{legend:true,x:{min:B[0],max:B[1],step:.5,label:'base current Iʙ (mA)',short:'Iʙ',unit:'mA'},y:{...yA,step:100,label:'collector current Iᴄ (mA)',unit:'mA'}});
+  v.tb=t.line('β Iʙ (no load limit)',{color:FAINT,width:1.6,dash:true});v.tc=t.line('this circuit',{color:S1,width:2.6});v.td=t.dot(INK)},
+ action(L,a){L.setParam('b',a==='on'?m(1):0)},
+ update(L,h,dirty){const{b,beta,u,r}=L.p,v=L.v,bn=m(b),o=Bjt.op(m(u),r,bn,beta),uce=m(o.uce),ic=m(o.ic),ie=ic+b,bp=bn>0?m(.7):0;
+  const region=bn<=0?'cutoff':(o.ic<.95*beta*bn||o.uce<.3)?'saturation':'forward active';
+  v.pump.set(ic,h);v.in.set(0);v.in.flow(ic,h);v.sup.set(u);v.sup.flow(ic,h);v.R.set(r,u,uce,ic,h);v.co.set(uce);v.co.flow(ic,h);v.cc.set(0);v.cc.flow(ic,h);v.em.set(0);v.em.flow(ie,h);
+  const G=o.ic<=0?0:o.uce>1e-9?(o.ic/1000)/o.uce:Infinity,open=G===Infinity?1:G/(G+.02);v.gv.set(uce,0,open*30,ic,h);v.bin.set(0);v.bin.flow(b,h);v.bpump.set(b,h);v.bp.set(bp);v.bp.flow(b,h);setA(v.bw,'fill',col(bp));v.bthru.flow(b,h);v.bo.set(bp,0);v.bo.flow(b,h);
+  const th=sg*clamp(bn/2,0,1)*48*Math.PI/180,tx=390+76*Math.sin(th),ty=106+76*Math.cos(th),gap=open*30;
+  setA(v.flap,'d',`M390 106L${tx.toFixed(1)} ${ty.toFixed(1)}`);setA(v.link,'d',`M${tx.toFixed(1)} ${ty.toFixed(1)}L390 ${(261-gap).toFixed(1)}`);
+  setT(v.pl[1],`${u>0?'+':''}${fmt(u,1)} V`);setT(v.bl[1],`${fmt(b)} mA`);v.gc.set(uce);v.gb.set(bp);setT(v.ie,`Iᴇ = ${fmt(ie,1)} mA`);setT(v.reg,`${region}, Iᴄ ${fmt(ic,1)} mA`);
+  if(dirty){[.5,1,1.5,2].forEach((Bn,j)=>{v.fam[j].set(curve(X[0],X[1],x=>m(Bjt.ic(m(x),Bn,beta)),160));v.famL[j].set(m(9.9),m(Math.min(beta*Bn,480)),beta*Bn<=500?`${fmt(m(Bn),1)} mA`:'',n?-2:2,n?-4:13)});
+   v.sel.set(curve(X[0],X[1],x=>m(Bjt.ic(m(x),bn,beta)),200));v.ll.set([[0,u/r*1000],[u,0]].sort((a,c)=>a[0]-c[0]));v.od.set(uce,ic);
+   v.tb.set(n?[[0,0],[2,2*beta]]:[[-2,-2*beta],[0,0]]);v.tc.set(curve(B[0],B[1],x=>m(Bjt.op(m(u),r,m(x),beta).ic),160));v.td.set(b,ic);setT(v.sV,`${fmt(u,1)} V`);setT(v.sB,`${fmt(b)} mA`);setT(v.sR,`R = ${fmt(r,0)} Ω`)}
+  return[ro('Base current Iʙ',b,2,'mA'),ro('Collector current Iᴄ',ic,1,'mA'),ro('Emitter current Iᴇ',ie,1,'mA'),ro('Collector-emitter Uᴄᴇ',uce,2,'V',uce),ro('Main valve opening',open*100,0,'%'),['Region',region,'']]}}}
+
+/* ---------- group E and F: circuits built from the devices ---------- */
+const BE={nut:.026,is:1/Math.exp(.7/.026),ib:u=>BE.is*Math.expm1(Math.min(u,1)/BE.nut),ube:ib=>BE.nut*Math.log1p(Math.max(ib,0)/BE.is)}; /* base-emitter diode, mA: 1 mA at 0.7 V */
+const LED={nut:.1,is:10/Math.exp(2/.1),u:i=>LED.nut*Math.log1p(Math.max(i,0)/LED.is)}; /* red LED, mA: 10 mA at 2.0 V */
+const Drv={U:5,op(pin,rb,rl,beta){let ib=0;if(pin>0){let lo=0,hi=pin/rb+1e-9;for(let k=0;k<70;k++){const m=(lo+hi)/2;if(rb*m+BE.ube(m)>pin)hi=m;else lo=m}ib=(lo+hi)/2}
+  if(ib<=0)return{ib:0,ube:Math.max(pin,0),ic:0,uce:Drv.U,uled:0};let lo=0,hi=Drv.U;for(let k=0;k<60;k++){const m=(lo+hi)/2,ic=Bjt.ic(m,ib,beta);if(m+ic*rl/1000+LED.u(ic)>Drv.U)hi=m;else lo=m}
+  const uce=(lo+hi)/2,ic=Bjt.ic(uce,ib,beta);return{ib,ube:BE.ube(ib),ic,uce,uled:LED.u(ic)}}};
+const Stage={U:10,RS:100,coll(ib,re,rc,beta){let lo=0,hi=Stage.U;for(let k=0;k<50;k++){const m=(lo+hi)/2,ic=Bjt.ic(m,ib,beta);if(m+ic*rc/1000+(ic+ib)*re/1000>Stage.U)hi=m;else lo=m}const uce=(lo+hi)/2;return{uce,ic:Bjt.ic(uce,ib,beta)}},
+ op(uin,re,rc,beta){if(uin<=0)return{ib:0,ic:0,uce:Stage.U,ue:0,ube:Math.max(uin,0),ub:Math.max(uin,0)};let lo=0,hi=uin/Stage.RS*1000;for(let k=0;k<70;k++){const m=(lo+hi)/2,c=Stage.coll(m,re,rc,beta);if(m*Stage.RS/1000+BE.ube(m)+(c.ic+m)*re/1000>uin)hi=m;else lo=m}
+  const ib=(lo+hi)/2,c=Stage.coll(ib,re,rc,beta),ue=(c.ic+ib)*re/1000;return{ib,ic:c.ic,uce:c.uce,ue,ube:BE.ube(ib),ub:uin-ib*Stage.RS/1000}}};
+function nmosSym(s,dx,dy){const g=S('g',{transform:`translate(${dx} ${dy})`,fill:'none',stroke:INK,'stroke-width':2,'stroke-linecap':'round'},s.svg);
+ S('path',{d:'M226 100V140M262 104H240M262 120H240M240 136H262M262 120V136'},g);S('path',{d:'M240 98V110M240 114V126M240 130V142','stroke-width':3},g);S('path',{d:'M241 120l9 -4.5v9z',fill:INK,stroke:'none'},g)}
+function npnSym(s){s.w('M240 108L270 92M240 132L270 148M240 100V140');S('path',{d:'M270 148l-10.5 -1.5l5 -8z',fill:INK},s.svg)}
+function hvalve(sc,x1,x2,y,dir){/* small horizontal check valve; dir=+1 passes flow to the right, -1 to the left */
+ const v={els:[]},K=e=>(v.els.push(e),e);K(S('rect',{x:x1-4,y:y-24,width:x2-x1+8,height:48,rx:7,fill:CASE},sc.Lcase));const seat=dir>0?x1+(x2-x1)*.4:x1+(x2-x1)*.6;
+ v.a=K(S('rect',{x:x1,y:y-20,width:seat-x1,height:40},sc.Lwater));v.b=K(S('rect',{x:seat,y:y-20,width:x2-seat,height:40},sc.Lwater));
+ K(S('path',{d:`M${seat-4} ${y-20}h8v12h-8zM${seat-4} ${y+8}h8v12h-8z`,fill:CASE},sc.Lcomp));
+ v.spring=K(S('path',{fill:'none',stroke:'#46535c','stroke-width':2.2},sc.Lcomp));v.ball=K(S('circle',{cy:y,r:10,fill:'#cdd5db',stroke:CASE,'stroke-width':2},sc.Lcomp));
+ v.set=(pa,pb,i)=>{setA(v.a,'fill',col(pa));setA(v.b,'fill',col(pb));const off=i>1e-6?5+18*Math.sqrt(Math.min(i,1)):0,bx=seat+dir*(11+off);setA(v.ball,'cx',bx.toFixed(1));setA(v.spring,'d',dir>0?hzig(bx+10,x2,y,6,6):hzig(x1,bx-10,y,6,6))};return v}
+
+const coilDef={key:'coil',h:380,title:'Switching a coil: the freewheeling diode',sub:'A transistor switches a relay coil. When it opens, the moving water column in the coil has to go somewhere.',
+ eq:'<i>U</i><sub>L</sub> = <i>L</i> d<i>I</i>/d<i>t</i> &emsp;&emsp; off with diode: <i>U</i><sub>DS</sub> = <i>U</i> + <i>U</i><sub>F</sub> &emsp;&emsp; off without diode: <i>U</i><sub>DS</sub> = <i>U</i><sub>(BR)DSS</sub> or <i>U</i><sub>peak</sub> ≈ <i>U</i> + <i>I</i>√(<i>L</i>/<i>C</i><sub>p</sub>)<small>When the switch opens, the coil keeps its current flowing and builds up whatever voltage it takes to find a path. If nothing breaks down, only the stray capacitance <i>C</i><sub>p</sub> can take the current.</small>',
+ toggles:[{key:'fw',label:'Path for the coil current at switch-off',value:'with',caption:'Path for the coil current at switch-off',options:[['with','Freewheeling diode'],['aval','No diode, breakdown at 30 V'],['stray','No diode, no breakdown']]}],
+ params:[P('u','Supply U',5,10,.1,10,'V'),P('r','Coil resistance R',10,50,1,20,'Ω'),P('l','Coil inductance L',1,10,.5,4,'H')],
+ actions:[['Switch on','on'],['Switch off','off']],modal:['on','off'],
+ observe:'Switch on: the current rises with τ = L/R. Switch off with the freewheeling diode: the current keeps circulating through coil and diode and dies away slowly, while the drain sits only 0.7 V above the supply. Now remove the diode and switch off again: the drain voltage jumps to the MOSFET’s breakdown voltage of 30 V, and the current collapses within a fraction of a second, its energy burnt in the transistor. Finally choose the switch without breakdown: now only the tiny stray capacitance can take the current, and the spike reaches tens of kilovolts.',
+ note:'Coil modeled as inductance L with winding resistance R. MOSFET as a switch with R<sub>DS(on)</sub> = 0.2 Ω and avalanche breakdown at U<sub>(BR)DSS</sub> = 30 V; diode with a constant forward voltage of 0.7 V. The switch without breakdown sees only a stray capacitance C<sub>p</sub> = 1 nF; the coil and C<sub>p</sub> then ring at a few kilohertz, far too fast to animate, so only the peak voltage is shown. In practice the spike ends earlier, in a spark or the breakdown of the weakest part. Pressures above 10 V reach the end of the color scale. Fixed axes: 0 to 1 A and 0 to 40 V over a 4 s window, 0 to 2 s after switch-off.',
+ init(L){L.i=0;L.on=false;L.peak=0;L.eAv=0},
+ build(L){this.init(L);const sc=L.sc,v=L.v,sp=60;
+  v.pump=new Pump(sc,60,200,{speed:sp});v.sup=new Pipe(sc,[[60,177],[60,110],[150,110]],{speed:sp});v.coil=new Pipe(sc,meander(150,470,110,26,28),{speed:sp,w:12});
+  v.R=new Resistor(sc,470,580,110,{rmin:10,speed:sp});v.p1=new Pipe(sc,[[580,110],[650,110]],{speed:sp});v.p2=new Pipe(sc,[[650,110],[650,330],[440,330]],{speed:sp});
+  v.gv=new GateValve(sc,390,330,256,sp);v.ret=new Pipe(sc,[[340,330],[60,330],[60,223]],{speed:sp});
+  v.b1=new Pipe(sc,[[650,110],[650,40],[320,40]],{speed:sp,w:12});v.b2=new Pipe(sc,[[200,40],[150,40],[150,110]],{speed:sp,w:12});v.cv=hvalve(sc,200,320,40,-1);
+  tank(sc,120,266,{w:48,h:48});v.gp=new Pipe(sc,[[142,244],[349,244]],{w:10});v.gpump=new Pump(sc,215,244,{rot:90});v.gpl=pumpLabel(sc,215,284,'gate drive','middle');
+  S('rect',{x:341,y:170,width:98,height:86,rx:6,fill:CASE},sc.Lcase);S('rect',{x:347,y:176,width:86,height:74,fill:'#eef2f4'},sc.Lcase);
+  v.gf=S('rect',{x:347,width:86},sc.Lwater);v.spring=S('path',{fill:'none',stroke:'#46535c','stroke-width':2.4,'stroke-linejoin':'round'},sc.Lcomp);
+  v.piston=S('rect',{x:348,width:84,height:9,rx:2,fill:'#66747e',stroke:CASE,'stroke-width':1.5},sc.Lcomp);v.rod=S('rect',{x:386,width:8,height:75,fill:'#66747e'},sc.Lcomp);
+  v.pl=pumpLabel(sc,92,192,'supply');v.gd=new Gauge(sc,560,330,280,{label:'drain',side:'left'});v.gl=sc.text(450,200,'',{size:11,anchor:'start',fill:MUTED});sc.text(450,184,'sealed gate chamber',{size:11,anchor:'start',weight:600});
+  v.cl=sc.text(250,164,'',{size:11.5,weight:600});v.fwT=sc.text(480,28,'',{size:11,fill:MUTED});
+  v.st=sc.text(565,371,'',{weight:600});sc.text(130,372,'open reservoir = 0 V reference',{size:10.5,fill:MUTED,anchor:'start'});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 103V60H176M224 60H278M322 60H362V114M362 146V190H90V147M250 138V130H326M250 182V190').L(200,60).R(300,60).gnd(362,190).dot(130,60).dot(340,60);
+  nmosSym(s,100,10);v.sU=s.V(90,125,'U');S('circle',{cx:250,cy:160,r:22,fill:'#fff'},s.g);v.sG=s.t(250,165,'',{size:11,fill:UBLUE});s.t(222,156,'gate',{anchor:'end',size:11,fill:MUTED});
+  v.sD=S('g',null,s.svg);S('path',{d:'M130 60V22H220M240 22H340V60',fill:'none',stroke:INK,'stroke-width':2},v.sD);S('path',{d:'M240 11L220 22L240 33Z',fill:INK},v.sD);S('path',{d:'M220 10V34',stroke:INK,'stroke-width':2.6},v.sD);
+  v.sR=s.t(300,44,'');v.sL=s.t(200,44,'');v.sD.appendChild(s.t(250,16,'D',{size:11,anchor:'start'}));v.aI=s.arrow(152,60,'I');v.aF=s.arrow(290,22,'',IRED);v.aF.set(-1);v.sD.appendChild(v.aF.g);v.sCp=S('g',{fill:'none',stroke:'#7d8b95','stroke-width':1.8,'stroke-dasharray':'4 3'},s.svg);S('path',{d:'M362 84H405V112M393 112H417M393 120H417M405 120V170H362'},v.sCp);for(const[y,t]of[[112,'Cₚ'],[127,'1 nF']]){const e=S('text',{x:420,y,'font-size':11,fill:'#5b6b77',stroke:'none'},v.sCp);e.textContent=t}
+  s.va(454,84,454,140);s.t(460,106,'Uᴅѕ',{anchor:'start',fill:UBLUE,size:12});v.sUds=s.t(460,123,'',{anchor:'start',fill:UBLUE,size:12});
+  v.scope=new Scope(L.an,'Oscilloscope: coil current and drain voltage',4,[{name:'coil current I',color:IRED,min:0,max:1,step:.25,label:'I (A)',unit:'A'},{name:'drain voltage Uᴅѕ',color:UBLUE,min:0,max:40,step:10,label:'Uᴅѕ (V)',unit:'V'}]);
+  const q=new Plot(card(L.an,'Coil current after switch-off'),{legend:true,x:{min:0,max:2,step:.5,label:'time after switch-off (s)',short:'t',unit:'s'},y:{min:0,max:1,step:.25,label:'coil current I (A)',unit:'A'}});
+  v.dw=q.line('freewheeling diode',{color:S1,width:2.4});v.dn=q.line('MOSFET breakdown at 30 V',{color:S2,width:2.4,dash:true});v.ds=q.line('no breakdown',{color:S3,width:2.2});
+  v.off=v.scope.ch[1].p.label({top:true,size:11,fill:IRED,anchor:'start'})},
+ action(L,a){L.on=a==='on';L.peak=0;L.spike=0;if(!L.on)L.eAv=0},mode:L=>L.on?'on':'off',
+ update(L,h,dirty){const{u,r,l,fw}=L.p,v=L.v,RON=.2,UF=.7,UBR=30,CP=1e-9,wd=fw==='with',stray=fw==='stray';
+  if(!L.on&&stray&&L.i>1e-6){const pk=u+L.i*Math.sqrt(l/CP);L.peak=Math.max(L.peak,pk);L.spike=pk;v.scope.buf.push([L.t,L.i,pk],[L.t+1e-4,0,u]);L.i=0}
+  if(h){const n=Math.max(1,Math.ceil(h/5e-4)),dt=h/n;for(let k=0;k<n;k++){if(L.on)L.i+=dt*(u-L.i*(r+RON))/l;else if(L.i>0){if(wd)L.i=Math.max(0,L.i+dt*(-UF-r*L.i)/l);else if(!stray){L.eAv+=UBR*L.i*dt;L.i=Math.max(0,L.i+dt*(u-UBR-r*L.i)/l)}}}L.t+=h}
+  const i=L.i;let isw=0,ifw=0,uds=u;if(L.on){isw=i;uds=i*RON}else if(i>1e-6){if(wd){ifw=i;uds=u+UF}else{isw=i;uds=UBR}}
+  L.peak=Math.max(L.peak,uds);const m=uds+i*r;if(h)v.scope.sample(L.t,[i,uds]);
+  v.pump.set(isw,h);v.sup.set(u);v.sup.flow(isw,h);v.coil.set(u,m);v.coil.flow(i,h);v.R.set(r,m,uds,i,h);v.p1.set(uds);v.p1.flow(i,h);v.p2.set(uds);v.p2.flow(isw,h);
+  v.gv.set(0,uds,L.on?30:isw>0?3:0,-isw,h);v.ret.set(0);v.ret.flow(isw,h);
+  for(const p of[v.b1,v.b2])for(const e of[p.case,p.water,p.halo,p.core])setA(e,'display',wd?'inline':'none');for(const e of v.cv.els)setA(e,'display',wd?'inline':'none');
+  v.b1.set(uds);v.b1.flow(ifw,h);v.b2.set(u);v.b2.flow(ifw,h);v.cv.set(u,uds,ifw);
+  const gap=L.on?30:0,yp=236-gap,ug=L.on?5:0;setA(v.gf,'y',yp);setA(v.gf,'height',250-yp);setA(v.gf,'fill',col(ug));setA(v.piston,'y',yp-9);setA(v.rod,'y',yp);setA(v.spring,'d',zig(390,176,yp-9,6,22));v.gp.set(ug);v.gp.flow(0,h);setT(v.gpl[1],L.on?'+5.0 V':'0.0 V');
+  setT(v.pl[1],`+${fmt(u,1)} V`);v.gd.set(uds);setT(v.gl,L.on?'gate 5 V: valve open':'gate 0 V: valve shut');setT(v.cl,`relay coil: long water column, L ${fmt(l,1)} H`);setT(v.fwT,wd?'freewheeling diode (check valve)':'no freewheeling diode');
+  const kv=x=>x>=1000?`${fmt(x/1000,1)} kV`:`${fmt(x,1)} V`,state=L.on?'switch on':i>1e-6?(wd?'off: current freewheels through the diode':'off: avalanche breakdown in the switch'):stray&&L.spike>40?`off: spike of ${kv(L.spike)}, then ringing too fast to show`:'off';setT(v.st,state);
+  v.scope.draw(L.t);const sp=v.scope.buf.some(b=>b[2]>40);v.off.set(-3.9,37,sp?`spike ${kv(Math.max(...v.scope.buf.map(b=>b[2])))}, off scale`:'',0,0);setA(v.sD,'display',wd?'inline':'none');setA(v.sCp,'display',stray?'inline':'none');setT(v.sG,L.on?'5 V':'0 V');setT(v.sUds,`${fmt(uds,1)} V`);
+  if(dirty){const I0=u/(r+RON),dec=(c)=>t=>Math.max(0,(I0+c/r)*Math.exp(-t*r/l)-c/r);v.dw.set(curve(0,2,dec(UF),300));v.dn.set(curve(0,2,dec(UBR-u),600));v.ds.set([[0,I0],[1e-4,0],[2,0]]);
+   setT(v.sU,`${fmt(u,1)} V`);setT(v.sR,`R = ${fmt(r,0)} Ω`);setT(v.sL,`L = ${fmt(l,1)} H`)}
+  return[ro('Coil current',i,3,'A'),ro('Drain voltage Uᴅѕ',uds,2,'V',uds),...(L.peak>=1000?[['Highest Uᴅѕ since switching',fmt(L.peak/1000,1),'kV']]:[ro('Highest Uᴅѕ since switching',L.peak,1,'V')]),ro('Energy in the coil ½LI²',.5*l*i*i,3,'J'),ro('Energy burnt in the switch',L.eAv,3,'J'),['State',L.on?'on':i>1e-6?(wd?'freewheeling':'avalanche'):stray&&L.spike>40?'spike':'off','']]}};
+
+const ledDef={key:'led',h:380,title:'BJT switch: an LED on a microcontroller pin',sub:'A small pin current through the base resistor switches a much larger LED current.',
+ eq:'<i>I</i><sub>B</sub> = (<i>U</i><sub>pin</sub> − <i>U</i><sub>BE</sub>)/<i>R</i><sub>B</sub> &emsp;&emsp; saturated: <i>I</i><sub>LED</sub> = (<i>U</i> − <i>U</i><sub>F</sub> − <i>U</i><sub>CE,sat</sub>)/<i>R</i><sub>LED</sub> &emsp;&emsp; overdrive = β<i>I</i><sub>B</sub>/<i>I</i><sub>C</sub><small>As a switch the transistor is driven into saturation: the base current is chosen two to five times larger than <i>I</i><sub>C</sub>/β, so the LED current is set by <i>R</i><sub>LED</sub>, not by β.</small>',
+ params:[P('pin','Pin voltage Uₚᵢₙ',0,5,.05,3.3,'V'),P('rb','Base resistor Rʙ',.5,20,.1,4.7,'kΩ'),P('rl','LED series resistor',50,500,10,150,'Ω'),P('beta','Current gain β',50,250,10,100,'')],
+ actions:[['Pin 3.3 V','hi'],['Pin 5 V','five'],['Pin 0 V','lo']],
+ observe:'Lower the pin voltage slowly: below about 0.6 V the transistor is off. Up to roughly 1 V the LED current follows β·I<sub>B</sub> and the valve is only partly open. Above that the transistor saturates: the LED current no longer depends on the pin voltage or on β, only on the series resistor. Then raise R<sub>B</sub> until the overdrive factor drops below 1 and watch the LED dim.',
+ note:'Base-emitter diode with nU<sub>T</sub> = 26 mV (U<sub>BE</sub> = 0.7 V at 1 mA), collector characteristic as in D1, red LED with U<sub>F</sub> ≈ 2.0 V at 10 mA, supply 5 V. Fixed axes: 0 to 5 V and 0 to 50 mA.',
+ build(L){const sc=L.sc,v=L.v,sp=6,bs=60;
+  tank(sc,48,312,{w:46,h:62});v.pump=new Pump(sc,125,280,{rot:90,speed:sp*30});v.in=new Pipe(sc,[[70,280],[102,280]],{speed:sp});v.sup=new Pipe(sc,[[148,280],[160,280]],{speed:sp});
+  v.R=new Resistor(sc,160,240,280,{rmin:50,speed:sp,above:true});v.lp=new Pipe(sc,[[240,280],[256,280]],{speed:sp});v.led=hvalve(sc,256,328,280,1);v.co=new Pipe(sc,[[328,280],[380,280]],{speed:sp});
+  v.gv=new GateValve(sc,430,280,200,sp);v.cc=new Pipe(sc,[[480,280],[580,280]],{speed:sp});v.em=new Pipe(sc,[[580,280],[670,280]],{speed:sp});tank(sc,692,312,{w:46,h:62});
+  v.halo=S('circle',{cx:292,cy:226,r:26,fill:'#ff4a2e',opacity:0},sc.Lcomp);v.dome=S('circle',{cx:292,cy:226,r:14,fill:'#fff',stroke:CASE,'stroke-width':2.5},sc.Lcomp);v.glow=S('circle',{cx:292,cy:226,r:12,fill:'#ff4a2e',opacity:0},sc.Lcomp);S('path',{d:'M292 240V256',stroke:CASE,'stroke-width':4},sc.Lcase);
+  tank(sc,48,178,{w:46,h:54});v.bin=new Pipe(sc,[[70,150],[102,150]],{speed:bs,w:10});v.bpump=new Pump(sc,125,150,{rot:90,speed:bs});v.bp1=new Pipe(sc,[[148,150],[160,150]],{speed:bs,w:10});
+  v.RB=new Resistor(sc,160,290,150,{rmin:.5,speed:bs});v.bp=new Pipe(sc,[[290,150],[384,150]],{speed:bs,w:10});
+  S('rect',{x:380,y:96,width:100,height:108,rx:6,fill:CASE},sc.Lcase);v.bw=S('rect',{x:385,y:101,width:90,height:97},sc.Lwater);v.bthru=new Pipe(sc,[[385,150],[475,150]],{bare:true,speed:bs,w:9});
+  v.bo=new Pipe(sc,[[476,150],[580,150],[580,280]],{speed:bs,w:10});
+  S('circle',{cx:430,cy:106,r:4.5,fill:CASE},sc.Lcomp);v.flap=S('path',{stroke:'#0e171d','stroke-width':5.5,'stroke-linecap':'round'},sc.Lcomp);v.link=S('path',{stroke:'#46535c','stroke-width':2.2,'stroke-dasharray':'4 3',fill:'none'},sc.Lcomp);
+  v.pl=pumpLabel(sc,125,318,'supply','middle');v.bl=pumpLabel(sc,125,98,'microcontroller pin','middle');sc.text(330,226,'LED',{size:11.5,anchor:'start',weight:600});
+  sc.text(495,112,'base flow pushes the flap,',{size:11.5,anchor:'start',weight:600});sc.text(495,129,'the valve passes up to β × that flow',{size:11,anchor:'start',fill:MUTED});
+  v.reg=sc.text(430,340,'',{weight:600});sc.text(130,372,'open reservoirs = 0 V reference',{size:10.5,fill:MUTED,anchor:'start'});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 128V120H128M172 120H240M270 92V40H300M330 40H378M422 40H470V98M470 142V180H90V172M270 148V180').R(150,120).R(400,40).gnd(270,180).dot(270,180);npnSym(s);
+  S('path',{d:'M330 29L310 40L330 51Z',fill:INK},s.svg);S('path',{d:'M310 28V52',stroke:INK,'stroke-width':2.6},s.svg);S('path',{d:'M316 24l-6 -8M324 24l-6 -8M310 16l0 4M318 16l0 4',stroke:IRED,'stroke-width':1.6,fill:'none'},s.svg);
+  v.sV=s.V(470,120,'U');setT(v.sV,'5.0 V');v.sP=s.V(90,150,'Uₚᵢₙ');v.sRB=s.t(150,104,'');v.sRL=s.t(400,24,'');s.t(278,88,'C',{anchor:'start'});s.t(278,162,'E',{anchor:'start'});s.t(230,114,'B',{anchor:'end'});s.t(320,66,'LED',{size:11.5,fill:MUTED});
+  s.arrow(205,120,'Iʙ');s.arrow(445,40,'Iᴄ').set(-1);
+  const t=new Plot(card(L.an,'LED current against pin voltage'),{legend:true,x:{min:0,max:5,step:1,label:'pin voltage Uₚᵢₙ (V)',short:'Uₚᵢₙ',unit:'V'},y:{min:0,max:50,step:10,label:'LED current (mA)',unit:'mA'}});
+  v.tc=t.line('this circuit',{color:S1,width:2.6});v.td=t.dot(INK);
+  const o=new Plot(card(L.an,'Output characteristic and the LED load line'),{legend:true,x:{min:0,max:5,step:1,label:'collector-emitter voltage Uᴄᴇ (V)',short:'Uᴄᴇ',unit:'V'},y:{min:0,max:50,step:10,label:'collector current Iᴄ (mA)',unit:'mA'}});
+  v.oc=o.line('transistor at this Iʙ',{color:S1,width:2.6});v.ol=o.line('LED and resistor (load line)',{color:S2,width:2.2,dash:true});v.od=o.dot(INK)},
+ action(L,a){L.setParam('pin',a==='hi'?3.3:a==='five'?5:0)},
+ update(L,h,dirty){const{pin,rb,rl,beta}=L.p,v=L.v,o=Drv.op(pin,rb,rl,beta),U=Drv.U,ua=U-o.ic*rl/1000,over=o.ic>1e-6?beta*o.ib/o.ic:0;
+  const state=o.ib<1e-4?'off':o.uce<.3?'saturated: switched fully on':'active: only partly on';
+  v.pump.set(o.ic,h);v.in.set(0);v.in.flow(o.ic,h);v.sup.set(U);v.sup.flow(o.ic,h);v.R.set(rl,U,ua,o.ic,h,'R');v.lp.set(ua);v.lp.flow(o.ic,h);v.led.set(ua,o.uce,o.ic/40);v.co.set(o.uce);v.co.flow(o.ic,h);
+  const G=o.ic<=0?0:o.uce>1e-9?(o.ic/1000)/o.uce:Infinity,open=G===Infinity?1:G/(G+.02);v.gv.set(o.uce,0,open*30,o.ic,h);v.cc.set(0);v.cc.flow(o.ic,h);v.em.set(0);v.em.flow(o.ic+o.ib,h);
+  const a=clamp(o.ic/25,0,1);setA(v.glow,'opacity',a.toFixed(2));setA(v.halo,'opacity',(a*.35).toFixed(2));
+  v.bin.set(0);v.bin.flow(o.ib,h);v.bpump.set(o.ib,h);v.bp1.set(pin);v.bp1.flow(o.ib,h);v.RB.set(rb,pin,o.ube,o.ib,h,'Rʙ','kΩ');v.bp.set(o.ube);v.bp.flow(o.ib,h);setA(v.bw,'fill',col(o.ube));v.bthru.flow(o.ib,h);v.bo.set(o.ube,0);v.bo.flow(o.ib,h);
+  const th=clamp(o.ib/2,0,1)*48*Math.PI/180,tx=430+76*Math.sin(th),ty=106+76*Math.cos(th);setA(v.flap,'d',`M430 106L${tx.toFixed(1)} ${ty.toFixed(1)}`);setA(v.link,'d',`M${tx.toFixed(1)} ${ty.toFixed(1)}L430 ${(261-open*30).toFixed(1)}`);
+  setT(v.pl[1],`+${fmt(U,1)} V`);setT(v.bl[1],`${fmt(pin,2)} V`);setT(v.reg,`${state}, ${fmt(o.ic,1)} mA`);
+  if(dirty){v.tc.set(curve(0,5,x=>Drv.op(x,rb,rl,beta).ic,200));v.td.set(pin,o.ic);v.oc.set(curve(0,5,x=>Bjt.ic(x,o.ib,beta),200));
+   v.ol.set(range(0,50,200).map(I=>[U-I*rl/1000-LED.u(I),I]).filter(p=>p[0]>=0).sort((x,y)=>x[0]-y[0]));v.od.set(o.uce,o.ic);
+   setT(v.sP,`${fmt(pin,2)} V`);setT(v.sRB,`Rʙ = ${fmt(rb,1)} kΩ`);setT(v.sRL,`R = ${fmt(rl,0)} Ω`)}
+  return[ro('Pin voltage',pin,2,'V',pin),ro('Base current Iʙ',o.ib,3,'mA'),ro('Base-emitter Uʙᴇ',o.ube,3,'V'),ro('LED current',o.ic,1,'mA'),ro('LED voltage U_F',o.uled,2,'V'),ro('Collector-emitter Uᴄᴇ',o.uce,2,'V',o.uce),ro('Overdrive β·Iʙ/Iᴄ',over,1,''),['State',state.split(':')[0],'']]}};
+
+const stageDef={key:'stage',h:380,title:'Emitter stage: a linear current by negative feedback',sub:'An emitter resistor turns the steep exponential of the base-emitter diode into a straight line: the stage becomes a voltage-to-current converter.',
+ eq:'<i>U</i><sub>in</sub> = <i>U</i><sub>BE</sub> + <i>R</i><sub>E</sub><i>I</i><sub>E</sub> &emsp;&emsp; <i>I</i><sub>C</sub> ≈ (<i>U</i><sub>in</sub> − 0.7 V)/<i>R</i><sub>E</sub> &emsp;&emsp; <i>I</i><sub>C</sub> = β<i>I</i><sub>B</sub><small>The transistor is still steered by its base current. The emitter resistor sets that base current: any rise in <i>I</i><sub>E</sub> raises the emitter pressure and reduces the drive.</small>',
+ toggles:[{key:'fb',label:'Emitter resistor',value:'with',options:[['with','With emitter resistor'],['without','Without (bypassed)']]}],
+ params:[P('uin','Input voltage Uᵢₙ',0,5,.01,1.7,'V'),P('re','Emitter resistor Rᴇ',50,500,10,100,'Ω'),P('rc','Collector resistor Rᴄ',100,1000,10,300,'Ω'),P('beta','Current gain β',50,250,10,100,'')],
+ observe:'With the emitter resistor, move U<sub>in</sub>: the collector current follows in a straight line, about (U<sub>in</sub> − 0.7 V)/R<sub>E</sub>, and hardly depends on β. Watch the emitter gauge rise with the current: that is the feedback. Now bypass R<sub>E</sub>: the current stays near zero up to about 0.6 V, then shoots up within a few tenths of a volt until the collector resistor limits it.',
+ note:'Base-emitter diode with nU<sub>T</sub> = 26 mV, so 18 mV more U<sub>BE</sub> double the current; collector characteristic as in D1; supply 10 V. The input source has an internal resistance of 100 Ω; without R<sub>E</sub> it is the only thing that limits the base current. Without R<sub>E</sub> the 10 mV slider steps are coarse compared with this exponential. Fixed axes: 0 to 5 V, 0 to 100 mA, 0.5 to 0.8 V and 0 to 2 mA.',
+ build(L){const sc=L.sc,v=L.v,sp=1.6,bs=60;
+  tank(sc,48,312,{w:46,h:62});v.pump=new Pump(sc,125,280,{rot:90,speed:sp*30});v.in=new Pipe(sc,[[70,280],[102,280]],{speed:sp});v.sup=new Pipe(sc,[[148,280],[160,280]],{speed:sp});
+  v.RC=new Resistor(sc,160,290,280,{rmin:100,speed:sp,above:true});v.co=new Pipe(sc,[[290,280],[340,280]],{speed:sp});v.gv=new GateValve(sc,390,280,200,sp);
+  v.cc=new Pipe(sc,[[440,280],[520,280]],{speed:sp});v.e1=new Pipe(sc,[[520,280],[570,280]],{speed:sp});v.RE=new Resistor(sc,570,660,280,{rmin:50,speed:sp,below:true});v.e2=new Pipe(sc,[[660,280],[670,280]],{speed:sp});tank(sc,692,312,{w:46,h:62});
+  v.byp=new Pipe(sc,[[570,280],[570,348],[660,348],[660,280]],{speed:sp,w:10});
+  tank(sc,48,178,{w:46,h:54});v.bin=new Pipe(sc,[[70,150],[102,150]],{speed:bs,w:10});v.bpump=new Pump(sc,125,150,{rot:90,speed:bs});v.bp=new Pipe(sc,[[148,150],[344,150]],{speed:bs,w:10});
+  S('rect',{x:340,y:96,width:100,height:108,rx:6,fill:CASE},sc.Lcase);v.bw=S('rect',{x:345,y:101,width:90,height:97},sc.Lwater);v.bthru=new Pipe(sc,[[345,150],[435,150]],{bare:true,speed:bs,w:9});
+  v.bo=new Pipe(sc,[[436,150],[520,150],[520,280]],{speed:bs,w:10});
+  S('circle',{cx:390,cy:106,r:4.5,fill:CASE},sc.Lcomp);v.flap=S('path',{stroke:'#0e171d','stroke-width':5.5,'stroke-linecap':'round'},sc.Lcomp);v.link=S('path',{stroke:'#46535c','stroke-width':2.2,'stroke-dasharray':'4 3',fill:'none'},sc.Lcomp);
+  v.pl=pumpLabel(sc,125,318,'supply','middle');v.bl=pumpLabel(sc,125,98,'input Uᵢₙ','middle');v.gb=new Gauge(sc,250,150,100,{label:'base'});v.ge=new Gauge(sc,545,280,232,{label:'emitter'});
+  sc.text(455,76,'base flow pushes the flap;',{size:11.5,anchor:'start',weight:600});sc.text(455,93,'Rᴇ raises the emitter pressure',{size:11,anchor:'start',fill:MUTED});sc.text(455,109,'and so limits the base flow',{size:11,anchor:'start',fill:MUTED});
+  v.reg=sc.text(390,342,'',{weight:600});sc.text(130,372,'open reservoirs = 0 V reference',{size:10.5,fill:MUTED,anchor:'start'});
+  const s=new Sch(card(L.stage,'Equivalent circuit'),240);s.w('M90 128V120H240M270 92V40H328M372 40H440V98M440 142V214H90V172M270 148V162M270 206V214').R(350,40).R(270,184,true).gnd(270,214).dot(270,214);npnSym(s);
+  v.sV=s.V(440,120,'U');setT(v.sV,'10.0 V');v.sI=s.V(90,150,'Uᵢₙ');v.sRC=s.t(350,24,'');v.sRE=s.t(250,188,'',{anchor:'end'});s.t(278,88,'C',{anchor:'start'});s.t(278,160,'E',{anchor:'start'});s.t(230,114,'B',{anchor:'end'});
+  v.sB=S('path',{d:'M270 156H306V210H270',fill:'none',stroke:INK,'stroke-width':2},s.svg);s.va(292,168,292,200);v.sUE=s.t(300,190,'',{anchor:'start',fill:UBLUE,size:12});s.arrow(400,40,'Iᴄ').set(-1);
+  const t=new Plot(card(L.an,'Collector current against input voltage'),{legend:true,x:{min:0,max:5,step:1,label:'input voltage Uᵢₙ (V)',short:'Uᵢₙ',unit:'V'},y:{min:0,max:100,step:20,label:'collector current Iᴄ (mA)',unit:'mA'}});
+  v.tw=t.line('with Rᴇ',{color:S1,width:2.6});v.tn=t.line('without Rᴇ',{color:S2,width:2.2,dash:true});v.td=t.dot(INK);
+  const b=new Plot(card(L.an,'Inside the transistor: the base-emitter diode'),{legend:true,x:{min:.5,max:.8,step:.05,label:'base-emitter voltage Uʙᴇ (V)',short:'Uʙᴇ',unit:'V'},y:{min:0,max:2,step:.5,label:'base current Iʙ (mA)',unit:'mA'}});
+  b.line('Iʙ(Uʙᴇ)',{color:S1,width:2.6}).set(curve(.5,.8,BE.ib,300).filter(p=>p[1]<=10));v.bd=b.dot(INK)},
+ update(L,h,dirty){const{uin,re,rc,beta,fb}=L.p,v=L.v,R=fb==='with'?re:0,o=Stage.op(uin,R,rc,beta),U=Stage.U,ie=o.ic+o.ib,uc=U-o.ic*rc/1000;
+  const region=o.ib<1e-4?'cutoff':o.uce<.3?'saturation':'forward active';
+  v.pump.set(o.ic,h);v.in.set(0);v.in.flow(o.ic,h);v.sup.set(U);v.sup.flow(o.ic,h);v.RC.set(rc,U,uc,o.ic,h,'Rᴄ');v.co.set(uc);v.co.flow(o.ic,h);
+  const G=o.ic<=0?0:o.uce>1e-9?(o.ic/1000)/o.uce:Infinity,open=G===Infinity?1:G/(G+.02);v.gv.set(uc,o.ue,open*30,o.ic,h);v.cc.set(o.ue);v.cc.flow(o.ic,h);v.e1.set(o.ue);v.e1.flow(ie,h);
+  v.RE.set(re,o.ue,0,fb==='with'?ie:0,h,fb==='with'?'Rᴇ':'Rᴇ bypassed');if(fb!=='with')setT(v.RE.drop,'');v.e2.set(0);v.e2.flow(ie,h);
+  for(const e of[v.byp.case,v.byp.water,v.byp.halo,v.byp.core])setA(e,'display',fb==='with'?'none':'inline');v.byp.set(0);v.byp.flow(fb==='with'?0:ie,h);
+  v.bin.set(0);v.bin.flow(o.ib,h);v.bpump.set(o.ib,h);v.bp.set(uin,o.ub);v.bp.flow(o.ib,h);setA(v.bw,'fill',col(o.ub));v.bthru.flow(o.ib,h);v.bo.set(o.ub,o.ue);v.bo.flow(o.ib,h);
+  const th=clamp(o.ib/2,0,1)*48*Math.PI/180,tx=390+76*Math.sin(th),ty=106+76*Math.cos(th);setA(v.flap,'d',`M390 106L${tx.toFixed(1)} ${ty.toFixed(1)}`);setA(v.link,'d',`M${tx.toFixed(1)} ${ty.toFixed(1)}L390 ${(261-open*30).toFixed(1)}`);
+  setT(v.pl[1],`+${fmt(U,1)} V`);setT(v.bl[1],`${fmt(uin,2)} V`);v.gb.set(o.ub);v.ge.set(o.ue);setT(v.reg,`${region}, Iᴄ ${fmt(o.ic,1)} mA`);
+  if(dirty){v.tw.set(curve(0,5,x=>Stage.op(x,re,rc,beta).ic,150));v.tn.set(curve(0,5,x=>Stage.op(x,0,rc,beta).ic,250));v.td.set(uin,o.ic);v.bd.set(o.ube,o.ib);
+   setA(v.sB,'display',fb==='with'?'none':'inline');setT(v.sI,`${fmt(uin,2)} V`);setT(v.sRC,`Rᴄ = ${fmt(rc,0)} Ω`);setT(v.sRE,fb==='with'?`Rᴇ = ${fmt(re,0)} Ω`:'Rᴇ bypassed');setT(v.sUE,`Uᴇ = ${fmt(o.ue,2)} V`)}
+  return[ro('Input voltage Uᵢₙ',uin,2,'V',uin),ro('Base-emitter Uʙᴇ',o.ube,3,'V'),ro('Emitter voltage Uᴇ',o.ue,2,'V',o.ue),ro('Base current Iʙ',o.ib,3,'mA'),ro('Collector current Iᴄ',o.ic,1,'mA'),ro('Collector-emitter Uᴄᴇ',o.uce,2,'V'),['Region',region,'']]}};
+
+const ampDef={key:'amp',h:380,title:'Amplifier: a sine signal through the emitter stage',sub:'A small sine at the base becomes a larger, inverted sine at the collector. The two resistors set the gain.',
+ eq:'<i>v</i> = <i>û</i><sub>out</sub>/<i>û</i><sub>in</sub> ≈ −<i>R</i><sub>C</sub>/(<i>R</i><sub>E</sub> + <i>r</i><sub>e</sub>) ≈ −<i>R</i><sub>C</sub>/<i>R</i><sub>E</sub> &emsp;&emsp; <i>r</i><sub>e</sub> = <i>U</i><sub>T</sub>/<i>I</i><sub>E</sub><small>The minus sign means inversion: a rising input lets more current through R<sub>C</sub>, so the collector voltage falls.</small>',
+ params:[P('ub','Bias voltage Uʙ',.8,4,.05,1.7,'V'),P('a','Input amplitude û',0,1.5,.05,.2,'V'),P('rc','Collector resistor Rᴄ',100,1000,10,300,'Ω'),P('re','Emitter resistor Rᴇ',20,500,10,100,'Ω')],
+ actions:[['Small signal 0.2 V','small'],['Overdrive 1.2 V','big']],
+ observe:'Raise R<sub>C</sub>: the output swing grows. Raise R<sub>E</sub>: it shrinks. The gain is about R<sub>C</sub>/R<sub>E</sub> and hardly depends on the transistor. Note the inversion: input crest, output trough. Then increase the input amplitude until the output is clipped: at the top the transistor cuts off, at the bottom it saturates. Move the bias to shift the operating point and watch which side clips first.',
+ note:'Same transistor model as E3: base-emitter diode with nU<sub>T</sub> = 26 mV, β = 100, input source resistance 100 Ω, supply 10 V. The input is a bias voltage plus a sine directly at the base; real stages use a base divider and coupling capacitors. The signal runs at 0.25 Hz so the eye can follow it; at audio frequencies the stage behaves the same as long as its capacitances are negligible. Fixed axes: 0 to 5 V and 0 to 10 V over 12 s.',
+ build(L){const sc=L.sc,v=L.v,sp=1.6,bs=60;
+  tank(sc,48,312,{w:46,h:62});v.pump=new Pump(sc,125,280,{rot:90,speed:sp*30});v.in=new Pipe(sc,[[70,280],[102,280]],{speed:sp});v.sup=new Pipe(sc,[[148,280],[160,280]],{speed:sp});
+  v.RC=new Resistor(sc,160,290,280,{rmin:100,speed:sp,below:true});v.co=new Pipe(sc,[[290,280],[340,280]],{speed:sp});v.gv=new GateValve(sc,390,280,200,sp);
+  v.cc=new Pipe(sc,[[440,280],[520,280]],{speed:sp});v.e1=new Pipe(sc,[[520,280],[570,280]],{speed:sp});v.RE=new Resistor(sc,570,660,280,{rmin:20,speed:sp,below:true});v.e2=new Pipe(sc,[[660,280],[670,280]],{speed:sp});tank(sc,692,312,{w:46,h:62});
+  tank(sc,48,178,{w:46,h:54});v.bin=new Pipe(sc,[[70,150],[102,150]],{speed:bs,w:10});v.bpump=new Pump(sc,125,150,{rot:90,speed:bs});v.bp=new Pipe(sc,[[148,150],[344,150]],{speed:bs,w:10});
+  S('rect',{x:340,y:96,width:100,height:108,rx:6,fill:CASE},sc.Lcase);v.bw=S('rect',{x:345,y:101,width:90,height:97},sc.Lwater);v.bthru=new Pipe(sc,[[345,150],[435,150]],{bare:true,speed:bs,w:9});
+  v.bo=new Pipe(sc,[[436,150],[520,150],[520,280]],{speed:bs,w:10});
+  S('circle',{cx:390,cy:106,r:4.5,fill:CASE},sc.Lcomp);v.flap=S('path',{stroke:'#0e171d','stroke-width':5.5,'stroke-linecap':'round'},sc.Lcomp);v.link=S('path',{stroke:'#46535c','stroke-width':2.2,'stroke-dasharray':'4 3',fill:'none'},sc.Lcomp);
+  v.pl=pumpLabel(sc,125,318,'supply','middle');v.bl=pumpLabel(sc,125,98,'input Uʙ + û·sin ωt','middle');v.gb=new Gauge(sc,250,150,100,{label:'base'});v.gc=new Gauge(sc,315,280,232,{label:'collector',side:'left'});v.ge=new Gauge(sc,545,280,232,{label:'emitter'});
+  sc.text(455,76,'the base flow swings around its bias;',{size:11.5,anchor:'start',weight:600});sc.text(455,93,'the collector flow swings β times as much,',{size:11,anchor:'start',fill:MUTED});sc.text(455,109,'and Rᴄ turns it into a pressure swing',{size:11,anchor:'start',fill:MUTED});
+  v.reg=sc.text(400,356,'',{weight:600});sc.text(130,372,'open reservoirs = 0 V reference',{size:10.5,fill:MUTED,anchor:'start'});
+  const s=new Sch(card(L.stage,'Equivalent circuit'),240);s.w('M90 128V120H240M270 92V40H338M382 40H470V98M470 142V214H90V172M270 148V162M270 206V214M270 66H330').R(360,40).R(270,184,true).gnd(270,214).dot(270,214).dot(270,66);npnSym(s);
+  S('circle',{cx:334,cy:66,r:4,fill:'#fff',stroke:INK,'stroke-width':2},s.svg);
+  v.sV=s.V(470,120,'U');setT(v.sV,'10.0 V');S('circle',{cx:90,cy:150,r:22,fill:'#fff'},s.g);S('path',{d:'M78 150c4 -10 8 -10 12 0s8 10 12 0',fill:'none',stroke:INK,'stroke-width':2},s.svg);
+  s.t(60,146,'uᵢₙ(t)',{anchor:'end',size:13,weight:600,fill:UBLUE});v.sI=s.t(90,194,'',{size:11,fill:UBLUE});s.va(122,136,122,164);
+  v.sRC=s.t(360,24,'');v.sRE=s.t(250,188,'',{anchor:'end'});s.t(278,88,'C',{anchor:'start'});s.t(278,160,'E',{anchor:'start'});s.t(230,114,'B',{anchor:'end'});
+  s.va(346,72,346,208);s.t(352,140,'u꜀(t)',{anchor:'start',fill:UBLUE,size:12});s.t(352,156,'output',{anchor:'start',fill:MUTED,size:11});s.arrow(425,40,'Iᴄ').set(-1);
+  v.scope=new Scope(L.an,'Oscilloscope: base input and collector output',12,[{name:'base input uᵢₙ',color:UBLUE,min:0,max:5,step:1,label:'uᵢₙ (V)',unit:'V'},{name:'collector voltage u꜀',color:UBLUE,min:0,max:10,step:2.5,label:'u꜀ (V)',unit:'V'}]);
+  const t=new Plot(card(L.an,'Transfer characteristic: collector voltage against input'),{legend:true,x:{min:0,max:5,step:1,label:'base input uᵢₙ (V)',short:'uᵢₙ',unit:'V'},y:{min:0,max:10,step:2,label:'collector voltage u꜀ (V)',unit:'V'}});
+  v.tc=t.line('u꜀(uᵢₙ) of this stage',{color:S1,width:2.6});v.sw=t.line('input swing',{color:S2,width:6,opacity:.45,hover:false});v.td=t.dot(INK)},
+ action(L,a){L.setParam('a',a==='small'?.2:1.2)},
+ update(L,h,dirty){const{ub,a,rc,re}=L.p,v=L.v,beta=100,f=.25,U=Stage.U;if(h)L.t+=h;
+  const uin=ub+a*Math.sin(2*Math.PI*f*L.t),o=Stage.op(uin,re,rc,beta),ie=o.ic+o.ib,uc=U-o.ic*rc/1000;if(h)v.scope.sample(L.t,[uin,uc]);
+  const o0=Stage.op(ub,re,rc,beta),ie0=o0.ic+o0.ib,re_=ie0>1e-6?26/ie0:Infinity,gth=-rc/(re+re_),uc0=U-o0.ic*rc/1000;
+  const per=v.scope.buf.filter(b=>b[0]>=L.t-1/f),full=per.length>10&&L.t>=1/f,ucs=per.map(b=>b[2]),amp=full?(Math.max(...ucs)-Math.min(...ucs))/2:0;
+  const cutTop=a>0&&Stage.op(ub-a,re,rc,beta).ic<.05,satBot=a>0&&Stage.op(ub+a,re,rc,beta).uce<.3,clip=cutTop||satBot,region=o.ib<1e-4?'cutoff':o.uce<.3?'saturation':'forward active';
+  v.pump.set(o.ic,h);v.in.set(0);v.in.flow(o.ic,h);v.sup.set(U);v.sup.flow(o.ic,h);v.RC.set(rc,U,uc,o.ic,h,'Rᴄ');v.co.set(uc);v.co.flow(o.ic,h);
+  const G=o.ic<=0?0:o.uce>1e-9?(o.ic/1000)/o.uce:Infinity,open=G===Infinity?1:G/(G+.02);v.gv.set(uc,o.ue,open*30,o.ic,h);v.cc.set(o.ue);v.cc.flow(o.ic,h);v.e1.set(o.ue);v.e1.flow(ie,h);
+  v.RE.set(re,o.ue,0,ie,h,'Rᴇ');v.e2.set(0);v.e2.flow(ie,h);
+  v.bin.set(0);v.bin.flow(o.ib,h);v.bpump.set(o.ib,h);v.bp.set(uin,o.ub);v.bp.flow(o.ib,h);setA(v.bw,'fill',col(o.ub));v.bthru.flow(o.ib,h);v.bo.set(o.ub,o.ue);v.bo.flow(o.ib,h);
+  const th=clamp(o.ib/.4,0,1)*48*Math.PI/180,tx=390+76*Math.sin(th),ty=106+76*Math.cos(th);setA(v.flap,'d',`M390 106L${tx.toFixed(1)} ${ty.toFixed(1)}`);setA(v.link,'d',`M${tx.toFixed(1)} ${ty.toFixed(1)}L390 ${(261-open*30).toFixed(1)}`);
+  setT(v.pl[1],`+${fmt(U,1)} V`);setT(v.bl[1],`${fmt(uin,2)} V`);v.gb.set(o.ub);v.gc.set(uc);v.ge.set(o.ue);setT(v.reg,clip?`output clipped ${cutTop&&satBot?'at top and bottom':cutTop?'at the top (cutoff)':'at the bottom (saturation)'}`:`${region}, linear amplification`);
+  v.scope.draw(L.t);v.td.set(uin,uc);
+  if(dirty){v.tc.set(curve(0,5,x=>U-Stage.op(x,re,rc,beta).ic*rc/1000,200));v.sw.set(curve(Math.max(0,ub-a),Math.min(5,ub+a),x=>U-Stage.op(x,re,rc,beta).ic*rc/1000,40));
+   setT(v.sI,`${fmt(ub,2)} V + ${fmt(a,2)} V · sin ωt`);setT(v.sRC,`Rᴄ = ${fmt(rc,0)} Ω`);setT(v.sRE,`Rᴇ = ${fmt(re,0)} Ω`)}
+  return[ro('Input amplitude û',a,2,'V'),ro('Output amplitude, measured',amp,2,'V'),ro('Gain, measured',a>0&&full?-amp/a:0,2,''),ro('Gain, theory −Rᴄ/(Rᴇ+rₑ)',gth,2,''),ro('Operating point U꜀,₀',uc0,2,'V',uc0),ro('Operating point I꜀,₀',o0.ic,1,'mA'),['State',clip?(cutTop&&satBot?'clipped both sides':cutTop?'clipped, cutoff':'clipped, saturation'):'linear','']]}};
+
+const lowpassDef={key:'lowpass',title:'RC low-pass filter: frequency response',sub:'A sine-wave pump pushes the water back and forth. At low frequency the membrane follows; at high frequency the restriction cannot move enough water in time.',
+ eq:'<i>Û</i><sub>C</sub>/<i>Û</i><sub>in</sub> = 1/√(1 + (<i>f</i>/<i>f</i><sub>c</sub>)²) &emsp;&emsp; φ = −arctan(<i>f</i>/<i>f</i><sub>c</sub>) &emsp;&emsp; <i>f</i><sub>c</sub> = 1/(2π<i>RC</i>)<small>Gain in decibels: <i>G</i> = 20 log<sub>10</sub>(<i>Û</i><sub>C</sub>/<i>Û</i><sub>in</sub>) dB. Every −20 dB means ten times less amplitude; −3 dB means a factor of 1/√2 ≈ 0.71 in amplitude, which halves the power. At the corner frequency <i>f</i><sub>c</sub> the output amplitude has fallen to exactly this 71 % (−3 dB) and lags by 45°.</small>',
+ params:[P('a','Input amplitude Û',1,10,.5,5,'V'),P('f','Frequency f',.02,2,.01,.1,'Hz'),P('r','Resistance R',.5,4,.1,1,'kΩ'),P('c','Capacitance C',.25,2,.05,1,'mF')],
+ observe:'Start at a low frequency: the capacitor voltage follows the pump almost exactly. Raise the frequency past the corner frequency: the output shrinks and lags behind, because in each half-period the restriction cannot move enough water to fill the membrane. The Bode diagram shows the same on fixed logarithmic axes.',
+ note:'Sine source with adjustable amplitude. After a change the oscilloscope first shows the transient until the steady state is reached. The Bode diagram is computed from the transfer function. Fixed axes: ±10 V over 20 s, 0.01 to 10 Hz, −40 to 0 dB and −90° to 0°.',
+ init(L){L.uc=0},
+ build(L){this.init(L);const sc=L.sc,v=L.v,sp=7;
+  v.pump=new Pump(sc,60,205,{speed:sp});v.sup=new Pipe(sc,[[60,182],[60,100],[150,100]],{speed:sp});v.R=new Resistor(sc,150,290,100,{rmin:.5,speed:sp});
+  v.cin=new Pipe(sc,[[290,100],[392,100]],{speed:sp});v.cap=new Membrane(sc,392,568,100,112);v.cout=new Pipe(sc,[[568,100],[690,100],[690,285],[60,285],[60,228]],{speed:sp});
+  v.pl=pumpLabel(sc,92,200,'sine pump');v.gi=new Gauge(sc,110,100,40,{label:'input'});v.g=new Gauge(sc,342,100,40,{label:'output',side:'left'});v.cl=sc.text(480,186,'',{weight:600});sc.text(480,203,'membrane capacitor',{size:11,fill:MUTED});
+  v.st=sc.text(380,250,'',{size:12,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V40H168M212 40H305M315 40H440V180H90V132').R(190,40).C(310,40).gnd(440,180);
+  S('circle',{cx:90,cy:110,r:22,fill:'#fff',stroke:INK,'stroke-width':2},s.svg);S('path',{d:'M78 110c4 -10 8 -10 12 0s8 10 12 0',fill:'none',stroke:INK,'stroke-width':2},s.svg);s.t(60,106,'u(t)',{anchor:'end',size:13,weight:600,fill:UBLUE});v.sA=s.t(60,123,'',{anchor:'end',size:12,fill:UBLUE});
+  v.sR=s.t(190,24,'');v.sC=s.t(310,72,'');s.va(294,86,326,86);s.t(310,104,'u꜀(t)',{fill:UBLUE,size:12});s.va(122,96,122,124);s.va(172,58,208,58);s.t(190,76,'uʀ(t)',{fill:UBLUE,size:12});v.sF=s.t(265,150,'',{size:12,fill:MUTED});
+  v.scope=new Scope(L.an,'Oscilloscope: input and output voltage',20,[{name:'input voltage',color:UBLUE,min:-10,max:10,step:5,label:'uᵢₙ (V)',unit:'V'},{name:'capacitor voltage',color:UBLUE,min:-10,max:10,step:5,label:'u꜀ (V)',unit:'V'}]);
+  const fig=card(L.an,'Bode diagram: amplitude and phase'),lg=H('div','legend',fig);H('span','',lg,`<i style="border-top-color:${S1}"></i>low-pass response`);
+  const lx={min:-2,max:1,step:1,label:'frequency f (Hz), logarithmic',short:'f',unit:'Hz',labels:[[-2,'0.01'],[-1,'0.1'],[0,'1'],[1,'10']],tip:x=>fmt(10**x,3)};
+  const m=new Plot(fig,{h:140,noXlabel:true,noXticks:true,x:lx,y:{min:-40,max:0,step:10,label:'gain (dB)',unit:'dB'}});v.mag=m.line('gain',{color:S1,width:2.4});v.md=m.dot(INK);v.mc=m.dot(S2,4);
+  const p=new Plot(fig,{h:168,x:lx,y:{min:-90,max:0,step:30,label:'phase (°)',unit:'°'}});v.ph=p.line('phase',{color:S1,width:2.4});v.pd=p.dot(INK);v.pc=p.dot(S2,4)},
+ update(L,h,dirty){const{a,f,r,c}=L.p,v=L.v,A=a,tau=r*c,fc=1/(2*Math.PI*tau);
+  if(h){const n=Math.max(1,Math.ceil(h/.004)),dt=h/n;for(let k=0;k<n;k++){const src=A*Math.sin(2*Math.PI*f*(L.t+(k+.5)*dt));L.uc=src+(L.uc-src)*Math.exp(-dt/tau)}L.t+=h}
+  const src=A*Math.sin(2*Math.PI*f*L.t),uc=L.uc,i=(src-uc)/r;if(h)v.scope.sample(L.t,[src,uc]);
+  v.pump.set(i,h);v.sup.set(src);v.sup.flow(i,h);v.R.set(r,src,uc,i,h,'R','kΩ');v.cin.set(uc);v.cin.flow(i,h);v.cap.set(uc,0,c*uc/20);v.cout.set(0);v.cout.flow(i,h);
+  setT(v.pl[1],`${src>0?'+':''}${fmt(src,1)} V`);v.gi.set(src);v.g.set(uc);setT(v.cl,`C ${fmt(c,2)} mF`);v.scope.draw(L.t);
+  const x=f/fc,gain=1/Math.sqrt(1+x*x),db=20*Math.log10(gain),phi=-Math.atan(x)*180/Math.PI;setT(v.st,f<fc/3?'below the corner frequency: the output follows':f>3*fc?'above the corner frequency: the output is damped and lags':'near the corner frequency');
+  if(dirty){const lf=range(-2,1,240);v.mag.set(lf.map(z=>[z,-10*Math.log10(1+(10**z/fc)**2)]));v.ph.set(lf.map(z=>[z,-Math.atan(10**z/fc)*180/Math.PI]));
+   v.md.set(Math.log10(f),db);v.pd.set(Math.log10(f),phi);v.mc.set(Math.log10(fc),-10*Math.log10(2));v.pc.set(Math.log10(fc),-45);
+   setT(v.sA,`Û = ${fmt(A,1)} V`);setT(v.sR,`R = ${fmt(r,1)} kΩ`);setT(v.sC,`C = ${fmt(c,2)} mF`);setT(v.sF,`f = ${fmt(f,2)} Hz, f꜀ = ${fmt(fc,3)} Hz`)}
+  return[ro('Frequency f',f,2,'Hz'),ro('Corner frequency f꜀',fc,3,'Hz'),ro('Amplitude ratio',gain,3,''),ro('Gain',db,1,'dB'),ro('Phase shift',phi,1,'°'),ro('Output amplitude',A*gain,2,'V'),ro('Input now',src,2,'V',src),ro('Output now',uc,2,'V',uc)]}};
+
+/* ---------- experiments ---------- */
+const defs=[
+/* 1 Ohm */
+{key:'ohm',title:'Ohm’s law',sub:'A restriction sets how much flow a given pressure difference can drive.',
+ eq:'<i>I</i> = <i>U</i> / <i>R</i> &emsp;&emsp; <i>P</i> = <i>U</i> <i>I</i>',
+ params:[P('u','Pump pressure U',0,10,.1,6,'V'),P('r','Resistance R',1,10,.5,2,'Ω')],
+ observe:'Raise the pump pressure and the flow grows in proportion. Then increase the resistance: the same pressure now drives less flow. The gauges do not move when only R changes, because the entire pump pressure always drops across the restriction.',
+ note:'Laminar flow is assumed, so the hydraulic resistance is linear. The bore of the restriction is drawn on a fixed scale over the slider range.',
+ build(L){const sc=L.sc,v=L.v,sp=14;
+  v.pump=new Pump(sc,70,205,{speed:sp});v.sup=new Pipe(sc,[[70,182],[70,90],[300,90]],{speed:sp});v.R=new Resistor(sc,300,460,90,{rmin:1,speed:sp});
+  v.ret=new Pipe(sc,[[460,90],[690,90],[690,280],[70,280],[70,228]],{speed:sp});v.pl=pumpLabel(sc,104,200,'pump');
+  v.g1=new Gauge(sc,210,90,42,{label:'before R'});v.g2=new Gauge(sc,560,90,42,{label:'after R'});sc.text(380,308,'return line at the 0 V reference',{size:11,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V40H218M262 40H440V180H90V132').R(240,40).gnd(440,180);v.sU=s.V(90,110,'U');v.sR=s.t(240,24,'');s.arrow(350,40,'I');
+  const p=new Plot(card(L.an,'Current against pump pressure'),{legend:true,x:{min:0,max:10,step:2,label:'pump pressure U (V)',short:'U',unit:'V'},y:{min:0,max:10,step:2,label:'current I (A)',unit:'A'}});
+  for(const r of [1,2,5,10]){p.line(`R = ${r} Ω`,{color:FAINT,width:1.3,hover:false,legend:false}).set([[0,0],[10,10/r]]);p.label({anchor:'end'}).set(9.7,Math.min(9.4,9.7/r),`${r} Ω`,-2,-6)}
+  H('span','',p.leg,`<i style="border-top-color:${FAINT}"></i>reference resistances`);v.sel=p.line('selected R',{color:S1,width:2.6});v.dot=p.dot(S1);const q=new Plot(card(L.an,'Current against resistance at the set pressure'),{legend:true,x:{min:1,max:10,step:1,label:'resistance R (Ω)',short:'R',unit:'Ω'},y:{min:0,max:10,step:2,label:'current I (A)',unit:'A'}});for(const U of[2.5,5,10])q.line('',{color:FAINT,width:1.3,hover:false,legend:false}).set(curve(1,10,x=>U/x,90));H('span','',q.leg,`<i style="border-top-color:${FAINT}"></i>U = 2.5, 5 and 10 V`);v.hyp=q.line('I = U/R at the set U',{color:S1,width:2.6});v.hd=q.dot(S1)},
+ update(L,h,dirty){const{u,r}=L.p,i=u/r,v=L.v;v.pump.set(i,h);v.sup.set(u);v.sup.flow(i,h);v.R.set(r,u,0,i,h);v.ret.set(0);v.ret.flow(i,h);setT(v.pl[1],`+${fmt(u,1)} V`);v.g1.set(u);v.g2.set(0);
+  v.hd.set(r,i);if(dirty){v.hyp.set(curve(1,10,x=>u/x,90));v.sel.set([[0,0],[10,10/r]]);setT(v.sU,`${fmt(u,1)} V`);setT(v.sR,`R = ${fmt(r,1)} Ω`)}v.dot.set(u,i);
+  return[ro('Pump pressure',u,2,'V',u),ro('Drop across R',u,2,'V'),ro('Current',i,2,'A'),ro('Power in R',u*i,1,'W')]}},
+
+/* 2 KCL */
+{key:'kcl',title:'Kirchhoff’s junction rule',sub:'Water that enters a junction must leave it. Charge is conserved in the same way.',
+ eq:'<i>I</i> = <i>I</i><sub>1</sub> + <i>I</i><sub>2</sub> &emsp;&emsp; Σ <i>I</i><sub>in</sub> − Σ <i>I</i><sub>out</sub> = 0',
+ params:[P('u','Pump pressure U',0,10,.1,8,'V'),P('r1','Upper resistance R₁',1,10,.5,2,'Ω'),P('r2','Lower resistance R₂',1,10,.5,4,'Ω')],
+ observe:'Change one branch resistance. Both branches see the same pressure difference but carry different flows. The bar chart shows the incoming flow split into its two parts and recombined, always with equal totals.',
+ note:'An ideal junction stores no water and no charge. Tracer speed scale and bar axis are fixed for the full slider range (up to 20 A).',
+ build(L){const sc=L.sc,v=L.v,sp=7;
+  v.pump=new Pump(sc,60,228,{speed:sp});v.sup=new Pipe(sc,[[60,205],[60,160],[200,160]],{speed:sp});
+  v.b1a=new Pipe(sc,[[200,160],[200,80],[290,80]],{speed:sp});v.R1=new Resistor(sc,290,440,80,{rmin:1,speed:sp});v.b1b=new Pipe(sc,[[440,80],[540,80],[540,160]],{speed:sp});
+  v.b2a=new Pipe(sc,[[200,160],[200,240],[290,240]],{speed:sp});v.R2=new Resistor(sc,290,440,240,{rmin:1,speed:sp});v.b2b=new Pipe(sc,[[440,240],[540,240],[540,160]],{speed:sp});
+  v.out=new Pipe(sc,[[540,160],[690,160],[690,305],[60,305],[60,251]],{speed:sp});v.pl=pumpLabel(sc,92,220,'pump');
+  v.g1=new Gauge(sc,120,160,112,{label:'split',side:'left'});v.g2=new Gauge(sc,610,160,112,{label:'merge'});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V60H170M170 60V30H218M262 30H340V60M170 60V104H218M262 104H340V60M340 60H440V180H90V132').R(240,30).R(240,104).dot(170,60).dot(340,60).gnd(440,180);
+  v.sU=s.V(90,110,'U');v.s1=s.t(240,16,'');v.s2=s.t(240,130,'');s.arrow(135,60,'I');s.arrow(300,30,'I₁');s.arrow(300,104,'I₂');s.arrow(395,60,'I');
+  const p=new Plot(card(L.an,'Flow balance at the two junctions'),{legend:true,ml:112,h:200,x:{min:0,max:20,step:5,label:'current (A)',short:'I',unit:'A'},y:{min:-.6,max:3.6,step:1,grid:false,labels:[[3,'into split'],[2,'upper branch'],[1,'lower branch'],[0,'out of merge']]}});
+  H('span','',p.leg,`<i style="border-top-color:${S1}"></i>I₁ through R₁`);H('span','',p.leg,`<i style="border-top-color:${S2}"></i>I₂ through R₂`);
+  const bar=(row,color)=>S('rect',{y:p.sy(row)-11,height:22,rx:2,fill:color},p.g);
+  v.bars={in1:bar(3,S1),in2:bar(3,S2),u:bar(2,S1),l:bar(1,S2),o1:bar(0,S1),o2:bar(0,S2)};v.bl=[3,2,1,0].map(()=>p.label({top:true,size:11,fill:INK}));v.p=p;const q=new Plot(card(L.an,'Currents against pump pressure'),{legend:true,x:{min:0,max:10,step:2,label:'pump pressure U (V)',short:'U',unit:'V'},y:{min:0,max:20,step:5,label:'current (A)',unit:'A'}});v.qI=q.line('total I',{color:S3,width:2.4});v.q1=q.line('I₁',{color:S1});v.q2=q.line('I₂',{color:S2});v.qd=[q.dot(S3),q.dot(S1),q.dot(S2)]},
+ update(L,h,dirty){const{u,r1,r2}=L.p,i1=u/r1,i2=u/r2,i=i1+i2,v=L.v;v.pump.set(i,h);
+  for(const[pp,q,pr]of[[v.sup,i,u],[v.b1a,i1,u],[v.b1b,i1,0],[v.b2a,i2,u],[v.b2b,i2,0],[v.out,i,0]]){pp.set(pr);pp.flow(q,h)}
+  v.R1.set(r1,u,0,i1,h,'R₁');v.R2.set(r2,u,0,i2,h,'R₂');setT(v.pl[1],`+${fmt(u,1)} V`);v.g1.set(u);v.g2.set(0);
+  if(dirty){const p=v.p,x0=p.sx(0),w=a=>Math.max(0,p.sx(a)-x0),g=i1>0&&i2>0?2:0,b=v.bars;
+   for(const k of['in1','o1','u','l'])setA(b[k],'x',x0);setA(b.in1,'width',Math.max(0,w(i1)-g/2));setA(b.o1,'width',Math.max(0,w(i1)-g/2));setA(b.u,'width',w(i1));setA(b.l,'width',w(i2));
+   for(const k of['in2','o2']){setA(b[k],'x',x0+w(i1)+g/2);setA(b[k],'width',Math.max(0,w(i2)-g/2))}
+   [i,i1,i2,i].forEach((val,j)=>v.bl[j].set(Math.min(val,20),3-j,fmt(val)+' A',val>16.5?-6:6,4));v.bl.forEach((l,j)=>{const val=[i,i1,i2,i][j];setA(l.e,'text-anchor',val>16.5?'end':'start');setA(l.e,'fill',val>16.5?'#fff':INK)});
+   v.qI.set([[0,0],[10,10/r1+10/r2]]);v.q1.set([[0,0],[10,10/r1]]);v.q2.set([[0,0],[10,10/r2]]);v.qd[0].set(u,i);v.qd[1].set(u,i1);v.qd[2].set(u,i2);
+   setT(v.sU,`${fmt(u,1)} V`);setT(v.s1,`R₁ = ${fmt(r1,1)} Ω`);setT(v.s2,`R₂ = ${fmt(r2,1)} Ω`)}
+  return[ro('Into the split',i,2,'A'),ro('Upper branch I₁',i1,2,'A'),ro('Lower branch I₂',i2,2,'A'),ro('Out of the merge',i,2,'A'),ro('In minus out',0,3,'A')]}},
+
+/* 3 KVL */
+{key:'kvl',title:'Kirchhoff’s loop rule',sub:'Going once around a loop, every pressure rise is used up by pressure drops.',
+ eq:'<i>U</i> − <i>U</i><sub>1</sub> − <i>U</i><sub>2</sub> = 0 &emsp;&emsp; <i>U</i><sub>2</sub> = <i>U</i> · <i>R</i><sub>2</sub> / (<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>)',
+ params:[P('u','Pump pressure U',0,10,.1,9,'V'),P('r1','Resistance R₁',1,10,.5,2,'Ω'),P('r2','Resistance R₂',1,10,.5,4,'Ω')],
+ observe:'Change the ratio of the two resistances and watch the color of the middle pipe. The pump rise is always shared completely between the two restrictions. This is the voltage divider.',
+ note:'Lumped-element approximation. The potential profile uses a fixed 0 to 10 V axis.',
+ build(L){const sc=L.sc,v=L.v,sp=20;
+  v.pump=new Pump(sc,70,205,{speed:sp});v.sup=new Pipe(sc,[[70,182],[70,90],[200,90]],{speed:sp});v.R1=new Resistor(sc,200,320,90,{rmin:1,speed:sp});
+  v.mid=new Pipe(sc,[[320,90],[440,90]],{speed:sp});v.R2=new Resistor(sc,440,560,90,{rmin:1,speed:sp});v.ret=new Pipe(sc,[[560,90],[690,90],[690,280],[70,280],[70,228]],{speed:sp});
+  v.pl=pumpLabel(sc,104,200,'pump');v.g=[new Gauge(sc,145,90,42),new Gauge(sc,380,90,42),new Gauge(sc,625,90,42)];
+  v.sum=sc.text(380,190,'',{size:15,weight:600});sc.text(380,212,'sum of rises and drops around the loop',{size:11,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V40H188M232 40H298M342 40H440V180H90V132').R(210,40).R(320,40).dot(265,40).gnd(440,180);
+  v.sU=s.V(90,110,'U');v.s1=s.t(210,24,'');v.s2=s.t(320,24,'');s.va(192,56,228,56).va(302,56,338,56);v.u1=s.t(210,74,'',{fill:UBLUE,size:12});v.u2=s.t(320,74,'',{fill:UBLUE,size:12});s.arrow(395,40,'I');
+  const p=new Plot(card(L.an,'Potential along the loop'),{x:{min:0,max:6,step:1,label:'position around the loop',short:'position',grid:false,labels:[[.4,'return'],[1.4,'pump out'],[2.5,'R₁'],[3.5,'node'],[4.5,'R₂'],[5.5,'return']]},y:{min:0,max:10,step:2,label:'potential (V)',unit:'V'}});
+  v.prof=p.line('potential',{color:S1,width:2.6});v.l1=p.label({fill:UBLUE,size:11.5});v.l2=p.label({fill:UBLUE,size:11.5});v.d1=p.dot(S1,4.2);v.d2=p.dot(S1,4.2);const q=new Plot(card(L.an,'Voltage divider: middle node against R₂'),{legend:true,x:{min:1,max:10,step:1,label:'resistance R₂ (Ω)',short:'R₂',unit:'Ω'},y:{min:0,max:10,step:2,label:'middle node U₂ (V)',unit:'V'}});v.dvU=q.line('pump pressure U',{color:FAINT,dash:true,hover:false});v.dv=q.line('U₂ = U R₂/(R₁ + R₂)',{color:S1,width:2.6});v.dd=q.dot(S1)},
+ update(L,h,dirty){const{u,r1,r2}=L.p,i=u/(r1+r2),m=i*r2,v=L.v;v.pump.set(i,h);v.sup.set(u);v.sup.flow(i,h);v.R1.set(r1,u,m,i,h,'R₁');v.mid.set(m);v.mid.flow(i,h);v.R2.set(r2,m,0,i,h,'R₂');v.ret.set(0);v.ret.flow(i,h);
+  setT(v.pl[1],`+${fmt(u,1)} V`);v.g[0].set(u);v.g[1].set(m);v.g[2].set(0);setT(v.sum,`${fmt(u)} − ${fmt(u-m)} − ${fmt(m)} = 0.00 V`);
+  if(dirty){v.dvU.set([[1,u],[10,u]]);v.dv.set(curve(1,10,x=>u*x/(r1+x),90));v.dd.set(r2,m);v.prof.set([[0,0],[.8,0],[.801,u],[2,u],[3,m],[4,m],[5,0],[6,0]]);v.l1.set(2.5,(u+m)/2,`U₁ ${fmt(u-m)} V`,6,-4);v.l2.set(4.5,m/2,`U₂ ${fmt(m)} V`,6,-4);v.d1.set(3,m);v.d2.set(2,u);
+   setT(v.sU,`${fmt(u,1)} V`);setT(v.s1,`R₁ = ${fmt(r1,1)} Ω`);setT(v.s2,`R₂ = ${fmt(r2,1)} Ω`);setT(v.u1,`U₁ = ${fmt(u-m)} V`);setT(v.u2,`U₂ = ${fmt(m)} V`)}
+  return[ro('Pump rise U',u,2,'V',u),ro('Drop U₁',u-m,2,'V'),ro('Middle node',m,2,'V',m),ro('Drop U₂',m,2,'V'),ro('Series current',i,2,'A')]}},
+
+/* 4 RC */
+{key:'rc',title:'Capacitor: charging and discharging',sub:'An elastic membrane stores energy as it is stretched. Water is displaced on both sides, none crosses it.',
+ eq:'<i>I</i> = <i>C</i> d<i>U</i><sub>C</sub>/d<i>t</i> &emsp;&emsp; τ = <i>R C</i> &emsp;&emsp; <i>U</i><sub>C</sub>(<i>t</i>) = <i>U</i><sub>s</sub> + (<i>U</i><sub>C</sub>(0) − <i>U</i><sub>s</sub>) e<sup>−<i>t</i>/τ</sup>',
+ params:[P('u','Pump pressure U',0,10,.1,8,'V'),P('r','Resistance R',.5,4,.1,1,'kΩ'),P('c','Capacitance C',.25,2,.05,1,'mF')],toggles:[],
+ actions:[['Charge','on'],['Discharge','off'],['Empty','reset']],modal:['on','off'],
+ observe:'Charge, then discharge. As the membrane stretches, its back-pressure grows and the flow dies away. On discharge the flow reverses while the membrane relaxes. A softer membrane (larger C) takes up more water at the same pressure and needs longer.',
+ note:'An ideal pump has no internal resistance. Pump off means 0 V rise with free passage, which equals a short circuit. Changing C keeps the capacitor voltage. Fixed scales: 0 to 10 V and ±20 mA over a 30 s window.',
+ init(L){L.uc=0;L.on=true},
+ build(L){this.init(L);const sc=L.sc,v=L.v,sp=7;
+  v.pump=new Pump(sc,60,205,{speed:sp});v.sup=new Pipe(sc,[[60,182],[60,100],[150,100]],{speed:sp});v.R=new Resistor(sc,150,290,100,{rmin:.5,speed:sp});
+  v.cin=new Pipe(sc,[[290,100],[392,100]],{speed:sp});v.cap=new Membrane(sc,392,568,100,112);v.cout=new Pipe(sc,[[568,100],[690,100],[690,285],[60,285],[60,228]],{speed:sp});
+  v.pl=pumpLabel(sc,92,200,'pump');v.g=new Gauge(sc,342,100,40,{label:'capacitor in',side:'left'});
+  v.cl=sc.text(480,186,'',{weight:600});sc.text(480,203,'membrane capacitor, no through-flow',{size:11,fill:MUTED});v.st=sc.text(380,262,'',{size:12,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V40H168M212 40H305M315 40H440V180H90V132').R(190,40).C(310,40).gnd(440,180);v.sU=s.V(90,110,'U');v.sR=s.t(190,24,'');v.sC=s.t(310,72,'');v.ar=s.arrow(385,40,'I');
+  v.scope=new Scope(L.an,'Oscilloscope: capacitor voltage and current',30,[{name:'capacitor voltage U꜀',color:UBLUE,min:0,max:10,step:2.5,label:'U꜀ (V)',unit:'V'},{name:'current I',color:IRED,min:-20,max:20,step:10,label:'I (mA)',unit:'mA'}]);
+  const q=new Plot(card(L.an,'Charge against voltage: the slope is C'),{legend:true,x:{min:0,max:10,step:2,label:'capacitor voltage U꜀ (V)',short:'U꜀',unit:'V'},y:{min:0,max:20,step:5,label:'charge q (mC)',unit:'mC'}});
+  for(const c of[.25,1,2])q.line(`C = ${c} mF`,{color:FAINT,width:1.3,hover:false,legend:false}).set([[0,0],[10,10*c]]);H('span','',q.leg,`<i style="border-top-color:${FAINT}"></i>0.25, 1 and 2 mF`);
+  v.ql=q.line('selected C',{color:S1,width:2.6});v.qd=q.dot(S1)},
+ action(L,a){if(a==='reset'){L.uc=0;L.v.scope.clear()}else L.on=a==='on'},mode:L=>L.on?'on':'off',
+ update(L,h,dirty){const{u,r,c}=L.p,v=L.v,src=L.on?u:0;if(h){L.uc=src+(L.uc-src)*Math.exp(-h/(r*c));L.t+=h}
+  const uc=L.uc,i=(src-uc)/r;if(h)v.scope.sample(L.t,[uc,i]);
+  v.pump.set(i,h);v.sup.set(src);v.sup.flow(i,h);v.R.set(r,src,uc,i,h,'R','kΩ');v.cin.set(uc);v.cin.flow(i,h);v.cap.set(uc,0,c*uc/20);v.cout.set(0);v.cout.flow(i,h);
+  setT(v.pl[1],L.on?`+${fmt(u,1)} V`:'off, 0 V');v.g.set(uc);setT(v.cl,`C ${fmt(c,2)} mF`);setT(v.st,Math.abs(i)<.01?'equilibrium: membrane holds the pressure':i>0?'charging: membrane stretches':'discharging: membrane relaxes');
+  v.scope.draw(L.t);v.qd.set(uc,c*uc);v.ar.set(i<-1e-3?-1:1);
+  if(dirty){v.ql.set([[0,0],[10,10*c]]);setT(v.sU,L.on?`${fmt(u,1)} V`:'0 V (off)');setT(v.sR,`R = ${fmt(r,1)} kΩ`);setT(v.sC,`C = ${fmt(c,2)} mF`)}
+  return[ro('Capacitor voltage',uc,2,'V',uc),ro('Current',i,2,'mA'),ro('Charge q = C U',c*uc,2,'mC'),ro('Stored energy',.5*c*uc*uc,2,'mJ'),ro('Time constant τ',r*c,2,'s')]}},
+
+/* 5 RL */
+{key:'rl',title:'Inductor: switching on and off',sub:'A long column of water has mass. It resists changes in flow and keeps flowing when the push stops.',
+ eq:'<i>U</i><sub>L</sub> = <i>L</i> d<i>I</i>/d<i>t</i> &emsp;&emsp; τ = <i>L</i> / <i>R</i> &emsp;&emsp; <i>I</i>(<i>t</i>) = <i>U</i><sub>s</sub>/<i>R</i> + (<i>I</i>(0) − <i>U</i><sub>s</sub>/<i>R</i>) e<sup>−<i>t</i>/τ</sup>',
+ params:[P('u','Pump pressure U',0,10,.1,8,'V'),P('r','Resistance R',1,10,.5,2,'Ω'),P('l','Inductance L',.5,8,.5,2,'H')],
+ actions:[['Pump on','on'],['Pump off','off'],['Stop water','reset']],modal:['on','off'],
+ observe:'Switch the pump on: the column accelerates slowly, and almost the whole pump pressure is spent on accelerating it. Switch it off: the pressure across the column reverses, and the water still keeps moving in the same direction until friction in R has used up its kinetic energy.',
+ note:'Pump off leaves a closed path through R. Blocking that path suddenly would cause water hammer, the counterpart of the inductive voltage spike; this lumped model does not simulate pressure waves. Changing L keeps the current. Fixed scales: 0 to 10 A and ±10 V over 30 s; larger inductor voltages are clipped.',
+ init(L){L.i=0;L.on=true},
+ build(L){this.init(L);const sc=L.sc,v=L.v,sp=14;
+  v.pump=new Pump(sc,60,200,{speed:sp});v.sup=new Pipe(sc,[[60,177],[60,90],[150,90]],{speed:sp});v.col=new Pipe(sc,meander(150,560,90,36,30),{speed:sp,w:13});
+  v.next=new Pipe(sc,[[560,90],[690,90],[690,270],[430,270]],{speed:sp});v.R=new Resistor(sc,430,290,270,{rmin:1,speed:sp});v.ret=new Pipe(sc,[[290,270],[60,270],[60,223]],{speed:sp});
+  v.pl=pumpLabel(sc,92,196,'pump');v.g1=new Gauge(sc,110,90,40,{label:'pump out'});v.g2=new Gauge(sc,625,90,40,{label:'column out',side:'left'});
+  v.cl=sc.text(355,160,'',{weight:600});v.st=sc.text(355,180,'',{size:12,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V40H166M214 40H298M342 40H440V180H90V132').L(190,40).R(320,40).gnd(440,180);v.sU=s.V(90,110,'U');v.sL=s.t(190,24,'');v.sR=s.t(320,24,'');s.va(172,56,208,56);v.ul=s.t(190,74,'',{fill:UBLUE,size:12});s.arrow(395,40,'I');
+  v.scope=new Scope(L.an,'Oscilloscope: current and inductor voltage',30,[{name:'current I',color:IRED,min:0,max:10,step:2.5,label:'I (A)',unit:'A'},{name:'inductor voltage Uʟ',color:UBLUE,min:-10,max:10,step:5,label:'Uʟ (V)',unit:'V'}]);const q=new Plot(card(L.an,'Flux linkage against current: the slope is L'),{legend:true,x:{min:0,max:10,step:2,label:'current I (A)',short:'I',unit:'A'},y:{min:0,max:80,step:20,label:'flux linkage Ψ (Vs)',unit:'Vs'}});for(const l of[.5,2,8])q.line('',{color:FAINT,width:1.3,hover:false,legend:false}).set([[0,0],[10,10*l]]);H('span','',q.leg,`<i style="border-top-color:${FAINT}"></i>0.5, 2 and 8 H`);v.ql=q.line('selected L',{color:S1,width:2.6});v.qd=q.dot(S1)},
+ action(L,a){if(a==='reset'){L.i=0;L.v.scope.clear()}else L.on=a==='on'},mode:L=>L.on?'on':'off',
+ update(L,h,dirty){const{u,r,l}=L.p,v=L.v,src=L.on?u:0;if(h){L.i=src/r+(L.i-src/r)*Math.exp(-h*r/l);L.t+=h}
+  const i=L.i,ur=i*r,ul=src-ur;if(h)v.scope.sample(L.t,[i,ul]);
+  v.pump.set(i,h);v.sup.set(src);v.sup.flow(i,h);v.col.set(src,ur);v.col.flow(i,h);v.next.set(ur);v.next.flow(i,h);v.R.set(r,ur,0,i,h);v.ret.set(0);v.ret.flow(i,h);
+  setT(v.pl[1],L.on?`+${fmt(u,1)} V`:'off, 0 V');v.g1.set(src);v.g2.set(ur);setT(v.cl,`long water column, L ${fmt(l,1)} H`);
+  setT(v.st,ul>.02?'accelerating: pressure falls along the column':ul<-.02?'decelerating: pressure rises along the column, flow continues':i>.01?'steady flow: no pressure needed to keep it moving':'at rest');
+  v.scope.draw(L.t);v.qd.set(i,l*i);if(dirty){v.ql.set([[0,0],[10,10*l]]);setT(v.sU,L.on?`${fmt(u,1)} V`:'0 V (off)');setT(v.sL,`L = ${fmt(l,1)} H`);setT(v.sR,`R = ${fmt(r,1)} Ω`)}setT(v.ul,`Uʟ = ${fmt(ul)} V`);
+  return[ro('Current',i,2,'A'),ro('Inductor voltage Uʟ',ul,2,'V'),ro('Resistor voltage',ur,2,'V',ur),ro('Kinetic energy ½LI²',.5*l*i*i,2,'J'),ro('Time constant τ',l/r,2,'s')]}},
+
+/* 6 Diode */
+{key:'diode',title:'Diode',sub:'A spring-loaded check valve: it opens for forward pressure and seals against reverse pressure.',
+ eq:'<i>I</i><sub>D</sub> = <i>I</i><sub>S</sub> (e<sup><i>U</i><sub>D</sub> / <i>nU</i><sub>T</sub></sup> − 1) &emsp;&emsp; <i>U</i> = <i>U</i><sub>D</sub> + <i>R I</i><sub>D</sub><small>The operating point is solved from exactly this curve, so the plots and the animation always agree.</small>',
+ params:[P('u','Applied pressure U',-10,10,.1,5,'V'),P('r','Series resistance R',1,10,.5,2,'Ω')],
+ actions:[['Forward +10 V','fwd'],['Zero','zero'],['Reverse −10 V','rev']],
+ observe:'Switch between forward and reverse. In reverse the full pressure difference stands across the closed valve and nothing flows. In forward direction the valve needs roughly 0.7 V to open; the rest of the pressure drops across the load.',
+ note:'Shockley model with Iₛ = 1 µA and nUₜ = 50 mV, an illustrative power diode. Reverse leakage (−1 µA) is invisible on the 0 to 10 A axis; breakdown lies outside the ±10 V range and is not modeled.',
+ build(L){const sc=L.sc,v=L.v,sp=14;
+  v.pump=new Pump(sc,60,205,{speed:sp});v.sup=new Pipe(sc,[[60,182],[60,100],[140,100]],{speed:sp});v.R=new Resistor(sc,140,260,100,{rmin:1,speed:sp});
+  v.an=new Pipe(sc,[[260,100],[332,100]],{speed:sp});v.ca=new Pipe(sc,[[468,100],[690,100],[690,285],[60,285],[60,228]],{speed:sp});
+  S('rect',{x:326,y:66,width:148,height:68,rx:9,fill:CASE},sc.Lcase);v.wa=S('rect',{x:332,y:72,width:70,height:56},sc.Lwater);v.wc=S('rect',{x:400,y:72,width:68,height:56},sc.Lwater);
+  v.through=new Pipe(sc,[[332,100],[468,100]],{bare:true,speed:sp,w:12});
+  S('path',{d:'M396 72H406V88H396ZM396 112H406V128H396Z',fill:CASE},sc.Lcomp);
+  v.spring=S('path',{fill:'none',stroke:'#46535c','stroke-width':2.4,'stroke-linejoin':'round'},sc.Lcomp);v.ball=S('circle',{cy:100,r:14,fill:'#cdd5db',stroke:CASE,'stroke-width':2.5},sc.Lcomp);
+  v.pl=pumpLabel(sc,92,200,'pump');v.ga=new Gauge(sc,296,100,40,{label:'anode',side:'left'});v.gc=new Gauge(sc,520,100,40,{label:'cathode'});
+  v.st=sc.text(400,160,'',{weight:600});v.st2=sc.text(400,178,'',{size:11.5,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M90 88V40H158M202 40H300M320 40H440V180H90V132').R(180,40).D(310,40).gnd(440,180);v.sU=s.V(90,110,'U');v.sR=s.t(180,24,'');s.t(310,22,'D');s.va(292,58,328,58);v.sD=s.t(310,76,'',{fill:UBLUE,size:12});v.ar=s.arrow(390,40,'I');
+  const f=new Plot(card(L.an,'Diode curve and load line, full range'),{legend:true,x:{min:-10,max:10,step:2.5,label:'diode voltage Uᴅ (V)',short:'Uᴅ',unit:'V'},y:{min:0,max:10,step:2,label:'current (A)',unit:'A'}});
+  f.line('diode Iᴅ(Uᴅ)',{color:S1,width:2.6}).set(curve(-10,1.25,Dio.i,400).filter(p=>p[1]<=40));v.ll=f.line('load line (U − Uᴅ)/R',{color:S2,dash:true});v.fd=f.dot(INK);
+  const z=new Plot(card(L.an,'Forward region in detail'),{legend:true,x:{min:0,max:1.2,step:.2,label:'diode voltage Uᴅ (V)',short:'Uᴅ',unit:'V'},y:{min:0,max:10,step:2,label:'current (A)',unit:'A'}});
+  z.line('diode Iᴅ(Uᴅ)',{color:S1,width:2.6}).set(curve(0,1.2,Dio.i,240).filter(p=>p[1]<=40));v.zl=z.line('load line',{color:S2,dash:true});v.zd=z.dot(INK)},
+ action(L,a){L.setParam('u',a==='fwd'?10:a==='rev'?-10:0)},
+ update(L,h,dirty){const{u,r}=L.p,v=L.v,{ud,i}=Dio.op(u,r),an=ud,iv=Math.max(0,i);
+  v.pump.set(iv,h);v.sup.set(u);v.sup.flow(iv,h);v.R.set(r,u,an,iv,h);v.an.set(an);v.an.flow(iv,h);v.ca.set(0);v.ca.flow(iv,h);v.through.flow(iv>1e-3?iv:0,h);
+  setA(v.wa,'fill',col(an));setA(v.wc,'fill',col(0));const off=iv>1e-3?6+30*Math.sqrt(Math.min(iv,10)/10):0,bx=415+off;setA(v.ball,'cx',bx.toFixed(1));setA(v.spring,'d',hzig(bx+14,468,100,8,7));
+  setT(v.pl[1],`${u>0?'+':''}${fmt(u,1)} V`);v.ga.set(an);v.gc.set(0);
+  setT(v.st,iv>1e-3?'forward: valve open':u<0?'reverse: valve pressed onto its seat':'below the opening pressure');setT(v.st2,`pressure across the valve ${fmt(ud)} V`);
+  if(dirty){v.ll.set(u>0?[[0,u/r],[u,0]]:[[u,0],[0,u/r]]);v.zl.set(curve(0,1.2,x=>(u-x)/r,2));v.fd.set(ud,iv);v.zd.set(ud,iv);setT(v.sU,`${fmt(u,1)} V`);setT(v.sR,`R = ${fmt(r,1)} Ω`);setT(v.sD,`Uᴅ = ${fmt(ud)} V`);v.ar.set(1)}
+  return[ro('Applied pressure',u,2,'V',u),ro('Diode voltage Uᴅ',ud,3,'V'),ro('Load voltage',iv*r,2,'V'),ro('Current',i,i<0?6:3,'A'),['State',iv>1e-3?'conducting':u<0?'reverse blocking':'off','']]}},
+
+zenerDef,
+
+/* MOSFETs: n and p channel, enhancement and depletion */
+mosDef(1,'enh'),
+mosDef(1,'dep'),
+mosDef(-1,'enh'),
+mosDef(-1,'dep'),
+
+/* 8, 9 JFET */
+jfetDef(1),
+jfetDef(-1),
+
+/* 10, 11 BJT */
+bjtDef(1),
+bjtDef(-1),
+
+coilDef,ledDef,stageDef,ampDef,lowpassDef,
+
+/* 10 RLC */
+{key:'rlc',title:'LC oscillation and RLC damping',sub:'A stretched membrane pushes a heavy water column, which overshoots and stretches the membrane the other way.',
+ eq:'<i>L</i> d<i>I</i>/d<i>t</i> = <i>U</i><sub>C</sub> − <i>R I</i> &emsp;&emsp; <i>C</i> d<i>U</i><sub>C</sub>/d<i>t</i> = −<i>I</i> &emsp;&emsp; ω<sub>0</sub> = 1/√(<i>LC</i>) &emsp;&emsp; ζ = (<i>R</i>/2)√(<i>C</i>/<i>L</i>)',
+ params:[P('r','Resistance R',0,4,.05,.3,'Ω'),P('l','Inductance L',1,4,.25,2,'H'),P('c','Capacitance C',.25,1,.05,.5,'F'),P('h','Initial voltage U꜀(0)',0,10,.5,8,'V')],
+ actions:[['Run','on'],['Hold','off'],['Restart','reset'],['Lossless LC','lossless']],modal:['on','off'],
+ observe:'Press Lossless LC. Energy moves back and forth between the stretched membrane and the moving water without loss, and the phase portrait is a closed ellipse. Add resistance: every cycle loses energy, and the ellipse turns into an inward spiral.',
+ note:'The chambers are drawn at ±U꜀/2 around the 0 V reference; only their difference drives the motion. RK4 integration with steps ≤ 10 ms. Changing L or C keeps the present state, changing U꜀(0) restarts. Fixed scales: ±10 V and ±10 A over a 30 s window.',
+ init(L){L.uc=L.p.h;L.i=0;L.run=true},
+ build(L){this.init(L);const sc=L.sc,v=L.v,sp=14;
+  v.capL=new Pipe(sc,[[290,262],[70,262],[70,90],[150,90]],{speed:sp});v.col=new Pipe(sc,meander(150,520,90,36,30),{speed:sp,w:13});v.mid=new Pipe(sc,[[520,90],[560,90]],{speed:sp});
+  v.R=new Resistor(sc,560,660,90,{rmin:.05,speed:sp});v.right=new Pipe(sc,[[660,90],[700,90],[700,262],[470,262]],{speed:sp});v.cap=new Membrane(sc,290,470,262,96);
+  v.g1=new Gauge(sc,190,262,218,{label:'left chamber'});v.g2=new Gauge(sc,600,262,218,{label:'right chamber',side:'left'});
+  v.cl=sc.text(335,160,'',{weight:600});sc.text(380,334,'membrane between two sealed chambers',{size:11,fill:MUTED});v.en=sc.text(335,180,'',{size:12,fill:MUTED});
+  const s=new Sch(card(L.stage,'Equivalent circuit'));s.w('M120 150V40H196M244 40H318M362 40H420V150H265M255 150H120').L(220,40).R(340,40).C(260,150);v.sL=s.t(220,22,'');v.sR=s.t(340,24,'');v.sC=s.t(260,184,'');s.va(242,130,278,130);v.sU=s.t(260,115,'',{fill:UBLUE,size:12});v.ar=s.arrow(390,40,'I');
+  v.scope=new Scope(L.an,'Oscilloscope: capacitor voltage and current',30,[{name:'capacitor voltage U꜀',color:UBLUE,min:-10,max:10,step:5,label:'U꜀ (V)',unit:'V'},{name:'current I',color:IRED,min:-10,max:10,step:5,label:'I (A)',unit:'A'}]);
+  const ph=new Plot(card(L.an,'Phase portrait: current against capacitor voltage'),{legend:true,h:260,x:{min:-10,max:10,step:5,label:'capacitor voltage U꜀ (V)',short:'U꜀',unit:'V'},y:{min:-10,max:10,step:5,label:'current I (A)',unit:'A'}});
+  v.trail=ph.line('last 30 s',{color:S3,width:1.8,hover:false});v.pd=ph.dot(INK)},
+ onParam(L,k){if(k==='h'){this.init(L);L.v.scope.clear()}},
+ action(L,a){if(a==='reset'){const r=L.run;this.init(L);L.run=r;L.v.scope.clear()}else if(a==='lossless'){L.setParam('r',0);this.init(L);L.v.scope.clear()}else L.run=a==='on'},mode:L=>L.run?'on':'off',
+ update(L,h,dirty){const{r,l,c}=L.p,v=L.v;
+  if(h&&L.run){const n=Math.max(1,Math.ceil(h/.01)),dt=h/n,f=(u,i)=>[-i/c,(u-r*i)/l];for(let k=0;k<n;k++){const u=L.uc,i=L.i,a=f(u,i),b=f(u+dt/2*a[0],i+dt/2*a[1]),cc=f(u+dt/2*b[0],i+dt/2*b[1]),d=f(u+dt*cc[0],i+dt*cc[1]);L.uc+=dt/6*(a[0]+2*b[0]+2*cc[0]+d[0]);L.i+=dt/6*(a[1]+2*b[1]+2*cc[1]+d[1])}L.t+=h;v.scope.sample(L.t,[L.uc,L.i])}
+  const uc=L.uc,i=L.i,a1=uc/2,a2=-uc/2,m=a2+r*i,eC=.5*c*uc*uc,eL=.5*l*i*i,hh=L.run?h:0;
+  v.capL.set(a1);v.capL.flow(i,hh);v.col.set(a1,m);v.col.flow(i,hh);v.mid.set(m);v.mid.flow(i,hh);v.R.set(r,m,a2,i,hh);v.right.set(a2);v.right.flow(i,hh);v.cap.set(a1,a2,c*uc/10);
+  v.g1.set(a1);v.g2.set(a2);setT(v.cl,`water column, L ${fmt(l,2)} H`);setT(v.en,`membrane ${fmt(eC)} J, moving water ${fmt(eL)} J`);v.ar.set(i<-1e-3?-1:1);
+  v.scope.draw(L.t);v.trail.set(v.scope.buf.map(b=>[b[1],b[2]]));v.pd.set(uc,i);
+  if(dirty){setT(v.sL,`L = ${fmt(l,2)} H`);setT(v.sR,`R = ${fmt(r,2)} Ω`);setT(v.sC,`C = ${fmt(c,2)} F`)}setT(v.sU,`U꜀ = ${fmt(uc)} V`);
+  const z=r/2*Math.sqrt(c/l);
+  return[ro('Capacitor voltage U꜀',uc,2,'V'),ro('Current',i,2,'A'),ro('Energy in membrane',eC,2,'J'),ro('Energy in moving water',eL,2,'J'),ro('Total energy',eC+eL,2,'J'),ro('Natural frequency f₀',1/(2*Math.PI*Math.sqrt(l*c)),3,'Hz'),ro('Damping ratio ζ',z,3,'')]}}
+];
+
+/* ---------- boot ---------- */
+$('#scalebar').style.background=cssScale();
+['hs0','hs1','hs2'].forEach((id,k)=>$('#'+id).setAttribute('stop-color',col([9,3,-1][k])));
+(function rules(){const r1=$('#rule1');for(let k=0;k<24;k++)S('rect',{x:k*10,y:14,width:10.5,height:18,fill:col(-10+20*k/23)},r1);S('text',{x:0,y:44,'font-size':10,fill:MUTED},r1).textContent='−10 V';S('text',{x:120,y:44,'font-size':10,fill:MUTED,'text-anchor':'middle'},r1).textContent='0 V';S('text',{x:240,y:44,'font-size':10,fill:MUTED,'text-anchor':'end'},r1).textContent='+10 V';
+ const r2=$('#rule2');S('path',{d:'M8 23H232',stroke:CASE,'stroke-width':22,'stroke-linecap':'round'},r2);S('path',{d:'M8 23H232',stroke:col(4),'stroke-width':16,'stroke-linecap':'round'},r2);
+ const b1=S('path',{d:'M8 23H232',stroke:'#fff','stroke-width':6.6,'stroke-linecap':'round','stroke-dasharray':'0 18'},r2),b2=S('path',{d:'M8 23H232',stroke:INK,'stroke-width':4.2,'stroke-linecap':'round','stroke-dasharray':'0 18'},r2);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let o=0;setInterval(()=>{o=(o-1)%18;b1.setAttribute('stroke-dashoffset',o);b2.setAttribute('stroke-dashoffset',o)},40)}
+ const r3=$('#rule3');S('path',{d:'M20 4V38H236',stroke:'#8d9ba4','stroke-width':1.2,fill:'none'},r3);S('path',{d:'M20 38L230 8',stroke:FAINT,'stroke-width':1.3},r3);S('path',{d:'M20 38L230 24',stroke:S1,'stroke-width':2.4},r3);S('circle',{cx:150,cy:29.3,r:4.5,fill:INK,stroke:'#fff','stroke-width':1.6},r3)})();
+/* "In practice" notes: one short paragraph per experiment; italic terms are search keywords */
+const PRACTICE={
+ ohm:'Every resistor has a <em>power rating</em>. The power <i>P</i> = <i>U I</i> shown here must stay below it, or the resistor overheats: at 10 V and 1 Ω it would be 100 W.',
+ kvl:'A <em>voltage divider</em> only delivers <i>U</i><sub>2</sub> = <i>U R</i><sub>2</sub>/(<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>) as long as nothing draws current from the middle node. A load in parallel to <i>R</i><sub>2</sub> lowers <i>U</i><sub>2</sub>: with <i>U</i> = 9 V, <i>R</i><sub>1</sub> = 2 Ω and <i>R</i><sub>2</sub> = 4 Ω, a 4 Ω load drops it from 6 V to 4.5 V. Rule of thumb: the load should be at least ten times <i>R</i><sub>2</sub>. The Zener stabilizer (experiment C2) solves exactly this problem.',
+ kcl:'Parallel branches share the current inversely to their resistances, <i>I</i><sub>1</sub>/<i>I</i><sub>2</sub> = <i>R</i><sub>2</sub>/<i>R</i><sub>1</sub> (<em>current divider</em>). An <em>ammeter</em> is always connected in series, so the full current passes through it.',
+ rc:'After one τ the capacitor reaches 63 % of the final voltage, after 3τ 95 %, after 5τ more than 99 %; “fully charged” in practice means 5τ. The same RC combination sets the timing in <em>delay circuits</em> and forms the simplest <em>RC low-pass filter</em>, for example for <em>debouncing</em> a push button.',
+ rl:'Switching off an inductive load such as a relay coil or a motor without a closed path forces the current to stop instantly. The result is a <em>voltage spike</em> that can destroy the switching transistor, the counterpart of water hammer. A <em>freewheeling diode</em> across the coil provides the path that the resistor gives here.',
+ rlc:'The <em>damping ratio</em> ζ decides the behavior: ζ &lt; 1 oscillates, ζ = 1 (<em>critical damping</em>) returns fastest without overshoot, ζ &gt; 1 creeps back slowly. Critical damping needs <i>R</i> = 2√(<i>L</i>/<i>C</i>), which is 4 Ω at the default <i>L</i> = 2 H and <i>C</i> = 0.5 F, the top end of the slider.',
+ diode:'The <em>forward voltage</em> depends on the type: about 0.6–0.7 V for silicon, 0.2–0.4 V for <em>Schottky diodes</em>, 1.8–3 V for <em>LEDs</em>. Every diode also has a <em>maximum reverse voltage</em>; beyond it, it breaks down. The Zener diode makes use of exactly that. An LED always needs a <em>series resistor</em>, <i>R</i> = (<i>U</i> − <i>U</i><sub>F</sub>)/<i>I</i>.',
+ zener:'<i>R</i><sub>V</sub> is chosen for the worst cases. At the lowest input and the largest load, enough current must remain for the Zener to stay in breakdown. At the highest input and no load, the Zener must survive the <em>Zener power dissipation</em> <i>P</i><sub>Z</sub> = <i>U</i><sub>Z</sub>(<i>U</i><sub>max</sub> − <i>U</i><sub>Z</sub>)/<i>R</i><sub>V</sub>: about 250 mW with the defaults.',
+ bjt:'The controlling source is usually a voltage, but applied directly to the base it would act through the steep exponential <i>I</i><sub>C</sub> = <i>I</i><sub>S</sub>e<sup><i>U</i><sub>BE</sub>/<i>U</i><sub>T</sub></sup>: 18 mV more already doubles <i>I</i><sub>C</sub>. Circuits therefore add an emitter resistor as <em>negative feedback</em> (<em>emitter degeneration</em>), giving <i>I</i><sub>C</sub> ≈ (<i>U</i><sub>in</sub> − 0.7 V)/<i>R</i><sub>E</sub>. The exponential remains inside the transistor, but the stage as a whole becomes a linear <em>voltage-to-current converter</em>. A BJT switched from a microcontroller pin always gets a <em>base resistor</em>, which sets <i>I</i><sub>B</sub> ≈ (<i>U</i><sub>pin</sub> − 0.7 V)/<i>R</i><sub>B</sub>.',
+ pnp:'The same holds with all signs reversed; see experiment D1.',
+ jfet:'With almost no gate current, the JFET has a very high <em>input resistance</em> and is used in input stages of measuring amplifiers. With gate and source connected, <i>U</i><sub>GS</sub> = 0 and it becomes a simple <em>constant-current source</em> delivering <i>I</i><sub>DSS</sub>.',
+ jfetp:'The same holds with all signs reversed; see experiment D3.',
+ nmosd:'Depletion MOSFETs are rare today. They are used where a switch must conduct without any drive voltage, for example in <em>start-up circuits</em> of power supplies, or as <em>constant-current sources</em>.',
+ pmosd:'The same holds with all signs reversed; see experiment D5.',
+ nmose:'As a switch the MOSFET is driven well beyond the threshold into the linear region. There it acts like a small resistance, <em>R<sub>DS(on)</sub></em>, and dissipates only <i>P</i> = <i>I</i><sub>D</sub>²<i>R</i><sub>DS(on)</sub>. <em>Logic-level MOSFETs</em> reach that state with 5 V or less at the gate; standard types need about 10 V. For 3.3 V microcontroller pins, choose types whose <i>R</i><sub>DS(on)</sub> is specified at <i>U</i><sub>GS</sub> = 2.5 V or 4.5 V.',
+ pmose:'The same holds with all signs reversed; see experiment D7.',
+ coil:"Every relay, motor or solenoid switched by a transistor needs a <em>freewheeling diode</em>, also called a <em>flyback diode</em>. It slows the release of the coil; where fast release matters, a <em>Zener or TVS diode</em> in series lets the current fall faster at a defined, safe voltage. Some MOSFETs are <em>avalanche rated</em>, but relying on that burns the coil energy in the transistor at every switch-off.",
+ led:"Microcontroller pins deliver only a few milliamperes, so a transistor takes the load off the pin. Choose R<sub>B</sub> for an <em>overdrive factor</em> of 2 to 5 using the minimum β from the datasheet, and size the <em>LED series resistor</em> for the LED current. For larger loads a <em>logic-level MOSFET</em> (experiment D7) needs no base current at all.",
+ stage:"<em>Emitter degeneration</em> is used in almost every discrete amplifier and in <em>current sinks</em>: an LED string or a sensor gets a current of (U<sub>in</sub> − 0.7 V)/R<sub>E</sub>, independent of β and much less dependent on temperature. The price is gain: the stage amplifies a voltage only by about <em>R<sub>C</sub>/R<sub>E</sub></em>.",
+ amp:"A real audio stage sets its operating point with a <em>base voltage divider</em> and couples the signal in and out through <em>coupling capacitors</em>. For more gain, R<sub>E</sub> is split and partly bridged by an <em>emitter bypass capacitor</em>: the DC operating point stays stable while the AC gain rises. Place the operating point near the middle of the collector range for the largest <em>undistorted output swing</em>.",
+ lowpass:"The same RC low-pass smooths <em>PWM</em> signals into a DC voltage and filters noise before an <em>ADC</em> input: choose f<sub>c</sub> well below the noise or PWM frequency but above the signal you want to keep. Swapping R and C gives the <em>RC high-pass filter</em>."};
+/* "Predict first" questions: [question, answer] per experiment */
+const PREDICT={
+ ohm:['The pump pressure stays at 6 V and you double R from 2 Ω to 4 Ω. What happens to the current and to the power in R?','The current halves, from 3 A to 1.5 A. The power halves as well, from 18 W to 9 W, because <i>P</i> = <i>U</i>²/<i>R</i>.'],
+ kvl:['With U = 9 V, R₁ = 2 Ω and R₂ = 4 Ω the middle node sits at 6 V. What happens to it if you double both resistances?','Nothing. The divider depends only on the ratio <i>R</i><sub>2</sub>/(<i>R</i><sub>1</sub> + <i>R</i><sub>2</sub>). The current halves, but the middle node stays at 6 V.'],
+ kcl:['You double R₂. Which currents change: I₁, I₂ or the total?','<i>I</i><sub>1</sub> stays, because its branch still sees the full pump pressure. <i>I</i><sub>2</sub> halves, and the total drops by the same amount.'],
+ rc:['You press Charge with an empty capacitor. When is the current largest, and where does the capacitor voltage end up?','The current is largest right at the start, <i>I</i> = <i>U</i>/<i>R</i>, because the empty membrane has no back-pressure yet. The capacitor voltage approaches the pump pressure <i>U</i>, and the current falls to zero.'],
+ rl:['4 A are flowing and you switch the pump off. In the first instant, how large is the current, and which way does the pressure across the column point?','Still 4 A: the water column cannot stop instantly. The pressure across it reverses, <i>U</i><sub>L</sub> = −<i>R I</i> = −8 V at <i>R</i> = 2 Ω, and slows the flow down.'],
+ rlc:['Without resistance the circuit oscillates. If you make the membrane softer (larger C), does the oscillation get faster or slower?','Slower: <i>f</i><sub>0</sub> = 1/(2π√(<i>LC</i>)). Four times the capacitance halves the frequency.'],
+ diode:['The applied pressure is 5 V and R = 2 Ω. Estimate the current before you look.','About (5 V − 0.7 V)/2 Ω ≈ 2.1 A. The model gives 2.14 A at a diode voltage of 0.73 V.'],
+ zener:['The input rises from 9 V to 10 V. How much does the output change, and where does the extra current go?','Only about 25 mV, from 5.235 V to 5.260 V. Almost all of the extra current, about 10 mA, flows through the Zener; the load current stays at 10.5 mA.'],
+ bjt:['β = 100, R = 50 Ω, U = 10 V. Above which base current does the transistor saturate?','The load allows at most about 10 V/50 Ω = 200 mA, so saturation starts near <i>I</i><sub>B</sub> = 200 mA/100 = 2 mA, the top of the slider.'],
+ pnp:['Does the current flow into the emitter of the PNP transistor or out of it? And the base current?','Into the emitter. Inside it splits into a small base current that leaves through the base and a large collector current that leaves through the collector. In the NPN reference directions all three values are therefore negative.'],
+ jfet:['With the gate at 0 V, how much current can the JFET carry at most, and which gate voltage shuts it off?','At most <i>I</i><sub>DSS</sub> = 8 mA, in saturation. It shuts off at the pinch-off voltage <i>U</i><sub>P</sub> = −4 V.'],
+ jfetp:['Compared with the n-channel JFET, which signs change: gate voltage, drain voltage, drain current?','All three. A positive gate voltage shuts it off (<i>U</i><sub>P</sub> = +4 V), <i>U</i><sub>DS</sub> is negative, and <i>I</i><sub>D</sub> is negative because the current flows from source to drain.'],
+ nmosd:['Does the depletion MOSFET conduct at U_GS = 0 V? Which gate voltage turns it off?','Yes: 0.68 A at the default settings, because <i>U</i><sub>th</sub> = −3 V already gives 3 V of overdrive. It turns off below −3 V.'],
+ pmosd:['The p-channel depletion MOSFET conducts at 0 V. Which gate polarity turns it off?','Positive: above <i>U</i><sub>th</sub> = +3 V the valve is shut. It is the mirror image of D5.'],
+ nmose:['U_GS = 5 V, U = 10 V, R = 3 Ω. Is the transistor in saturation or in the linear region?','In saturation. The overdrive is 5 V − 2 V = 3 V and the current 0.68 A, so <i>U</i><sub>DS</sub> = 10 V − 3 Ω · 0.68 A ≈ 8 V, more than the overdrive.'],
+ pmose:['Which gate voltage turns the p-channel enhancement MOSFET on: +5 V or −5 V?','−5 V: it needs <i>U</i><sub>GS</sub> below <i>U</i><sub>th</sub> = −2 V. A positive gate voltage keeps it off.'],
+ coil:["The switch opens while 0.5 A flow through the coil. Without the freewheeling diode, how high does the drain voltage go?", "Up to the avalanche voltage of the transistor, 30 V here, three times the supply. The coil forces its current on, and the only path left leads through the opened switch. With the diode the drain stays at <i>U</i> + 0.7 V. With an ideal switch that never breaks down, only the stray capacitance can take the current, and the spike reaches about 32 kV."],
+ led:["Pin at 3.3 V, R<sub>B</sub> = 4.7 kΩ, β = 100, LED resistor 150 Ω. Is the transistor saturated, and roughly what LED current flows?", "<i>I</i><sub>B</sub> ≈ (3.3 V − 0.7 V)/4.7 kΩ ≈ 0.55 mA, so β<i>I</i><sub>B</sub> ≈ 55 mA, about three times what the LED branch allows. The transistor saturates, and the LED current is about (5 V − 2.0 V − 0.1 V)/150 Ω ≈ 19 mA."],
+ stage:["With R<sub>E</sub> = 100 Ω the input rises from 1.7 V to 2.7 V. How does the collector current change? And without R<sub>E</sub>?", "With R<sub>E</sub> it roughly doubles, from about 10 mA to about 20 mA: every volt across R<sub>E</sub> adds 10 mA. Without R<sub>E</sub> even 1.7 V is far too much for the base-emitter diode, and the stage saturates at the limit set by R<sub>C</sub>."],
+ amp:["R<sub>C</sub> = 300 Ω, R<sub>E</sub> = 100 Ω, input amplitude 0.2 V. How large is the output amplitude, and is it in phase with the input?", "About 0.6 V: the gain is about R<sub>C</sub>/R<sub>E</sub> = 3, slightly less because of the transistor’s own <i>r</i><sub>e</sub> ≈ 2.5 Ω. And it is inverted: when the input rises, more current flows through R<sub>C</sub>, so the collector voltage falls."],
+ lowpass:["R = 1 kΩ and C = 1 mF give f<sub>c</sub> ≈ 0.16 Hz. What happens to the output amplitude ten times above f<sub>c</sub>?", "It drops to about a tenth (−20 dB), and the output lags by almost 90°. Above f<sub>c</sub> the amplitude falls by a factor of ten per decade of frequency."]};
+for(const d of defs){if(PRACTICE[d.key])d.practice=PRACTICE[d.key];if(PREDICT[d.key])d.predict=PREDICT[d.key]}
+const byKey=Object.fromEntries(defs.map(d=>[d.key,d]));
+const layout=[['A','DC circuits','Pressure, flow and restriction: the three laws that every circuit obeys.'],'ohm','kvl','kcl',
+ ['B','Storing energy and time behavior','Membranes and moving water store energy, so circuits get a behavior in time.'],'rc','rl','rlc',
+ ['C','Diodes','Valves that pass water in one direction only, and one that also yields in reverse at a set pressure.'],'diode','zener',
+ ['D','Transistors','Valves controlled by a second, small flow or pressure: the basis of every amplifier and switch.'],'bjt','pnp','jfet','jfetp','nmosd','pmosd','nmose','pmose',
+ ['E','Transistor circuits','Real circuits built from the devices above: switching a coil, driving an LED from a microcontroller pin, and making a stage linear by negative feedback.'],'coil','led','stage','amp',
+ ['F','Alternating current','A sine-wave pump pushes the water back and forth: how a circuit responds now depends on the frequency.'],'lowpass'];
+let labNo=0,grp='',inGrp=0;for(const it of layout){if(Array.isArray(it)){grp=it[0];inGrp=0;H('div','navgroup',$('#nav'),`${it[0]}. ${it[1]}`);const g=H('div','group',$('#labs'),`<h2>${it[0]}. ${it[1]}</h2><p>${it[2]}</p>`);g.id='group-'+it[0]}else labs.push(new Lab(byKey[it],labNo++,grp+(++inGrp)))}
+H('a','',$('#nav'),'<span></span>Reference and limits').href='#ref';
+function applyHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const[id,qs]=h.split('?'),l=labs.find(x=>x.no.toLowerCase()===id.toLowerCase()||x.key===id);if(!l)return;
+ if(qs)for(const kv of qs.split('&')){const[k,v]=kv.split('=');if(k==='mode'){if(l.def.modal?.includes(v)){l.def.action(l,v);l.dirty=true}}else if(l.def.toggles?.some(g=>g.key===k&&g.options.some(o=>o[0]===v)))l.setToggle(k,v);else if(l.inputs[k]&&Number.isFinite(+v)){const q=l.inputs[k].q;l.setParam(k,clamp(+v,q.min,q.max))}}
+ l.section.scrollIntoView()}
+addEventListener('hashchange',applyHash);
+const pres={on:false,i:0},pbtn=$('#present');
+function presShow(i){pres.i=clamp(i,0,labs.length-1);labs.forEach((l,j)=>l.section.classList.toggle('current',j===pres.i));scrollTo(0,0);labs[pres.i].dirty=true;setT($('#presPos'),`${labs[pres.i].no}, ${pres.i+1} of ${labs.length}  ← →`)}
+function presToggle(){let best=pres.i,bd=1e9;if(!pres.on)labs.forEach((l,j)=>{const d=Math.abs(l.section.getBoundingClientRect().top-80);if(d<bd){bd=d;best=j}});pres.on=!pres.on;document.documentElement.classList.toggle('present',pres.on);pbtn.textContent=pres.on?'Exit presentation':'Presentation';pbtn.setAttribute('aria-pressed',pres.on);
+ if(pres.on)presShow(best);else{labs.forEach(l=>l.section.classList.remove('current'));labs[pres.i].section.scrollIntoView()}}
+pbtn.onclick=presToggle;
+addEventListener('keydown',e=>{if(!pres.on)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){presShow(pres.i+1);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){presShow(pres.i-1);e.preventDefault()}
+ else if(e.key==='Home'){presShow(0);e.preventDefault()}else if(e.key==='End'){presShow(labs.length-1);e.preventDefault()}else if(e.key==='Escape')presToggle()});
+const pa=$('#pauseAll');pa.onclick=()=>{pausedAll=!pausedAll;pa.setAttribute('aria-pressed',pausedAll);pa.textContent=pausedAll?'Resume all':'Pause all';labs.forEach(l=>l.dirty=true)};
+if('IntersectionObserver' in window){
+ const vis=new IntersectionObserver(es=>{for(const e of es){const l=labs.find(x=>x.section===e.target);if(l){l.visible=e.isIntersecting;l.dirty=true}}},{rootMargin:'120px 0px'});
+ const nav=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-40% 0px -55% 0px'});
+ labs.forEach(l=>{vis.observe(l.section);nav.observe(l.section)});nav.observe($('#intro'));nav.observe($('#ref'))}
+let prev=0;function frame(now){const dt=prev?Math.min(.06,(now-prev)/1000):0;prev=now;for(const l of labs)l.tick(dt);requestAnimationFrame(frame)}
+labs.forEach(l=>l.tick(0));applyHash();requestAnimationFrame(frame);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)pa.click();
+window.addEventListener('beforeprint',()=>labs.forEach(l=>{l.dirty=true;l.tick(0)}));
+</script>
+</body></html>

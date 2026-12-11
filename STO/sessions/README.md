@@ -19,3 +19,5 @@
 | 4 — Messaging, observed state, and trusted connections | Thu, 14 Jan 2027 | 09:40–12:05 | Planned | [Session plan](../../planning/special-topics.md#sto-session-04) |
 | 5 — Radio, LoRaWAN, and application integration | Tue, 19 Jan 2027 | 13:00–15:25 | Planned | [Session plan](../../planning/special-topics.md#sto-session-05) |
 | 6 — Actuation, energy, and design choices | Tue, 26 Jan 2027 | 09:40–12:05 | Planned | [Session plan](../../planning/special-topics.md#sto-session-06) |
+
+**[Electricity through water](../virtual-labs/README.md)** accompanies Sessions 1 and 2. Explore resistors, voltage dividers and capacitor charging in your browser.

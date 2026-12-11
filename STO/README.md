@@ -9,9 +9,13 @@ Use the ESP32 to connect a circuit, change firmware and measure what happens. Ea
 3. Read the workshop guide.
 4. Set up your fork.
 5. Clone your fork.
-6. Open the [session index](sessions/README.md) for Session 1 or the plans for Sessions 2–6.
+6. Choose your session from the **[session index](sessions/README.md)**.
 
    → Expect: The Session 1 README follows Parts per pair, home setup, Topics in Theory, Exercises and Assignments in the same order as the deck.
+
+## Virtual labs
+
+**[Electricity through water](virtual-labs/README.md)** lets you explore voltage as a pressure difference and current as water flow. Change a resistance and watch the gauges and tracers respond.
 
 ## Opening the course PDFs
 
