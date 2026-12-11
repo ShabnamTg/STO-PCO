@@ -207,12 +207,13 @@ footer{font-size:.8rem;color:var(--muted)}
 <tr><td>Inductance <i>L</i></td><td>Inertance of a long water column</td><td><i>U</i> = <i>L</i> d<i>I</i>/d<i>t</i></td></tr>
 <tr><td>Diode</td><td>Spring-loaded check valve</td><td><i>I</i> = <i>I</i><sub>S</sub>(e<sup><i>U</i>/<i>nU</i><sub>T</sub></sup> − 1)</td></tr>
 <tr><td>Zener diode</td><td>Check valve with a stiff relief spring</td><td><i>U</i><sub>Z</sub> ≈ const. in breakdown</td></tr>
-<tr><td>Enhancement MOSFET</td><td>Pressure-operated gate valve, normally closed</td><td>n: <i>U</i><sub>th</sub> &gt; 0, p: <i>U</i><sub>th</sub> &lt; 0</td></tr>
-<tr><td>Depletion MOSFET</td><td>Pressure-operated gate valve, normally open</td><td>n: <i>U</i><sub>th</sub> &lt; 0, p: <i>U</i><sub>th</sub> &gt; 0</td></tr>
+<tr><td>BJT</td><td>Flow-operated valve with gain</td><td><i>I</i><sub>C</sub> ≈ β<i>I</i><sub>B</sub>, <i>I</i><sub>E</sub> = <i>I</i><sub>C</sub> + <i>I</i><sub>B</sub></td></tr>
 <tr><td>JFET</td><td>Soft channel squeezed by a swelling gate liner</td><td><i>I</i><sub>D</sub> = <i>I</i><sub>DSS</sub>(1 − <i>U</i><sub>GS</sub>/<i>U</i><sub>P</sub>)²</td></tr>
+<tr><td>Depletion MOSFET</td><td>Pressure-operated gate valve, normally open</td><td>n: <i>U</i><sub>th</sub> &lt; 0, p: <i>U</i><sub>th</sub> &gt; 0</td></tr>
+<tr><td>Enhancement MOSFET</td><td>Pressure-operated gate valve, normally closed</td><td>n: <i>U</i><sub>th</sub> &gt; 0, p: <i>U</i><sub>th</sub> &lt; 0</td></tr>
 <tr><td>Freewheeling diode</td><td>Bypass check valve across a long water column</td><td><i>U</i><sub>DS</sub> = <i>U</i> + <i>U</i><sub>F</sub> at switch-off</td></tr>
 <tr><td>Low-pass filter</td><td>Restriction feeding a membrane, driven back and forth</td><td><i>f</i><sub>c</sub> = 1/(2π<i>RC</i>)</td></tr>
-<tr><td>BJT</td><td>Flow-operated valve with gain</td><td><i>I</i><sub>C</sub> ≈ β<i>I</i><sub>B</sub>, <i>I</i><sub>E</sub> = <i>I</i><sub>C</sub> + <i>I</i><sub>B</sub></td></tr>
+<tr><td>Gain in decibels <i>G</i></td><td>Ratio of output to input pressure amplitude, on a logarithmic scale</td><td><i>G</i> = 20 log<sub>10</sub>(<i>Û</i><sub>out</sub>/<i>Û</i><sub>in</sub>) dB; −3 dB ≙ 0.71, −20 dB ≙ 0.1</td></tr>
 </tbody></table></div>
 <h3 style="font:600 1.1rem var(--din);margin:0 0 6px">Where the analogy ends</h3>
 <ul class="limits">
@@ -833,7 +834,7 @@ const ampDef={key:'amp',h:380,title:'Amplifier: a sine signal through the emitte
   return[ro('Input amplitude û',a,2,'V'),ro('Output amplitude, measured',amp,2,'V'),ro('Gain, measured',a>0&&full?-amp/a:0,2,''),ro('Gain, theory −Rᴄ/(Rᴇ+rₑ)',gth,2,''),ro('Operating point U꜀,₀',uc0,2,'V',uc0),ro('Operating point I꜀,₀',o0.ic,1,'mA'),['State',clip?(cutTop&&satBot?'clipped both sides':cutTop?'clipped, cutoff':'clipped, saturation'):'linear','']]}};
 
 const lowpassDef={key:'lowpass',title:'RC low-pass filter: frequency response',sub:'A sine-wave pump pushes the water back and forth. At low frequency the membrane follows; at high frequency the restriction cannot move enough water in time.',
- eq:'<i>Û</i><sub>C</sub>/<i>Û</i><sub>in</sub> = 1/√(1 + (<i>f</i>/<i>f</i><sub>c</sub>)²) &emsp;&emsp; φ = −arctan(<i>f</i>/<i>f</i><sub>c</sub>) &emsp;&emsp; <i>f</i><sub>c</sub> = 1/(2π<i>RC</i>)<small>At the corner frequency <i>f</i><sub>c</sub> the output amplitude has fallen to 71 % (−3 dB) and lags by 45°.</small>',
+ eq:'<i>Û</i><sub>C</sub>/<i>Û</i><sub>in</sub> = 1/√(1 + (<i>f</i>/<i>f</i><sub>c</sub>)²) &emsp;&emsp; φ = −arctan(<i>f</i>/<i>f</i><sub>c</sub>) &emsp;&emsp; <i>f</i><sub>c</sub> = 1/(2π<i>RC</i>)<small>Gain in decibels: <i>G</i> = 20 log<sub>10</sub>(<i>Û</i><sub>C</sub>/<i>Û</i><sub>in</sub>) dB. Every −20 dB means ten times less amplitude; −3 dB means a factor of 1/√2 ≈ 0.71 in amplitude, which halves the power. At the corner frequency <i>f</i><sub>c</sub> the output amplitude has fallen to exactly this 71 % (−3 dB) and lags by 45°.</small>',
  params:[P('a','Input amplitude Û',1,10,.5,5,'V'),P('f','Frequency f',.02,2,.01,.1,'Hz'),P('r','Resistance R',.5,4,.1,1,'kΩ'),P('c','Capacitance C',.25,2,.05,1,'mF')],
  observe:'Start at a low frequency: the capacitor voltage follows the pump almost exactly. Raise the frequency past the corner frequency: the output shrinks and lags behind, because in each half-period the restriction cannot move enough water to fill the membrane. The Bode diagram shows the same on fixed logarithmic axes.',
  note:'Sine source with adjustable amplitude. After a change the oscilloscope first shows the transient until the steady state is reached. The Bode diagram is computed from the transfer function. Fixed axes: ±10 V over 20 s, 0.01 to 10 Hz, −40 to 0 dB and −90° to 0°.',
